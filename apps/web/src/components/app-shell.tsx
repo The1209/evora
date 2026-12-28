@@ -56,7 +56,7 @@ function Frame({ children }: { children: ReactNode }) {
 function Welcome({ firstName }: { firstName: string }) {
   return (
     <main className="mx-auto max-w-lg px-4 py-10 sm:py-16">
-      <BrandMark className="mb-6 size-9 text-forest" />
+      <BrandMark className="mb-6 h-16 w-auto text-forest" />
       <h1 className="text-3xl font-semibold tracking-tight">Bienvenue {firstName}</h1>
       <p className="mt-2 mb-7 text-muted">
         Quelques informations pour vos calculs. Elles restent dans votre compte et se modifient dans

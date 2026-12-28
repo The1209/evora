@@ -1,6 +1,6 @@
 /** Identité du produit, à modifier ici uniquement. */
 export const BRAND = {
-  name: 'Santé & Performance',
-  description: 'Suivi personnel de santé, de sport et de récupération',
+  name: 'EVORA',
+  description: 'Mieux se connaître et évoluer, corps et esprit',
   locale: 'fr-FR',
 };

@@ -28,6 +28,10 @@ Tous sont testés face à des services simulés d'après ces documentations, pas
   calories, protéines, glucides et lipides dans Apple Santé
   ([App Store](https://apps.apple.com/us/app/id927372140)) : l'import les lit, en total par jour. Si
   plusieurs journaux y écrivent, seul le plus complet du jour est gardé.
+- **Yazio** : aucune API officielle trouvée ; des projets tiers utilisent son API privée avec le mot de
+  passe du compte, ce que l'application ne fait pas. Yazio envoie ses nutriments à Apple Santé
+  ([aide Yazio](https://help.yazio.com/hc/en-us/articles/360018833998-YAZIO-and-Apple-Health)) : même
+  import que Virtuafood.
 - **MyFitnessPal** : nouvelles demandes d'accès fermées, selon des sources tierces concordantes
   ([Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/)).
 

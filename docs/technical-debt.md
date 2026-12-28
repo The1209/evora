@@ -22,7 +22,7 @@
 - Imports Garmin, RENPHO, Apple Santé et Strava testés sur des fichiers reconstitués seulement.
 - Connecteurs testés face à des services simulés seulement, jamais avec de vrais comptes.
 - Nutrition d'Apple Santé : total du jour, sans détail des repas ; jamais vérifiée sur un vrai export de
-  Virtuafood.
+  Virtuafood ou de Yazio.
 - Connexion RENPHO non officielle, à retirer avant toute ouverture à d'autres utilisateurs.
 - WHOOP et Withings peuvent refuser une adresse de retour en `http://localhost`.
 - Tension Withings, température Oura et durée par zone des services ne sont pas lues.

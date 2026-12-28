@@ -91,6 +91,9 @@ importers:
       '@health/analytics':
         specifier: workspace:*
         version: link:../../packages/analytics
+      '@health/evolution':
+        specifier: workspace:*
+        version: link:../../packages/evolution
       '@health/imports':
         specifier: workspace:*
         version: link:../../packages/imports
@@ -130,6 +133,9 @@ importers:
       '@health/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
+      '@health/evolution':
+        specifier: workspace:*
+        version: link:../../packages/evolution
       '@health/imports':
         specifier: workspace:*
         version: link:../../packages/imports
@@ -183,6 +189,15 @@ importers:
       '@health/providers':
         specifier: workspace:*
         version: link:../providers
+
+  packages/evolution:
+    dependencies:
+      '@health/analytics':
+        specifier: workspace:*
+        version: link:../analytics
+      '@health/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/imports:
     dependencies:

@@ -22,10 +22,13 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   poweredByHeader: false,
+  // Un modèle hébergé sur une petite machine met plus que les 30 s par défaut à répondre.
+  experimental: { proxyTimeout: 180_000 },
   transpilePackages: [
     '@health/ui',
     '@health/analytics',
     '@health/connectors',
+    '@health/evolution',
     '@health/imports',
     '@health/types',
   ],

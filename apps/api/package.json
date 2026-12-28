@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@health/analytics": "workspace:*",
+    "@health/evolution": "workspace:*",
     "@health/imports": "workspace:*",
     "@health/providers": "workspace:*",
     "@health/types": "workspace:*",

@@ -1,0 +1,16 @@
+{
+  "name": "@health/evolution",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@health/analytics": "workspace:*",
+    "@health/types": "workspace:*"
+  }
+}

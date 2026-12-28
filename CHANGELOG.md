@@ -7,6 +7,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Configuration et procédure de déploiement sur un VPS de test, derrière Apache en HTTPS.
 - Synchronisation toutes les heures pour toutes les sources, RENPHO compris ; une page restée ouverte affiche
   les nouvelles mesures.
 - Récapitulatif rédigé par l'IA à l'ouverture de l'accueil : la nuit le matin, puis le sport, les repas et la

@@ -55,4 +55,5 @@
 
 ## Déploiement
 
-- Pas de préproduction, de publication d'image ni de sauvegarde : prévu en 0.6.0.
+- Environnement de test déployé à la main ; pas de publication d'image ni de sauvegarde : prévu en 0.6.0.
+- Inscription ouverte à toute personne connaissant l'adresse du site.

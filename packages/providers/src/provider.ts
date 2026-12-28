@@ -67,8 +67,6 @@ export interface Provider {
   /** Profondeur du premier chargement. */
   historyDays: number;
   pacingMs: number;
-  /** Une heure par défaut. */
-  syncIntervalMinutes?: number;
   /**
    * Clé personnelle échangée contre un jeton, autorisation OAuth 2, ou mot de passe du compte. Ce dernier
    * ouvre l'unique session du compte : elle n'est jamais rouverte sans demande de l'utilisateur.

@@ -203,7 +203,6 @@ export const renpho: Provider = {
   baseUrl: BASE_URL,
   // Tout l'historique est relu à chaque fois : le service ne filtre pas par date.
   historyDays: 1,
-  syncIntervalMinutes: 360,
   pacingMs: 1500,
   unwrap,
   auth: { kind: 'password', exchange: login },

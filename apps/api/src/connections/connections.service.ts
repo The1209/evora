@@ -441,10 +441,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
           code === 'expired' || code === 'session_taken'
             ? null
             : new Date(
-                Date.now() +
-                  (retryAfter
-                    ? retryAfter * 1000
-                    : (provider.syncIntervalMinutes ?? SYNC_INTERVAL_MINUTES) * 60_000),
+                Date.now() + (retryAfter ? retryAfter * 1000 : SYNC_INTERVAL_MINUTES * 60_000),
               ),
         ...(!code && { lastSyncAt: new Date() }),
       },

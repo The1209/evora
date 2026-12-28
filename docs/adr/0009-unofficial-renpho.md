@@ -21,7 +21,7 @@ L'option 3 s'ajoute aux deux autres, à la demande explicite du propriétaire. C
 utilise une clé extraite de l'application. Elle ne vaut pour aucun autre service.
 
 Le connecteur est réécrit en TypeScript, sans installer le paquet Python. Il lit seulement, ne garde que les
-pesées du titulaire du compte et passe toutes les six heures. L'écran annonce « non officiel » avant la
+pesées du titulaire du compte et passe toutes les heures, comme les autres, à la demande du propriétaire. L'écran annonce « non officiel » avant la
 saisie.
 
 RENPHO n'accepte qu'une session par compte. Si le téléphone la reprend, la synchronisation se met en pause ;
@@ -33,5 +33,6 @@ seule une demande de l'utilisateur la rouvre, car elle déconnecte le téléphon
   séparément : un mot de passe propre à RENPHO est demandé.
 - RENPHO peut bloquer l'accès, et ses conditions pourraient l'interdire. À retirer avant toute ouverture à
   d'autres utilisateurs.
+- Tout l'historique est relu à chaque passage, donc chaque heure : si RENPHO limite les accès, espacer à nouveau.
 - Les unités ne sont pas documentées : muscle et os ne sont gardés que si leur somme donne la masse maigre.
 - Testé face à un service simulé seulement.

@@ -9,7 +9,10 @@ export default defineConfig({
     env: { TZ: 'America/Los_Angeles' },
     coverage: {
       provider: 'v8',
-      include: ['packages/analytics/src/**/*.ts', 'apps/web/src/{features,data,lib}/**/*.ts'],
+      include: [
+        'packages/{analytics,imports}/src/**/*.ts',
+        'apps/web/src/{features,data,lib}/**/*.ts',
+      ],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },
   },

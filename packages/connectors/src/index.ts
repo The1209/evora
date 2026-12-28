@@ -1,6 +1,6 @@
 /**
  * Catalogue déclaratif des intégrations. Il décrit ce qui est souhaité et à quelles conditions ;
- * il ne contient aucun connecteur fonctionnel en v0.1.0.
+ * les imports eux-mêmes sont dans `packages/imports`.
  */
 export const CONNECTOR_CATEGORIES = {
   watch: 'Montres et capteurs',
@@ -36,9 +36,13 @@ export interface ConnectorDefinition {
   /** Vrai si les conditions ont été recherchées ; faux si elles restent à vérifier. */
   isVerified: boolean;
   targetVersion?: string;
+  /** Étapes pour obtenir le fichier à importer. Présentes si et seulement si l'import existe. */
+  guide?: string[];
 }
 
-type Options = Partial<Pick<ConnectorDefinition, 'alternative' | 'isVerified' | 'targetVersion'>>;
+type Options = Partial<
+  Pick<ConnectorDefinition, 'alternative' | 'isVerified' | 'targetVersion' | 'guide'>
+>;
 
 const define = (
   id: string,
@@ -70,27 +74,33 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'garmin',
     'Garmin Connect',
     'watch',
-    'restricted',
-    'partner',
-    'Montres, capteurs et balances Index.',
-    ['Activités', 'Sommeil', 'VFC', 'Stress', 'Body Battery', 'Poids'],
-    "L'API santé est réservée aux entreprises approuvées par Garmin.",
+    'available',
+    'file',
+    'Montres et capteurs Garmin, dont la Fenix 7.',
+    ['Activités', 'Sommeil', 'Pas', 'VFC', 'Stress', 'Body Battery'],
+    "Import de fichiers. La synchronisation automatique dépend d'une API réservée aux entreprises approuvées par Garmin.",
     {
-      alternative: 'Import des fichiers FIT exportés depuis Garmin Connect.',
       isVerified: true,
-      targetVersion: '0.3',
+      guide: [
+        'Pour tout l’historique : ouvrez garmin.com/account/datamanagement, puis « Exporter vos données ».',
+        'Garmin envoie un lien par e-mail, parfois après plusieurs jours. Téléchargez l’archive ZIP et importez-la telle quelle.',
+        'Pour une séance tout de suite : dans Garmin Connect sur ordinateur, ouvrez l’activité, puis la roue dentée et « Exporter le fichier d’origine ».',
+      ],
     },
   ),
   define(
     'apple-watch',
     'Apple Watch',
     'watch',
-    'planned',
-    'mobile-app',
+    'available',
+    'file',
     'Données de la montre, transmises par Apple Santé.',
-    ['Activités', 'Fréquence cardiaque', 'Sommeil'],
-    'Passe par HealthKit : une application iOS est nécessaire.',
-    { alternative: "Import de l'export Apple Santé." },
+    ['Activités', 'Fréquence cardiaque', 'Sommeil', 'VFC'],
+    'Import de l’export Apple Santé. La synchronisation automatique demande une application iOS.',
+    {
+      isVerified: true,
+      guide: ['Exportez vos données depuis l’app Santé : suivez les étapes d’Apple Santé.'],
+    },
   ),
   define(
     'whoop',
@@ -169,15 +179,18 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'renpho',
     'RENPHO',
     'scale',
-    'restricted',
-    'unknown',
+    'available',
+    'file',
     'Balances à impédancemétrie.',
-    ['Poids', 'Masse grasse', 'Masse maigre'],
-    "Aucune API publique officielle n'a été trouvée.",
+    ['Poids', 'Masse grasse', 'Masse musculaire'],
+    "Import de fichiers. Aucune API publique officielle n'a été trouvée.",
     {
-      alternative: 'RENPHO écrit dans Apple Santé : import possible par ce biais.',
       isVerified: true,
-      targetVersion: '0.3',
+      guide: [
+        'Dans l’application RENPHO, cherchez l’export de vos mesures en CSV, puis importez le fichier reçu.',
+        'Si votre version ne le propose pas : autorisez RENPHO à écrire dans Apple Santé, puis importez l’export Apple Santé.',
+        'Dernier recours : ajoutez vos pesées à la main dans Composition corporelle.',
+      ],
     },
   ),
   define(
@@ -217,12 +230,19 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'apple-health',
     'Apple Santé',
     'platform',
-    'planned',
+    'available',
     'file',
     "Données de santé de l'iPhone.",
-    ['Activités', 'Sommeil', 'Poids', 'Fréquence cardiaque'],
-    "HealthKit n'est pas accessible depuis le web : synchronisation automatique réservée à une application iOS.",
-    { alternative: "Import de l'archive d'export d'Apple Santé.", targetVersion: '0.3' },
+    ['Activités', 'Sommeil', 'Pas', 'Poids', 'Fréquence cardiaque', 'VFC'],
+    "Import de fichiers. HealthKit n'est pas accessible depuis le web : la synchronisation automatique demande une application iOS.",
+    {
+      isVerified: true,
+      guide: [
+        'Sur l’iPhone, ouvrez Santé, touchez votre photo de profil en haut à droite, puis « Exporter toutes les données de santé ».',
+        'La préparation prend quelques minutes. Envoyez le fichier ZIP à votre ordinateur, par exemple par AirDrop.',
+        'Importez le ZIP tel quel, sans le décompresser.',
+      ],
+    },
   ),
   define(
     'health-connect',
@@ -239,12 +259,19 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'strava',
     'Strava',
     'sport',
-    'restricted',
-    'oauth',
+    'available',
+    'file',
     'Activités et itinéraires.',
-    ['Activités', 'Tracés GPS'],
-    "Abonnement requis pour l'API standard. Les conditions restreignent l'usage des données par une IA.",
-    { alternative: 'Import de fichiers FIT ou GPX, sans restriction de Strava.', isVerified: true },
+    ['Activités', 'Tracés'],
+    "Import de fichiers. L'API demande un abonnement et ses conditions restreignent l'usage des données par une IA.",
+    {
+      isVerified: true,
+      guide: [
+        'Pour une séance : sur strava.com, ouvrez-la, puis « Exporter GPX » ou « Exporter l’original » dans le menu.',
+        'Pour tout l’historique : Paramètres, Mon compte, « Télécharger ou supprimer votre compte », puis demandez seulement l’archive. Ne lancez pas la suppression.',
+        'Strava envoie un lien par e-mail. Importez l’archive ZIP telle quelle.',
+      ],
+    },
   ),
   define(
     'trainingpeaks',
@@ -357,23 +384,34 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'sport-files',
     'Fichiers FIT, GPX et TCX',
     'file',
-    'planned',
+    'available',
     'file',
-    'Séances exportées par la plupart des montres.',
-    ['Activités', 'Tracés GPS', 'Fréquence cardiaque'],
+    'Séances exportées par la plupart des montres et applications.',
+    ['Activités', 'Tracés', 'Fréquence cardiaque'],
     'Aucune autorisation externe nécessaire.',
-    { targetVersion: '0.2' },
+    {
+      isVerified: true,
+      guide: [
+        'Exportez une séance depuis votre application de sport, au format FIT de préférence : c’est le plus complet.',
+        'Importez un ou plusieurs fichiers à la fois.',
+      ],
+    },
   ),
   define(
     'table-files',
-    'Fichiers CSV, JSON et Excel',
+    'Pesées en CSV',
     'file',
-    'planned',
+    'available',
     'file',
-    'Mesures tabulaires avec correspondance des colonnes.',
-    ['Toutes mesures'],
-    'Aucune autorisation externe nécessaire.',
-    { targetVersion: '0.2' },
+    'Tableau ayant au moins une date et un poids par ligne.',
+    ['Poids', 'Composition corporelle'],
+    'Aucune autorisation externe nécessaire. Les autres mesures, Excel et JSON ne sont pas encore lus.',
+    {
+      isVerified: true,
+      guide: [
+        'Prévoyez une première ligne de titres, comme « Date ; Poids (kg) ; Masse grasse (%) ».',
+      ],
+    },
   ),
 
   define(

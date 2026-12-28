@@ -27,6 +27,11 @@ playwright-report/
 *.fit
 *.gpx
 *.tcx
+*.fit.gz
+*.gpx.gz
+*.tcx.gz
+*.zip
+export.xml
 !tests/fixtures/**
 
 # Système et éditeurs

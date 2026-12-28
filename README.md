@@ -16,7 +16,8 @@ boissons, pesées, analyses et tension se saisissent à la main. Tout est enregi
 
 Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
 encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports
-reconstitués. Aucun modèle d'IA n'est appelé. Seuls les identifiants des services sont chiffrés, pas les
+reconstitués. La connexion directe à RENPHO est
+**non officielle** et peut cesser de fonctionner ([ADR 0009](docs/adr/0009-unofficial-renpho.md)). Aucun modèle d'IA n'est appelé. Seuls les identifiants des services sont chiffrés, pas les
 mesures : ne pas exposer l'application sur Internet.
 
 Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues dans

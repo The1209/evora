@@ -29,6 +29,7 @@
 - Compteurs de tentatives en mémoire : remis à zéro au redémarrage, non partagés entre instances. Un
   tiers peut bloquer un compte quinze minutes en multipliant les essais.
 - Cookie sans `Secure` par défaut en local : `COOKIE_SECURE=true` est obligatoire derrière HTTPS.
+- Le mot de passe RENPHO est enregistré, chiffré : son service n'offre pas d'autorisation révocable.
 - La clé locale est un fichier de la même machine : elle protège une copie de la base, pas un accès complet
   à l'ordinateur.
 - Mesures et saisies en clair dans PostgreSQL, lisibles par quiconque a accès à la machine.

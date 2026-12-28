@@ -17,11 +17,11 @@ officielles au moment de développer. Le catalogue exécutable est dans `package
 
 Tous sont testés face à des services simulés d'après ces documentations, pas avec de vrais comptes.
 
-## Services sans connexion directe
+## Services sans API ouverte
 
-- **RENPHO** : pas d'API publique. Son application annonce l'envoi vers Google Health, que l'on peut
-  connecter ; sinon, import CSV ou export Apple Santé
-  ([App Store](https://apps.apple.com/app/id1543340610)).
+- **RENPHO** : pas d'API publique. Une connexion **non officielle** est disponible avec le compte RENPHO
+  ([ADR 0009](../adr/0009-unofficial-renpho.md)). Voies officielles : Google Health, vers lequel son
+  application annonce l'envoi ([App Store](https://apps.apple.com/app/id1543340610)), ou import CSV.
 - **MyFitnessPal** : nouvelles demandes d'accès fermées, selon des sources tierces concordantes
   ([Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/)).
 

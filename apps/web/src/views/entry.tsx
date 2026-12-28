@@ -39,8 +39,8 @@ function Notes({ entry }: { entry: PersonalEntry }) {
             <li
               key={note.id}
               className={cn(
-                'rounded-control p-3',
-                note.author === 'assistant' ? 'bg-sage-soft' : 'border border-line',
+                'border-l-2 pl-4',
+                note.author === 'assistant' ? 'border-line' : 'border-forest',
               )}
             >
               <p className="mb-1 flex items-center justify-between gap-3 text-xs text-muted">
@@ -137,8 +137,8 @@ export function EntryView({ id }: { id: string }) {
         description={`${spec.label}, ${formatDay.medium(entry.date)}, ${THEMES[entry.theme]}`}
         back={{ href: '/memoire', label: 'Ma mémoire' }}
       />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-8">
           <Card>
             <p className="max-w-prose break-words whitespace-pre-line">
               {entry.text || 'Rien d’écrit pour le moment.'}
@@ -166,7 +166,7 @@ export function EntryView({ id }: { id: string }) {
           </Card>
           <Notes entry={entry} />
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-8">
           <AssistantChat entry={entry} />
           <Card>
             <CardHeader title="Dans le temps" />

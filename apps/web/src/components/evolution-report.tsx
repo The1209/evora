@@ -41,7 +41,7 @@ export function EvolutionReport() {
     { title: 'Expériences vécues', items: report.experiences },
   ].filter(({ items }) => items.length);
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedControl
           label="Durée de la relecture"
@@ -101,10 +101,7 @@ export function EvolutionReport() {
             {items.map(({ entry, text }, index) => (
               <li key={`${entry.id}-${index}`}>
                 <p className="max-w-prose break-words whitespace-pre-line">{text}</p>
-                <Link
-                  href={entryHref(entry.id)}
-                  className="text-sm font-semibold text-forest hover:underline"
-                >
+                <Link href={entryHref(entry.id)} className="text-sm text-forest hover:underline">
                   {entryTitle(entry)}
                 </Link>
               </li>
@@ -112,7 +109,7 @@ export function EvolutionReport() {
           </ul>
         </Card>
       ))}
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
         {lists.map(({ title, items }) => (
           <Card key={title}>
             <CardHeader title={title} />

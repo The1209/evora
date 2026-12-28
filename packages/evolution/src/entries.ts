@@ -199,9 +199,9 @@ export const KINDS: Record<EntryKind, KindSpec> = {
   },
   memory: {
     label: 'Souvenir',
-    plural: 'Souvenirs de l’IA',
+    plural: 'Souvenirs de l’assistant',
     titleLabel: 'Sujet',
-    textLabel: 'Ce que l’IA doit retenir',
+    textLabel: 'Ce que l’assistant doit retenir',
     fields: [field('about', 'Sujet')],
     notesLabel: 'Compléments',
     closedLabel: 'Dépassé',

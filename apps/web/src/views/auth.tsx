@@ -44,7 +44,7 @@ function AuthForm({
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="mt-2 text-muted">{description}</p>
       {/* method="post" : sans JavaScript, le mot de passe n'apparaît jamais dans l'adresse. */}
       <form method="post" onSubmit={submit} className="mt-7 space-y-5" noValidate>

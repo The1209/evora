@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 
+/** Une section, séparée de la précédente par un simple filet. */
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <section
-      className={cn(
-        'min-w-0 rounded-card border border-line bg-surface p-5 shadow-card',
-        className,
-      )}
-    >
-      {children}
-    </section>
+    <section className={cn('min-w-0 border-t border-line pt-5', className)}>{children}</section>
   );
 }
 
@@ -26,7 +20,7 @@ export function CardHeader({
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
       {action}
@@ -46,10 +40,10 @@ export function Metric({
   size?: 'sm' | 'md' | 'lg';
 }) {
   if (value === null) return <span className="text-sm text-muted">Non mesuré</span>;
-  const scale = { sm: 'text-lg', md: 'text-2xl', lg: 'text-5xl' }[size];
+  const scale = { sm: 'text-lg', md: 'text-2xl', lg: 'text-4xl' }[size];
   return (
     <span className="whitespace-nowrap">
-      <span className={cn('font-semibold tracking-tight', scale)}>{value}</span>
+      <span className={cn('font-semibold', scale)}>{value}</span>
       {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
     </span>
   );
@@ -72,7 +66,7 @@ export function DataList({
             {item.label}
             {item.hint && <span className="block text-xs">{item.hint}</span>}
           </dt>
-          <dd className="text-right text-sm font-semibold tabular-nums">{item.value}</dd>
+          <dd className="text-right text-sm tabular-nums">{item.value}</dd>
         </div>
       ))}
     </dl>

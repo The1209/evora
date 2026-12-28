@@ -2,7 +2,7 @@
 
 import { SOURCE_PRIORITY } from '@health/analytics';
 import { buttonClass, Card, CardHeader, Disclosure, EmptyState } from '@health/ui';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { SourceMark } from '@/components/source-status';
@@ -19,7 +19,6 @@ export function SourcesView() {
     <>
       <PageHeader title="Sources de données">
         <Link href="/sources/ajouter" className={buttonClass()}>
-          <Plus className="size-4" aria-hidden />
           Importer des données
         </Link>
       </PageHeader>

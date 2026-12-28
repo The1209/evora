@@ -1,7 +1,6 @@
 'use client';
 
 import { Button, Card, cn, EmptyState } from '@health/ui';
-import { CheckCheck } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { updateEntries, useHealth } from '@/data/provider';
@@ -28,12 +27,11 @@ export function NotificationsView() {
           disabled={unread.length === 0}
           onClick={() => markRead(items.map((item) => item.id))}
         >
-          <CheckCheck className="size-4" aria-hidden />
           Tout marquer comme lu
         </Button>
         <Link
           href="/parametres#notifications"
-          className="flex h-10 items-center text-sm font-semibold text-forest hover:underline"
+          className="flex h-10 items-center text-sm text-forest hover:underline"
         >
           Choisir les catégories
         </Link>

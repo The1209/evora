@@ -12,7 +12,6 @@ import {
 } from '@health/evolution';
 import { addDays, minutesOfDay } from '@health/analytics';
 import { Badge, Button, buttonClass, Card, CardHeader, cn } from '@health/ui';
-import { Lightbulb, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { writeBriefing } from '@/data/assistant';
@@ -22,17 +21,17 @@ import { useAssistant } from './use-journal';
 
 function Fact({ fact, isNew }: { fact: BriefingFact; isNew: boolean }) {
   return (
-    <div className="min-w-0 border-t border-line pt-3">
+    <div className="min-w-0">
       <dt className="flex items-center gap-2 text-sm text-muted">
         {fact.label}
         {isNew && <Badge>Nouveau</Badge>}
       </dt>
-      <dd className="mt-0.5 font-semibold break-words">
+      <dd className="mt-0.5 break-words">
         {fact.value}
         {fact.comment && (
           <span
             className={cn(
-              'block text-sm font-normal',
+              'block text-sm',
               fact.tone === 'watch' ? 'text-caution-ink' : 'text-muted',
             )}
           >
@@ -113,25 +112,19 @@ export function BriefingCard() {
       <CardHeader
         title={MOMENTS[moment]}
         action={
-          <Link
-            href="/forme"
-            className="shrink-0 text-sm font-semibold text-forest hover:underline"
-          >
+          <Link href="/forme" className="shrink-0 text-sm text-forest hover:underline">
             Ma forme
           </Link>
         }
       />
-      <p className="max-w-prose text-lg">
-        {saved ? saved.text : briefingSentences(facts).join(' ')}
-      </p>
-      <div className="mt-2 flex min-h-6 flex-wrap items-center gap-x-3 text-xs text-muted">
-        <span role="status" className="flex items-center gap-1.5">
-          {(isWriting || isByModel) && <Sparkles className="size-3.5 text-forest" aria-hidden />}
+      <p className="max-w-prose">{saved ? saved.text : briefingSentences(facts).join(' ')}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted">
+        <span role="status">
           {isWriting
-            ? 'Votre IA rédige le récapitulatif…'
+            ? 'Rédaction en cours…'
             : isByModel
-              ? `Rédigé par votre IA (${saved.model}), à partir de vos mesures`
-              : 'Rédigé par des règles, à partir de vos mesures'}
+              ? `Rédigé par l’assistant (${saved.model})`
+              : null}
         </span>
         {saved && !isCurrent && !isWriting && canWrite && (
           <Button variant="ghost" size="sm" onClick={() => void write()}>
@@ -139,7 +132,7 @@ export function BriefingCard() {
           </Button>
         )}
       </div>
-      <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
         {facts.map((fact) => (
           <Fact
             key={fact.key}
@@ -149,18 +142,15 @@ export function BriefingCard() {
         ))}
       </dl>
       {advice.length > 0 && (
-        <div className="mt-5 flex gap-3 rounded-control bg-sage-soft p-4">
-          <Lightbulb className="mt-0.5 size-5 shrink-0 text-forest" aria-hidden />
-          <div>
-            <p className="font-semibold">
-              {moment === 'evening' ? 'Pour ce soir et demain' : 'Pour la suite de la journée'}
+        <div className="mt-6 max-w-prose">
+          <p className="font-semibold">
+            {moment === 'evening' ? 'Pour ce soir et demain' : 'Pour la suite de la journée'}
+          </p>
+          {advice.slice(0, 2).map((id) => (
+            <p key={id} className="mt-1">
+              {ADVICE[id]}
             </p>
-            {advice.slice(0, 2).map((id) => (
-              <p key={id} className="mt-1">
-                {ADVICE[id]}
-              </p>
-            ))}
-          </div>
+          ))}
         </div>
       )}
       <Link href="/coach" className={buttonClass({ variant: 'secondary', size: 'sm' }, 'mt-4')}>

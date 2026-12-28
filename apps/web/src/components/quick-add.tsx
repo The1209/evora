@@ -2,7 +2,7 @@
 
 import type { DayKey } from '@health/types';
 import { Button, useToast } from '@health/ui';
-import { Plus, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 
@@ -28,7 +28,6 @@ function QuickAdd({
             toast(done);
           }}
         >
-          <Plus className="size-4" aria-hidden />
           {label}
         </Button>
       ))}

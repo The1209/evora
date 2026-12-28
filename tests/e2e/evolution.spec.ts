@@ -80,10 +80,9 @@ test('indiquer ses sports et demander un programme', async ({ page }) => {
   await page.getByLabel('Sport 2').selectOption('swim');
   await isAccessible(page);
   await page.getByRole('button', { name: 'Enregistrer mes sports' }).click();
-  await expect(page.getByText('Calculé par des règles, sans IA')).toBeVisible();
   await expect(page.locator('ol')).toContainText('Tennis :');
   const saved = waitForSave(page);
-  await page.getByRole('button', { name: 'Analyser avec l’IA' }).click();
+  await page.getByRole('button', { name: 'Analyser ma forme' }).click();
   await expect(page.getByText(/Proposé par qwen2.5:3b, vérifié/)).toBeVisible();
   await saved;
   await isAccessible(page);
@@ -166,14 +165,13 @@ for (const [hour, title, label] of [
     const card = page.locator('section', { has: page.getByRole('heading', { name: title }) });
     await expect(card.getByText(label, { exact: true })).toBeVisible();
     await expect(card.getByText(/^Pour (la suite|ce soir)/)).toBeVisible();
-    await expect(card.getByText(/Rédigé par/)).toBeVisible();
     await saved;
     await isAccessible(page);
     expect(calls).toHaveLength(1);
     expect(calls[0]!.replace('"moment"', '')).not.toMatch(/\d/);
     // Rien de nouveau : la visite suivante relit le texte sans solliciter le modèle.
     await page.reload();
-    await expect(card.getByText(/Rédigé par/)).toBeVisible();
+    await expect(card.getByText(/^Pour (la suite|ce soir)/)).toBeVisible();
     await page.waitForTimeout(500);
     expect(calls).toHaveLength(1);
   });

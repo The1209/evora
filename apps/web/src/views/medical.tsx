@@ -21,7 +21,7 @@ import {
   TimeChart,
   useToast,
 } from '@health/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { updateEntries, useHealth } from '@/data/provider';
@@ -138,7 +138,6 @@ function LabsTab() {
   const current = latest.find((result) => result.marker === selected) ?? latest[0];
   const addButton = (
     <Button size="sm" onClick={() => setIsAdding(true)}>
-      <Plus className="size-4" aria-hidden />
       Ajouter
     </Button>
   );
@@ -168,7 +167,7 @@ function LabsTab() {
       ? current.referenceHigh
       : current.referenceLow;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
       <Card>
         <CardHeader
           title="Derniers résultats"
@@ -386,7 +385,6 @@ function JournalTab() {
         title="Journal des symptômes"
         action={
           <Button size="sm" onClick={() => setIsAdding(true)}>
-            <Plus className="size-4" aria-hidden />
             Ajouter
           </Button>
         }
@@ -441,7 +439,6 @@ function CareTab() {
         title="Traitements, compléments et rendez-vous"
         action={
           <Button size="sm" onClick={() => setIsAdding(true)}>
-            <Plus className="size-4" aria-hidden />
             Ajouter
           </Button>
         }
@@ -531,7 +528,6 @@ function PressureTab() {
   const [isAdding, setIsAdding] = useState(false);
   const add = (
     <Button size="sm" onClick={() => setIsAdding(true)}>
-      <Plus className="size-4" aria-hidden />
       Ajouter
     </Button>
   );

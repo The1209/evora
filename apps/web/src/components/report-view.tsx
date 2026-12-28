@@ -42,9 +42,7 @@ export function ReportView({ report, title }: { report: DayReport; title: string
   return (
     <Card>
       <CardHeader title={title} description={formatDay.long(report.date)} />
-      <p className="mb-6 text-2xl font-semibold tracking-tight text-balance text-forest-deep">
-        {report.headline}
-      </p>
+      <p className="mb-6 text-2xl font-semibold text-balance text-forest-deep">{report.headline}</p>
       <div className="grid gap-6 text-sm md:grid-cols-3">
         <TextList
           title="Points positifs"

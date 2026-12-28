@@ -10,7 +10,7 @@ import {
   type SportProfile,
 } from '@health/evolution';
 import { Button, IconButton, SelectField, TextArea } from '@health/ui';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { updateSettings } from '@/data/provider';
 
@@ -93,7 +93,6 @@ export function SportProfileForm({
             size="sm"
             onClick={() => setSports([...sports, { sport: free[0]!, perWeek: 1 }])}
           >
-            <Plus className="size-4" aria-hidden />
             Ajouter un sport
           </Button>
         )}

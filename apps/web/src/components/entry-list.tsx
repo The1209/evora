@@ -2,7 +2,6 @@
 
 import { entryTitle, KINDS, THEMES, type PersonalEntry } from '@health/evolution';
 import { Badge, Button, Dialog, type ButtonStyle } from '@health/ui';
-import { Plus, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatDay } from '@/lib/format';
@@ -33,7 +32,7 @@ export function EntryRow({
         {excerpt.trim() && (
           <span className="mt-0.5 line-clamp-2 text-sm break-words">{excerpt.trim()}</span>
         )}
-        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+        <span className="mt-1 block text-xs text-muted">
           {[
             showsKind ? spec.label : null,
             formatDay.medium(entry.date),
@@ -41,15 +40,10 @@ export function EntryRow({
             entry.notes.length
               ? `${entry.notes.length} ${entry.notes.length > 1 ? 'ajouts' : 'ajout'}`
               : null,
+            entry.isShared ? 'partagé avec l’assistant' : null,
           ]
             .filter(Boolean)
-            .join(' · ')}
-          {entry.isShared && (
-            <>
-              <Sparkles className="size-3.5 text-forest" aria-hidden />
-              <span className="sr-only">Partagé avec l’assistant</span>
-            </>
-          )}
+            .join(', ')}
         </span>
       </Link>
     </li>
@@ -104,7 +98,6 @@ export function NewEntryButton({
   return (
     <>
       <Button variant={variant} size={size} onClick={() => setDraft(create())}>
-        <Plus className="size-4" aria-hidden />
         {label}
       </Button>
       <Dialog title={title} isOpen={draft !== null} onClose={() => setDraft(null)}>

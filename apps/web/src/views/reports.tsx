@@ -13,7 +13,7 @@ import {
   SegmentedControl,
   useToast,
 } from '@health/ui';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ActivityRow } from '@/components/activity-parts';
@@ -55,7 +55,7 @@ function EveningTab() {
   const date = day === health.today ? addDays(health.today, -1) : day;
   const report = eveningReport(health, date, format);
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <DaySwitcher date={day} onChange={setDay} />
       {day === health.today && (
         <Notice title="La journée n’est pas terminée">
@@ -71,7 +71,7 @@ function MorningTab() {
   const { health, format } = useHealth();
   const [day, setDay] = useDay();
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <DaySwitcher date={day} onChange={setDay} />
       <ReportView title="Bilan du matin" report={morningReport(health, day, format)} />
     </div>
@@ -81,7 +81,7 @@ function MorningTab() {
 function SportTab() {
   const { health, format } = useHealth();
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
       {health.activities.slice(0, 6).map((activity) => {
         const report = activityReport(health, activity, format);
         return (
@@ -111,7 +111,7 @@ function PeriodsTab() {
   const show = (metric: keyof typeof METRICS, value: number | null) =>
     value === null ? 'Non mesuré' : format.text(METRICS[metric].quantity, value);
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedControl
           label="Durée du bilan"
@@ -174,7 +174,6 @@ function PeriodsTab() {
                   toast('Bilan exporté');
                 }}
               >
-                <Download className="size-4" aria-hidden />
                 Exporter
               </Button>
             )
@@ -256,13 +255,13 @@ function RelationsTab() {
   const [x, y] = [METRICS[insight.x], METRICS[insight.y]];
   const lag = insight.lagDays ? ', le lendemain' : '';
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <Notice title="Une association n’est pas une cause">
         Deux mesures peuvent varier ensemble à cause d’un troisième facteur. Relations calculées sur
         un an, à partir de 30 jours communs.
       </Notice>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <Card className="p-2">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <Card>
           <ul>
             {insights.map((item, index) => (
               <li key={`${item.x}-${item.y}`}>

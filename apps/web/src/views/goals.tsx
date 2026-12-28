@@ -20,7 +20,7 @@ import {
   TimeChart,
   useToast,
 } from '@health/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { rowLabel } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
@@ -85,7 +85,7 @@ function GoalCard({ goal, format }: { goal: Goal; format: Formatter }) {
         }
       />
       <p className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-2xl font-semibold tracking-tight">{show(status.current)}</span>
+        <span className="text-2xl font-semibold">{show(status.current)}</span>
         <span className="text-sm text-muted">Cible : {show(goal.target)}</span>
       </p>
       <ProgressBar value={status.progress} label={`Progression : ${goalTitle(goal)}`} />
@@ -256,13 +256,10 @@ export function GoalsView() {
   return (
     <>
       <PageHeader title="Objectifs">
-        <Button onClick={() => setIsAdding(true)}>
-          <Plus className="size-4" aria-hidden />
-          Nouvel objectif
-        </Button>
+        <Button onClick={() => setIsAdding(true)}>Nouvel objectif</Button>
       </PageHeader>
       {health.goals.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
           {health.goals.map((goal) => (
             <GoalCard key={goal.id} goal={goal} format={format} />
           ))}

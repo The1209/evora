@@ -37,21 +37,20 @@ export function MobileNav() {
         <nav
           id="menu-complementaire"
           aria-label="Autres rubriques"
-          className="fixed inset-0 z-30 overflow-y-auto bg-canvas px-4 pt-6 pb-28"
+          className="fixed inset-0 z-30 overflow-y-auto bg-surface px-4 pt-6 pb-28"
         >
           {SECTIONS.map(({ title, items }) => (
             <section key={title} className="mb-7">
-              {title && <h2 className="mb-3 font-semibold">{title}</h2>}
-              <ul className="grid grid-cols-2 gap-3">
+              {title && <h2 className="mb-1 font-semibold">{title}</h2>}
+              <ul className="divide-y divide-line">
                 {items.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                      className="flex h-20 flex-col justify-between rounded-card border border-line bg-surface p-3 text-sm font-semibold aria-[current]:border-forest"
+                      className="flex h-12 items-center aria-[current]:font-semibold"
                     >
-                      <item.icon className="size-5 text-forest" strokeWidth={1.75} aria-hidden />
                       {item.label}
                     </Link>
                   </li>

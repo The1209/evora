@@ -22,7 +22,7 @@ import {
   TextField,
   useToast,
 } from '@health/ui';
-import { Download, Plus, Save, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MetricChart } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
@@ -118,7 +118,6 @@ export function TrendsView() {
           onChange={setGrouping}
         />
         <Button variant="secondary" onClick={exportCsv}>
-          <Download className="size-4" aria-hidden />
           Exporter en CSV
         </Button>
       </PageHeader>
@@ -160,7 +159,6 @@ export function TrendsView() {
             <form onSubmit={save} className="flex items-end gap-2" noValidate>
               <TextField label="Nom de la vue" name="name" maxLength={60} error={error} />
               <Button type="submit" variant="secondary">
-                <Save className="size-4" aria-hidden />
                 Enregistrer
               </Button>
             </form>
@@ -184,12 +182,11 @@ export function TrendsView() {
       {metrics.length === 0 && (
         <Card>
           <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-            <Plus className="size-4" aria-hidden />
             Ajoutez un indicateur pour commencer.
           </p>
         </Card>
       )}
-      <div className="space-y-4">
+      <div className="space-y-8">
         {metrics.map((metric) => (
           <Card key={metric}>
             <CardHeader

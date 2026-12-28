@@ -20,6 +20,13 @@ async function checkContent(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+  // Un bouton sans texte ni icône est invisible à l'œil, même s'il a un nom accessible.
+  const emptyButtons = await page
+    .locator('button')
+    .evaluateAll(
+      (buttons) => buttons.filter((item) => !item.textContent && !item.childElementCount).length,
+    );
+  expect(emptyButtons).toBe(0);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

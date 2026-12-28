@@ -31,12 +31,7 @@ const ICONS: Record<Sport, LucideIcon> = {
 export function SportIcon({ sport, className }: { sport: Sport; className?: string }) {
   const Icon = ICONS[sport];
   return (
-    <span
-      className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-control bg-sage-soft text-forest',
-        className,
-      )}
-    >
+    <span className={cn('flex size-8 shrink-0 items-center justify-center text-muted', className)}>
       <Icon className="size-5" strokeWidth={1.75} aria-hidden />
     </span>
   );

@@ -32,7 +32,8 @@ export function MetricTile({ metric, date }: { metric: MetricId; date: DayKey })
   const value = measured?.value ?? null;
   const reference = baseline(health, metric, date);
   const shown = value === null ? null : format.quantity(definition.quantity, value);
-  const usual = reference && format.text(definition.quantity, reference.mean);
+  const usual =
+    reference && format.text(definition.quantity, reference.mean).replaceAll(' ', '\u00a0');
   const gap =
     value !== null && reference ? (value - reference.mean) / (reference.deviation || 1) : null;
   const comparison = !usual
@@ -43,12 +44,9 @@ export function MetricTile({ metric, date }: { metric: MetricId; date: DayKey })
         ? 'Comme d’habitude'
         : `${gap > 0 ? 'Au-dessus' : 'En dessous'} de votre habitude (${usual})`;
   return (
-    <Link
-      href={pageOf(metric)}
-      className="flex min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-card hover:border-sage"
-    >
-      <h3 className="text-sm text-muted">{definition.label}</h3>
-      <p className="mt-2 mb-1">
+    <Link href={pageOf(metric)} className="group min-w-0">
+      <h3 className="text-sm text-muted group-hover:underline">{definition.label}</h3>
+      <p className="mt-1">
         <Metric value={shown?.value ?? null} unit={shown?.unit} />
       </p>
       <p className="text-sm text-muted">

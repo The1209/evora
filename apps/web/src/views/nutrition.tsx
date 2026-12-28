@@ -17,7 +17,7 @@ import {
   TextField,
   useToast,
 } from '@health/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
 import { PageHeader } from '@/components/page-header';
@@ -232,9 +232,14 @@ function MealCard({
             : 'Rien de saisi'
         }
         action={
-          <IconButton label={`Ajouter : ${SLOTS[slot]}`} variant="secondary" onClick={onAdd}>
-            <Plus className="size-4" aria-hidden />
-          </IconButton>
+          <Button
+            aria-label={`Ajouter : ${SLOTS[slot]}`}
+            variant="secondary"
+            size="sm"
+            onClick={onAdd}
+          >
+            Ajouter
+          </Button>
         }
       />
       <ul className="divide-y divide-line">
@@ -280,13 +285,10 @@ export function NutritionView() {
     <>
       <PageHeader title="Nutrition" photo="nutrition">
         <DaySwitcher date={date} onChange={setDate} />
-        <Button onClick={() => setAdding('snack')}>
-          <Plus className="size-4" aria-hidden />
-          Ajouter un aliment
-        </Button>
+        <Button onClick={() => setAdding('snack')}>Ajouter un aliment</Button>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
         <Card>
           <CardHeader
             title="Bilan énergétique estimé"
@@ -377,7 +379,7 @@ export function NutritionView() {
         </Notice>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
         {(Object.keys(SLOTS) as MealSlot[]).map((slot) => (
           <MealCard
             key={slot}

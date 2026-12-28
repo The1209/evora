@@ -26,7 +26,7 @@ function Field({
 }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+      <label htmlFor={id} className="mb-1.5 block text-sm">
         {label}
       </label>
       {children}
@@ -140,30 +140,20 @@ export function Switch({
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <label htmlFor={id} className="text-sm font-semibold">
+        <label htmlFor={id} className="text-sm">
           {label}
         </label>
         {description && <p className="text-sm text-muted">{description}</p>}
       </div>
-      <button
+      <input
         id={id}
-        type="button"
+        type="checkbox"
         role="switch"
-        aria-checked={checked}
+        checked={checked}
         disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          'relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-          checked ? 'bg-forest' : 'bg-control',
-        )}
-      >
-        <span
-          className={cn(
-            'absolute top-1 left-1 size-4 rounded-full bg-white transition-transform',
-            checked && 'translate-x-5',
-          )}
-        />
-      </button>
+        onChange={() => onChange(!checked)}
+        className="size-5 shrink-0 accent-forest"
+      />
     </div>
   );
 }
@@ -184,11 +174,11 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{label}</legend>
-      <div className="inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface p-1">
+      <div className="flex max-w-full flex-wrap gap-x-5">
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative flex h-8 cursor-pointer items-center rounded-md px-3 text-sm font-semibold whitespace-nowrap text-muted hover:text-ink has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-forest"
+            className="relative flex h-10 cursor-pointer items-center border-b-2 border-transparent text-sm whitespace-nowrap text-muted hover:text-ink has-checked:border-forest has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-forest"
           >
             <input
               type="radio"
@@ -223,12 +213,12 @@ export function RatingField({
   const name = useId();
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      <legend className="mb-1.5 text-sm">{label}</legend>
       <div className="grid grid-cols-5 gap-1.5">
         {[1, 2, 3, 4, 5].map((step) => (
           <label
             key={step}
-            className="relative flex h-10 cursor-pointer items-center justify-center rounded-control border border-control text-sm font-semibold hover:bg-sage-soft has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest"
+            className="relative flex h-10 cursor-pointer items-center justify-center rounded-control border border-control text-sm hover:bg-canvas has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest"
           >
             <input
               type="radio"

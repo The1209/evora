@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 lg:bottom-8"
       >
         {message && (
-          <p className="rounded-control bg-forest-deep px-4 py-3 text-sm font-semibold text-white shadow-overlay">
+          <p className="rounded-control bg-ink px-4 py-3 text-sm text-white shadow-overlay">
             {message}
           </p>
         )}

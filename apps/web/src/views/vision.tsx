@@ -20,7 +20,7 @@ export function VisionView() {
         title="Ma vision"
         description="Quelle personne est-ce que je souhaite devenir ? Réécrivez-la quand elle change : les versions précédentes restent."
       />
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
         {HORIZONS.map(({ value, label }) => {
           const [current, ...older] = versionsOf(entries, 'vision', value);
           return (

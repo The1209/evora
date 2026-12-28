@@ -25,7 +25,7 @@ export function CapacitiesView() {
         description="Choisissez-en une ou deux. La progression se lit dans vos exemples, pas dans un score."
       />
       {open.length ? (
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
           {open.map((entry) => {
             const capacity = CAPACITIES.find(({ id }) => id === entry.fields.key);
             const mineOnly = entry.notes.filter(({ author }) => author === 'me');

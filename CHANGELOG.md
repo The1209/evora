@@ -34,6 +34,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Modifié
 
+- Interface plus sobre : sections séparées par un trait, sans carte ni pastille, menu en texte, photos sans
+  voile, police du système. Le nom de l'application n'est plus affiché dans les pages.
 - L'application s'appelle EVORA et prend son logo.
 - L'accueil devient une vue d'ensemble ; l'ancien tableau de bord est la page Ma forme (`/forme`).
 - Écrans allégés : tableau de bord réduit à l'essentiel, détails et graphiques dans des sections repliées,

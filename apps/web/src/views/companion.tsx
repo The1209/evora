@@ -53,7 +53,7 @@ export function CompanionView() {
         description="Il questionne et contredit, sans décider à votre place."
       />
       <AssistantUnavailable state={state} />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card>
           <CardHeader title="Commencer un échange" />
           <EntryForm
@@ -67,7 +67,9 @@ export function CompanionView() {
             title="Interroger mon histoire"
             description={
               shared
-                ? `À partir de vos ${shared} écrits partagés`
+                ? shared > 1
+                  ? `À partir de vos ${shared} écrits partagés`
+                  : 'À partir de votre écrit partagé'
                 : 'Partagez d’abord un écrit depuis sa page'
             }
           />
@@ -93,7 +95,7 @@ export function CompanionView() {
       </div>
       <Card>
         <CardHeader
-          title="Ce que l’IA retient de vous"
+          title="Ce que l’assistant retient de vous"
           description={
             settings.isMemoryActive
               ? 'Vos propres phrases, qu’elle ressort quand un sujet revient. Corrigez ou effacez ce que vous voulez.'
@@ -102,7 +104,7 @@ export function CompanionView() {
           action={
             <NewEntryButton
               label="Ajouter"
-              title="Un souvenir pour l’IA"
+              title="Un nouveau souvenir"
               variant="secondary"
               size="sm"
               create={() => newEntry('memory', 'self', health.today, { isShared: true })}
@@ -113,8 +115,8 @@ export function CompanionView() {
           <EntryList entries={memories} />
         ) : (
           <EmptyState title="Rien de retenu pour le moment">
-            Après une réponse, l’IA garde ici les objectifs, valeurs, peurs ou décisions que vous
-            avez exprimés.
+            Après une réponse, l’assistant garde ici les objectifs, valeurs, peurs ou décisions que
+            vous avez exprimés.
           </EmptyState>
         )}
       </Card>

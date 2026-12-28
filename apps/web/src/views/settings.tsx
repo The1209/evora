@@ -11,7 +11,7 @@ import {
   TextField,
   useToast,
 } from '@health/ui';
-import { Download, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { AccountCard } from '@/components/account-card';
 import { DashboardSettings } from '@/components/customize-dialog';
@@ -36,7 +36,7 @@ export function SettingsView() {
   return (
     <>
       <PageHeader title="Paramètres" />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
         <Card>
           <CardHeader title="Profil" />
           <TextField
@@ -103,7 +103,7 @@ export function SettingsView() {
         </Card>
 
         <Card>
-          <CardHeader title="Votre IA" description="Le modèle que vous hébergez" />
+          <CardHeader title="Assistant" description="Le modèle que vous hébergez" />
           <div className="divide-y divide-line">
             <Switch
               label="Récapitulatif automatique"
@@ -148,7 +148,7 @@ export function SettingsView() {
           <DashboardSettings />
         </Card>
 
-        <div className="space-y-4">
+        <div className="space-y-8">
           <Card>
             <CardHeader
               title="Vos saisies"
@@ -170,7 +170,6 @@ export function SettingsView() {
                   toast('Saisies exportées');
                 }}
               >
-                <Download className="size-4" aria-hidden />
                 Exporter
               </Button>
               <Button variant="danger" onClick={() => setIsDeleting(true)}>

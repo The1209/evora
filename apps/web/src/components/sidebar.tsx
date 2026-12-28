@@ -1,21 +1,12 @@
 'use client';
 
-import { cn, IconButton, useToast } from '@health/ui';
-import {
-  ChevronDown,
-  Database,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-} from 'lucide-react';
+import { cn, useToast } from '@health/ui';
+import { ChevronDown, Database, LogOut, PanelLeftOpen, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BRAND } from '@/config/brand';
 import { logout, useAccount } from '@/data/account';
 import { updateSettings, useHealth } from '@/data/provider';
-import { BrandMark } from './brand-mark';
 import { isActive, NAV_SECTIONS, type NavItem, type NavSection } from './navigation';
 
 function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean }) {
@@ -28,15 +19,12 @@ function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean })
       aria-label={isCollapsed ? item.label : undefined}
       title={isCollapsed ? item.label : undefined}
       className={cn(
-        'flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors',
-        active
-          ? 'bg-sage-soft font-semibold text-forest-deep'
-          : 'text-muted hover:bg-canvas hover:text-ink',
+        'flex h-9 items-center rounded-control px-3 text-sm',
+        active ? 'font-semibold text-ink' : 'text-muted hover:text-ink',
         isCollapsed && 'justify-center px-0',
       )}
     >
-      <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-      {!isCollapsed && item.label}
+      {isCollapsed ? <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden /> : item.label}
     </Link>
   );
 }
@@ -57,14 +45,14 @@ function Section({ section, isCollapsed }: { section: NavSection; isCollapsed: b
     <NavLink key={item.href} item={item} isCollapsed={isCollapsed} />
   ));
   if (!section.title) return links;
-  if (isCollapsed) return <div className="mt-3 border-t border-line pt-3">{links}</div>;
+  if (isCollapsed) return <div className="mt-5">{links}</div>;
   return (
-    <div className="mt-3 border-t border-line pt-3">
+    <div className="mt-5">
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={() => setChoice({ pathname, isOpen: !isOpen })}
-        className="flex h-9 w-full items-center justify-between rounded-control px-3 text-sm font-semibold hover:bg-canvas"
+        className="flex h-9 w-full items-center justify-between rounded-control px-3 text-sm font-semibold"
       >
         {section.title}
         <ChevronDown
@@ -90,12 +78,15 @@ function AccountAction({ isCollapsed }: { isCollapsed: boolean }) {
         if (!result.isOk) toast(result.message);
       }}
       className={cn(
-        'flex h-10 w-full items-center gap-3 rounded-control px-3 text-sm text-muted hover:bg-canvas hover:text-ink',
+        'flex h-9 w-full items-center rounded-control px-3 text-sm text-muted hover:text-ink',
         isCollapsed && 'justify-center px-0',
       )}
     >
-      <LogOut className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-      {!isCollapsed && 'Se déconnecter'}
+      {isCollapsed ? (
+        <LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      ) : (
+        'Se déconnecter'
+      )}
     </button>
   );
 }
@@ -103,35 +94,14 @@ function AccountAction({ isCollapsed }: { isCollapsed: boolean }) {
 export function Sidebar() {
   const { settings } = useHealth();
   const isCollapsed = settings.isSidebarCollapsed;
-  const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
   return (
     <aside
       className={cn(
         'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface lg:flex',
-        isCollapsed ? 'w-[72px]' : 'w-64',
+        isCollapsed ? 'w-[72px]' : 'w-56',
       )}
     >
-      <div
-        className={cn('flex h-16 items-center gap-2.5 px-4', isCollapsed && 'justify-center px-0')}
-      >
-        {!isCollapsed && (
-          <>
-            <BrandMark className="h-9 w-auto shrink-0 text-forest" />
-            <span className="flex-1 text-lg font-semibold tracking-[0.18em]">{BRAND.name}</span>
-          </>
-        )}
-        <IconButton
-          label={isCollapsed ? 'Déplier la navigation' : 'Réduire la navigation'}
-          className="size-9 text-muted"
-          onClick={() =>
-            updateSettings((current) => ({ isSidebarCollapsed: !current.isSidebarCollapsed }))
-          }
-        >
-          <ToggleIcon className="size-[18px]" strokeWidth={1.75} aria-hidden />
-        </IconButton>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-3 pb-4">
+      <div className="flex-1 overflow-y-auto px-3 pt-6 pb-4">
         <nav aria-label="Navigation principale" className="space-y-0.5">
           {NAV_SECTIONS.map((section) => (
             <Section key={section.title} section={section} isCollapsed={isCollapsed} />
@@ -149,6 +119,23 @@ export function Sidebar() {
           isCollapsed={isCollapsed}
         />
         <AccountAction isCollapsed={isCollapsed} />
+        <button
+          type="button"
+          aria-label={isCollapsed ? 'Déplier le menu' : undefined}
+          onClick={() =>
+            updateSettings((current) => ({ isSidebarCollapsed: !current.isSidebarCollapsed }))
+          }
+          className={cn(
+            'flex h-9 w-full items-center rounded-control px-3 text-sm text-muted hover:text-ink',
+            isCollapsed && 'justify-center px-0',
+          )}
+        >
+          {isCollapsed ? (
+            <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+          ) : (
+            'Réduire le menu'
+          )}
+        </button>
       </div>
     </aside>
   );

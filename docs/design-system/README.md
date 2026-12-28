@@ -12,25 +12,27 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 - La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
 - L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
   couleur seule : toujours un mot ou une icône.
-- Signature visuelle : des **photographies** de nature et de sport en tête des pages, sous un voile vert
-  qui garantit la lisibilité, et la **plage personnelle**, qui situe chaque mesure par rapport aux
-  habitudes de l'utilisateur. Origine des images : [images.md](images.md).
+- **Sobre, comme une page écrite à la main** : fond blanc, police du système, texte et filets. Une section
+  se sépare de la suivante par un trait, sans carte, ombre ni fond teinté.
+- Une icône seulement là où elle remplace un mot : flèches, suppression, barre mobile. Pas de pastille.
+- Des **photographies** de nature et de sport sous le titre, telles quelles : aucun texte ne les recouvre.
+  Origine : [images.md](images.md). La **plage personnelle** situe chaque mesure par rapport aux habitudes.
+- Le nom et le logo n'apparaissent pas dans les pages, seulement dans l'onglet du navigateur.
 - Pas d'effet de verre, de lueur, de dégradé décoratif ni d'emoji.
 
 ## Tokens
 
 | Token                           | Usage                                                            |
 | ------------------------------- | ---------------------------------------------------------------- |
-| `canvas`, `surface`             | Fond de page, fond de carte                                      |
+| `canvas`, `surface`             | Fond au survol, fond de page                                     |
 | `ink`, `muted`                  | Texte principal, texte secondaire                                |
 | `line`, `control`               | Séparateurs, contours de champs (contraste ≥ 3:1)                |
 | `forest`, `forest-deep`         | Action principale, survol et aplats sombres                      |
 | `sage`, `sage-soft`             | Repères secondaires, fonds doux                                  |
 | `caution`, `danger`             | Repères visuels ; versions `-ink` pour le texte, `-soft` en fond |
-| `brand-gold`, `brand-water`     | Logo EVORA uniquement                                            |
-| `radius-control`, `radius-card` | 8 px et 12 px                                                    |
+| `radius-control`, `radius-card` | 4 px                                                             |
 
-Écarts à la palette indicative : le texte secondaire passe de `#68736D` à `#5B6761`, et le texte de
+Écarts à la palette indicative : le texte secondaire passe de `#68736D` à `#5F645F`, et le texte de
 vigilance de `#D99A36` à `#80520D`, pour atteindre le contraste WCAG AA (4,5:1).
 
 ## Composants

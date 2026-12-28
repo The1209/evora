@@ -11,7 +11,6 @@ import {
   TextField,
   useToast,
 } from '@health/ui';
-import { Copy, ExternalLink, RefreshCw, Unplug } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PasswordField } from '@/components/password-field';
 import { useConnections } from '@/components/use-connections';
@@ -156,7 +155,6 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
             rel="noopener noreferrer"
             className={buttonClass({ variant: 'secondary' })}
           >
-            <ExternalLink className="size-4" aria-hidden />
             {setup.kind === 'api-key' ? 'Créer ma clé' : 'Créer mon application'} {label}
           </a>
         )}
@@ -198,9 +196,11 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
               <div className="min-w-0 flex-1">
                 <TextField label="Adresse de redirection à recopier" value={redirectUri} readOnly />
               </div>
-              <Button variant="secondary" onClick={() => void copy()} aria-label="Copier l’adresse">
-                <Copy className="size-4" aria-hidden />
-              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => void copy()}
+                aria-label="Copier l’adresse"
+              ></Button>
             </div>
             <TextField
               label="Identifiant client (Client ID)"
@@ -287,7 +287,6 @@ function Status({ connection }: { connection: Connection }) {
           if (!(await syncNow(source))) toast('Synchronisation impossible. Réessayez plus tard.');
         }}
       >
-        <RefreshCw className="size-4" aria-hidden />
         Synchroniser maintenant
       </Button>
     </>
@@ -309,7 +308,6 @@ function Disconnect({ source }: { source: Connection['source'] }) {
   return (
     <>
       <Button variant="ghost" onClick={() => setIsOpen(true)}>
-        <Unplug className="size-4" aria-hidden />
         Déconnecter
       </Button>
       <Dialog title={`Déconnecter ${label} ?`} isOpen={isOpen} onClose={() => setIsOpen(false)}>

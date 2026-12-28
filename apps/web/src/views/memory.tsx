@@ -12,7 +12,7 @@ import {
   SelectField,
   useToast,
 } from '@health/ui';
-import { Download, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { EntryList } from '@/components/entry-list';
 import { PageHeader } from '@/components/page-header';
@@ -81,7 +81,6 @@ export function MemoryView() {
                 )
               }
             >
-              <Download className="size-4" aria-hidden />
               Exporter mes écrits
             </Button>
             <Button variant="danger" onClick={() => setIsDeleting(true)}>

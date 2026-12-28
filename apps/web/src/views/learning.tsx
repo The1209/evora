@@ -22,7 +22,6 @@ import {
   TextArea,
   TextField,
 } from '@health/ui';
-import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { EntryList, NewEntryButton } from '@/components/entry-list';
 import { PageHeader } from '@/components/page-header';
@@ -166,10 +165,7 @@ export function LearningView() {
   return (
     <>
       <PageHeader title="Apprentissage" photo="home">
-        <Button onClick={() => setIsAdding(true)}>
-          <Plus className="size-4" aria-hidden />
-          Nouvelle fiche
-        </Button>
+        <Button onClick={() => setIsAdding(true)}>Nouvelle fiche</Button>
         <NewEntryButton
           label="Nouvel apprentissage"
           title="Ce que je veux apprendre"

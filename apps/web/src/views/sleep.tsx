@@ -37,7 +37,7 @@ function NightDetail({ night }: { night: SleepNight }) {
   const optional = (value: number | null | undefined, show: (value: number) => string) =>
     value == null ? 'Non mesurée' : show(value);
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <Card>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>

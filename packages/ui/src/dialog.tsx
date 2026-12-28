@@ -32,7 +32,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-overlay backdrop:bg-forest-deep/40"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card bg-surface p-0 text-ink shadow-overlay backdrop:bg-ink/40"
     >
       {isOpen && (
         <div className="p-5">

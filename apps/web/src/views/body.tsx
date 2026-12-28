@@ -24,7 +24,7 @@ import {
   TextField,
   useToast,
 } from '@health/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
@@ -173,12 +173,7 @@ export function BodyView() {
   const { profile, today } = health;
   const latest = health.body.at(-1);
   const trend = linearTrend(inRange(comparableSeries(health, 'weight'), period.from, period.to));
-  const weighButton = (
-    <Button onClick={() => setIsWeighing(true)}>
-      <Plus className="size-4" aria-hidden />
-      Ajouter une pesée
-    </Button>
-  );
+  const weighButton = <Button onClick={() => setIsWeighing(true)}>Ajouter une pesée</Button>;
   const weighDialog = (
     <Dialog title="Ajouter une pesée" isOpen={isWeighing} onClose={() => setIsWeighing(false)}>
       <WeighingForm onClose={() => setIsWeighing(false)} />
@@ -208,7 +203,7 @@ export function BodyView() {
         {weighButton}
       </PageHeader>
       {weighDialog}
-      <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Card>
           <CardHeader
             title="Dernière pesée"
@@ -316,7 +311,7 @@ export function BodyView() {
         title="Graisse et muscle"
         description="Évolution sur la période et limites de la balance"
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
           <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
           <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
         </div>
@@ -332,7 +327,6 @@ export function BodyView() {
             title="Vos mesures au mètre ruban"
             action={
               <Button size="sm" onClick={() => setIsAdding(true)}>
-                <Plus className="size-4" aria-hidden />
                 Ajouter
               </Button>
             }

@@ -12,7 +12,7 @@ import {
   Notice,
   useToast,
 } from '@health/ui';
-import { Trash2, Upload } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -69,7 +69,7 @@ export function SourceView({ id, result }: { id: string; result: string | null }
     <>
       <PageHeader title={label} back={back} />
       {setup && <ConnectionCard setup={setup} result={result} />}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
         <Card>
           <CardHeader title="Dernière mise à jour" />
           <DataList
@@ -84,7 +84,6 @@ export function SourceView({ id, result }: { id: string; result: string | null }
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/sources/ajouter" className={buttonClass()}>
-              <Upload className="size-4" aria-hidden />
               Importer
             </Link>
             <Button variant="danger" onClick={() => setIsDeleting(true)}>

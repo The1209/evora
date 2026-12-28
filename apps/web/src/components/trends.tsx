@@ -21,7 +21,7 @@ export function Trends({
   return (
     <Disclosure title="Tendances" description={description}>
       <PeriodPicker period={period} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
         {metrics.map((metric) => (
           <MetricCard
             key={metric}

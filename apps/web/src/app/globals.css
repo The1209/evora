@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/hanken-grotesk';
 @import '@health/ui/theme.css';
 
 @source '../../../../packages/ui/src';

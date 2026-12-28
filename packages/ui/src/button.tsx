@@ -3,8 +3,8 @@ import { cn } from './cn';
 
 const VARIANTS = {
   primary: 'bg-forest text-white hover:bg-forest-deep',
-  secondary: 'border border-line bg-surface text-ink hover:bg-sage-soft',
-  ghost: 'text-ink hover:bg-sage-soft',
+  secondary: 'border border-control bg-surface text-ink hover:bg-canvas',
+  ghost: 'text-ink hover:bg-canvas',
   danger: 'border border-danger bg-surface text-danger-ink hover:bg-danger-soft',
 };
 
@@ -19,7 +19,7 @@ export function buttonClass(
   extra?: string,
 ) {
   return cn(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
     size === 'icon' ? 'size-10' : size === 'sm' ? 'h-9 px-3 text-sm' : 'h-10 px-4 text-sm',
     VARIANTS[variant],
     extra,

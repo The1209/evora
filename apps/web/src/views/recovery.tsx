@@ -64,7 +64,7 @@ export function RecoveryView() {
         <DaySwitcher date={date} onChange={setDate} />
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
         <Card>
           <CardHeader
             title="Récupération estimée"
@@ -143,7 +143,7 @@ export function RecoveryView() {
         title="Mesures et méthode"
         description="Stress, charge du jour et calcul de l’estimation"
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
           <Card>
             <CardHeader
               title="Mesures du jour"

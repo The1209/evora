@@ -1,7 +1,7 @@
 'use client';
 
 import { dueEntries, entryTitle, newestFirst, type PersonalEntry } from '@health/evolution';
-import { buttonClass, Card, CardHeader, EmptyState } from '@health/ui';
+import { Card, CardHeader } from '@health/ui';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -10,7 +10,7 @@ import { ConnectCard } from '@/components/connect-card';
 import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
 import { HeaderActions } from '@/components/page-header';
-import { PhotoBanner } from '@/components/photo-banner';
+import { PagePhoto } from '@/components/page-photo';
 import { useJournal } from '@/components/use-journal';
 import { useHealth } from '@/data/provider';
 import { evaluateGoal } from '@/features/goals';
@@ -24,7 +24,7 @@ const ACTIONS = [
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="shrink-0 text-sm font-semibold text-forest hover:underline">
+    <Link href={href} className="shrink-0 text-sm text-forest hover:underline">
       {children}
     </Link>
   );
@@ -71,38 +71,31 @@ export function DashboardView() {
   const capacities = open('capacity');
   return (
     <>
-      <PhotoBanner photo="home">
+      <header>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-white">{formatDay.long(today)}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="text-2xl font-semibold">
               {greeting(new Date(), profile.timeZone)} {profile.firstName}
             </h1>
+            <p className="mt-1 text-muted">{formatDay.long(today)}</p>
           </div>
-          <HeaderActions isOnDark />
+          <HeaderActions />
         </div>
-        <div className="mt-8">
-          {vision ? (
-            <Link href={entryHref(vision.id)} className="block max-w-2xl hover:underline">
-              <span className="text-sm text-white">{vision.title}, je souhaite</span>
-              <span className="mt-1 line-clamp-2 text-xl font-semibold break-words sm:text-2xl">
-                {vision.text}
-              </span>
+        <PagePhoto photo="home" />
+        {vision && (
+          <Link href={entryHref(vision.id)} className="mt-4 block hover:underline">
+            <span className="text-sm text-muted">{vision.title}, je souhaite</span>
+            <span className="line-clamp-2 break-words">{vision.text}</span>
+          </Link>
+        )}
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          {ACTIONS.map(({ href, label }) => (
+            <Link key={href} href={href} className="text-forest underline underline-offset-4">
+              {label}
             </Link>
-          ) : (
-            <p className="max-w-2xl text-xl font-semibold sm:text-2xl">
-              Qui êtes-vous aujourd’hui, et qui souhaitez-vous devenir ?
-            </p>
-          )}
-          <div className="mt-5 flex flex-wrap gap-2">
-            {ACTIONS.map(({ href, label }) => (
-              <Link key={href} href={href} className={buttonClass({ variant: 'secondary' })}>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </PhotoBanner>
+          ))}
+        </p>
+      </header>
 
       {(cards > 0 || reminders.length > 0) && (
         <Card>
@@ -126,12 +119,12 @@ export function DashboardView() {
 
       {health.connections.length ? <BriefingCard /> : <ConnectCard />}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
         <FeelingCard />
         <QuestionCard />
       </div>
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
         {thinking.length > 0 && (
           <Block title="Mes réflexions" href="/reflexions" link="Tout voir" entries={thinking} />
         )}
@@ -153,22 +146,6 @@ export function DashboardView() {
         )}
         {health.goals.length > 0 && <GoalsCard />}
       </div>
-
-      {entries.length === 0 && (
-        <Card>
-          <EmptyState
-            title="Commencez où vous voulez"
-            action={
-              <Link href="/connaissance" className={buttonClass({ variant: 'secondary' })}>
-                Explorer les questions
-              </Link>
-            }
-          >
-            Une page de journal, une question, une envie : rien n’est obligatoire, et vos écrits
-            apparaîtront ici.
-          </EmptyState>
-        </Card>
-      )}
     </>
   );
 }

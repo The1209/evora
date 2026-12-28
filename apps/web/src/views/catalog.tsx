@@ -55,7 +55,7 @@ export function CatalogView() {
         back={{ href: '/sources', label: 'Sources de données' }}
       />
       <ImportCard />
-      <h2 className="pt-4 text-xl font-semibold tracking-tight">D’où viennent vos données ?</h2>
+      <h2 className="pt-4 text-xl font-semibold">D’où viennent vos données ?</h2>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_260px] sm:items-end">
         <SearchField
           label="Rechercher un service ou une donnée"
@@ -76,12 +76,9 @@ export function CatalogView() {
         {results.length} {results.length > 1 ? 'intégrations' : 'intégration'}
       </p>
       {results.length ? (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           {results.map((connector) => (
-            <li
-              key={connector.id}
-              className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card"
-            >
+            <li key={connector.id} className="flex flex-col border-t border-line pt-5">
               <div className="flex items-start gap-3">
                 <SourceMark id={connector.id} />
                 <div className="min-w-0 flex-1">

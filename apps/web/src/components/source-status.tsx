@@ -34,7 +34,6 @@ export function SourceMark({ id, size = 'md' }: { id: string; size?: 'sm' | 'md'
       className={cn(
         'flex shrink-0 items-center justify-center overflow-hidden rounded-control border border-line text-forest',
         size === 'sm' ? 'size-7' : 'size-11',
-        !logo && 'bg-sage-soft',
       )}
     >
       {logo ? (

@@ -10,7 +10,6 @@ import {
   type SportProfile,
 } from '@health/evolution';
 import { Badge, Button, Card, CardHeader, Dialog, Notice, useToast } from '@health/ui';
-import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { AssistantUnavailable } from '@/components/assistant-chat';
 import { PageHeader } from '@/components/page-header';
@@ -49,8 +48,8 @@ function Plan({ profile }: { profile: SportProfile }) {
 
   return (
     <>
-      <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="space-y-4">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="space-y-8">
           <Card>
             <CardHeader title="Votre forme aujourd’hui" />
             <p className="text-xl font-semibold">{FORMS[form]}</p>
@@ -77,8 +76,7 @@ function Plan({ profile }: { profile: SportProfile }) {
           {isReady && (
             <Card>
               <Button className="w-full" disabled={step !== null} onClick={() => void run()}>
-                <Sparkles className="size-4" aria-hidden />
-                {advice ? 'Refaire l’analyse' : 'Analyser avec l’IA'}
+                {advice ? 'Refaire l’analyse' : 'Analyser ma forme'}
               </Button>
               <div role="status">
                 {step !== null && (
@@ -105,9 +103,7 @@ function Plan({ profile }: { profile: SportProfile }) {
           <CardHeader
             title="Les sept prochains jours"
             description={
-              advice
-                ? `Proposé par ${advice.model}, vérifié par des règles de prudence`
-                : 'Calculé par des règles, sans IA'
+              advice ? `Proposé par ${advice.model}, vérifié par des règles de prudence` : undefined
             }
             action={
               <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)}>

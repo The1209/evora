@@ -66,7 +66,7 @@ export function QuestionCard() {
   return (
     <Card>
       <CardHeader title="Question du jour" />
-      <p className="mb-4 text-lg">{question.text}</p>
+      <p className="mb-4">{question.text.replace(/ \?/g, '\u00a0?')}</p>
       <NewEntryButton
         label={answers.length ? 'Répondre à nouveau' : 'Répondre'}
         title={question.text}
@@ -108,9 +108,9 @@ export function JournalView() {
         title="Journal"
         description="Une phrase ou une page. Personne d’autre ne la lit, pas même l’assistant sans votre accord."
       />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <QuickPage />
-        <div className="space-y-4">
+        <div className="space-y-8">
           <FeelingCard />
           <QuestionCard />
         </div>

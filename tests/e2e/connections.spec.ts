@@ -1,0 +1,79 @@
+import AxeBuilder from '@axe-core/playwright';
+import { TEST_CLIENT, TEST_KEY } from '../../packages/providers/src/fixtures';
+import { expect, newEmail, register, test } from './fixtures';
+
+test.use({ account: 'none', allowsFailedRequests: true });
+
+test('connecter Garmin avec une clé, voir ses mesures, puis déconnecter', async ({ page }) => {
+  await register(page, newEmail());
+  await page.getByRole('link', { name: 'Connecter une application' }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Garmin Connect/ })
+    .click();
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: /Créer ma clé/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/connect\.garmin\.com\//,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await page.getByLabel('Clé personnelle').fill('mauvaise-cle');
+  await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+  await expect(main.getByText('Identifiants refusés par le service')).toBeVisible();
+  // Une espace copiée avec la clé est ignorée.
+  await page.getByLabel('Clé personnelle').fill(` ${TEST_KEY} `);
+  await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+  await expect(main.getByText('Garmin est connecté')).toBeVisible({ timeout: 15_000 });
+  await expect(main).toContainText('Séances');
+
+  await page.goto('/sommeil?date=2026-12-20');
+  await expect(main).toContainText('Score Garmin 84');
+  await page.goto('/sources');
+  await expect(main.getByRole('link', { name: /Garmin Connect.*Connecté/ })).toBeVisible();
+
+  await page.goto('/sources/garmin');
+  await main.getByRole('button', { name: 'Déconnecter' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Déconnecter' }).click();
+  await expect(page.getByLabel('Clé personnelle')).toBeVisible();
+  // Les mesures déjà reçues restent.
+  await page.goto('/sommeil?date=2026-12-20');
+  await expect(main).toContainText('Score Garmin 84');
+});
+
+test('connecter Strava en passant par sa page d’autorisation', async ({ page }) => {
+  await register(page, newEmail());
+  let isAccepted = false;
+  // Remplace la page de Strava : aucun appel ne part vers le vrai service.
+  await page.route('https://www.strava.com/oauth/authorize**', async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const back = new URL(query.get('redirect_uri')!);
+    back.search = new URLSearchParams({
+      state: query.get('state')!,
+      ...(isAccepted ? { code: 'code-de-test' } : { error: 'access_denied' }),
+    }).toString();
+    await route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: `<a href="${back.href.replaceAll('&', '&amp;')}">Répondre</a>`,
+    });
+  });
+  const main = page.getByRole('main');
+  const authorize = async () => {
+    await page.getByLabel('Identifiant client (Client ID)').fill(TEST_CLIENT.clientId);
+    await page.getByLabel('Secret client (Client Secret)').fill(TEST_CLIENT.clientSecret);
+    await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+    await page.getByRole('link', { name: 'Répondre' }).click();
+  };
+  await page.goto('/sources/strava');
+  await expect(page.getByLabel('Adresse de redirection à recopier')).toHaveValue(
+    'http://localhost:3200/api/connections/strava/callback',
+  );
+  await authorize();
+  await expect(main.getByText('Vous avez refusé l’accès')).toBeVisible();
+  isAccepted = true;
+  await authorize();
+  await expect(main.getByText('Strava est connecté')).toBeVisible({ timeout: 15_000 });
+  await page.goto('/activite/strava-20261220T110000');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sortie du midi');
+});

@@ -63,12 +63,15 @@ test('importer Garmin, Apple Santé et RENPHO, puis supprimer une source', async
   await expect(page.getByRole('img', { name: /Tracé de l’activité, 5/ })).toBeVisible();
   await page.goto('/sommeil?date=2024-05-01');
   await expect(page.getByRole('main')).toContainText('Score Garmin 81');
-  await page.goto('/sources/garmin');
+  await page.goto('/sources');
+  await page.getByRole('link', { name: /^Garmin garmin\.zip/ }).click();
   await expect(page.getByRole('main')).toContainText('garmin.zip');
   await page.getByRole('button', { name: 'Supprimer ces données' }).click();
   await page.getByRole('button', { name: 'Supprimer définitivement' }).click();
   await expect(page).toHaveURL('/sources');
-  await expect(page.getByRole('main').getByRole('link', { name: /Garmin/ })).toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('link', { name: /^Garmin garmin\.zip/ }),
+  ).toHaveCount(0);
   // La séance d'Apple Santé, jusque-là écartée comme doublon, prend le relais.
   await page.goto('/activite/apple-health-20240501T160010');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Course à pied');

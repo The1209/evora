@@ -28,9 +28,11 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'pnpm --filter @health/api migrate && pnpm --filter @health/api start',
+      // Même API que celle livrée, mais les services externes sont simulés.
+      command: 'pnpm --filter @health/api migrate && pnpm --filter @health/api start:e2e',
       url: `http://localhost:${API_PORT}/health`,
       env: {
+        E2E: 'true',
         PORT: String(PORT),
         API_PORT: String(API_PORT),
         DATABASE_URL,

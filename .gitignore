@@ -35,3 +35,6 @@ playwright-report/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Réglages locaux des assistants
+.claude/settings.local.json

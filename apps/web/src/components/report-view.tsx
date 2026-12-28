@@ -1,0 +1,99 @@
+'use client';
+
+import { Card, CardHeader, DataTable, Notice } from '@health/ui';
+import { useHealth } from '@/data/provider';
+import { METRICS } from '@/features/metrics';
+import { REPORT_RULES_VERSION, type DayReport } from '@/features/reports';
+import { formatDay } from '@/lib/format';
+
+const STATUS_TEXT = {
+  better: 'Mieux que d’habitude',
+  worse: 'À surveiller',
+  different: 'Inhabituel',
+  usual: 'Habituel',
+  unknown: 'Non comparable',
+};
+
+function TextList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
+      {items.length ? (
+        <ul className="space-y-2">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted">{empty}</p>
+      )}
+    </div>
+  );
+}
+
+export function ReportView({ report, title }: { report: DayReport; title: string }) {
+  const { format } = useHealth();
+  return (
+    <Card>
+      <CardHeader title={title} description={formatDay.long(report.date)} />
+      <p className="mb-6 text-2xl font-semibold tracking-tight text-balance text-forest-deep">
+        {report.headline}
+      </p>
+      <div className="grid gap-6 text-sm md:grid-cols-3">
+        <TextList
+          title="Points positifs"
+          items={report.positives}
+          empty="Rien de notable par rapport à vos habitudes."
+        />
+        <TextList
+          title="Points de vigilance"
+          items={report.cautions}
+          empty="Aucun point de vigilance détecté."
+        />
+        <TextList title="Conseils" items={report.advice} empty="Aucun conseil particulier." />
+      </div>
+      {report.missing.length > 0 && (
+        <Notice className="mt-5" title="Données manquantes">
+          {report.missing.join(', ')}. Ces éléments ne sont pas pris en compte.
+        </Notice>
+      )}
+      <details className="mt-6 border-t border-line pt-4">
+        <summary className="text-sm font-semibold">Mesures utilisées</summary>
+        <div className="mt-3">
+          <DataTable
+            caption="Mesures utilisées pour ce bilan"
+            rows={report.facts}
+            rowKey={(fact) => fact.metric}
+            columns={[
+              { key: 'label', header: 'Mesure', cell: (fact) => METRICS[fact.metric].label },
+              {
+                key: 'value',
+                header: 'Valeur',
+                align: 'right',
+                cell: (fact) =>
+                  fact.value === null
+                    ? 'Absente'
+                    : format.text(METRICS[fact.metric].quantity, fact.value),
+              },
+              {
+                key: 'usual',
+                header: 'Habitude (42 jours)',
+                align: 'right',
+                cell: (fact) =>
+                  fact.baseline
+                    ? format.text(METRICS[fact.metric].quantity, fact.baseline.mean)
+                    : 'Non établie',
+              },
+              { key: 'status', header: 'Lecture', cell: (fact) => STATUS_TEXT[fact.status] },
+              { key: 'source', header: 'Source', cell: (fact) => METRICS[fact.metric].source },
+            ]}
+          />
+          <p className="mt-3 text-xs text-muted">
+            Bilan produit par des règles de calcul explicites ({REPORT_RULES_VERSION}), sans modèle
+            d’IA. Il ne constitue pas un avis médical.
+          </p>
+        </div>
+      </details>
+    </Card>
+  );
+}

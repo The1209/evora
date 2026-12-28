@@ -123,7 +123,7 @@ export function Sidebar() {
               <li key={source}>
                 <Link
                   href={`/sources/${source}`}
-                  title={`${SOURCE_LABELS[source]} : importé le ${format.dateTime(lastImportAt)}`}
+                  title={`${SOURCE_LABELS[source]} : mis à jour le ${format.dateTime(lastImportAt)}`}
                   className={cn(
                     'flex items-center gap-2.5 rounded-control px-3 py-1.5 hover:bg-canvas',
                     isCollapsed && 'justify-center px-0',
@@ -132,13 +132,13 @@ export function Sidebar() {
                   <SourceMark id={source} size="sm" />
                   {isCollapsed ? (
                     <span className="sr-only">
-                      {SOURCE_LABELS[source]}, importé le {format.dateTime(lastImportAt)}
+                      {SOURCE_LABELS[source]}, mis à jour le {format.dateTime(lastImportAt)}
                     </span>
                   ) : (
                     <span className="min-w-0 flex-1 text-sm">
                       <span className="block truncate">{SOURCE_LABELS[source]}</span>
                       <span className="block text-xs text-muted">
-                        Importé le{' '}
+                        Mis à jour le{' '}
                         {formatDay.short(dayKeyInTimeZone(lastImportAt, health.profile.timeZone))}
                       </span>
                     </span>

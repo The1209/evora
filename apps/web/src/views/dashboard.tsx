@@ -422,9 +422,14 @@ export function DashboardView() {
           <EmptyState
             title="Importez vos premières mesures"
             action={
-              <Link href="/sources/ajouter" className={buttonClass()}>
-                Importer mes données
-              </Link>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link href="/sources" className={buttonClass()}>
+                  Connecter une application
+                </Link>
+                <Link href="/sources/ajouter" className={buttonClass({ variant: 'secondary' })}>
+                  Importer mes données
+                </Link>
+              </div>
             }
           >
             Garmin, Apple Santé, RENPHO ou Strava : déposez un export et ce tableau se remplit. Vous

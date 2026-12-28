@@ -6,11 +6,15 @@ export const NEW_PASSWORD_ERROR =
   'Choisissez 12 à 128 caractères, sans répéter toujours les mêmes.';
 
 /** Mot de passe affichable, pour vérifier sa saisie. */
-export function PasswordField(props: Omit<ComponentProps<typeof TextField>, 'type'>) {
+export function PasswordField({
+  showLabel = 'Afficher le mot de passe',
+  maxLength = 128,
+  ...props
+}: Omit<ComponentProps<typeof TextField>, 'type'> & { showLabel?: string }) {
   const [isShown, setIsShown] = useState(false);
   return (
     <div>
-      <TextField {...props} type={isShown ? 'text' : 'password'} required maxLength={128} />
+      <TextField {...props} type={isShown ? 'text' : 'password'} required maxLength={maxLength} />
       <label className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
@@ -18,7 +22,7 @@ export function PasswordField(props: Omit<ComponentProps<typeof TextField>, 'typ
           checked={isShown}
           onChange={(event) => setIsShown(event.target.checked)}
         />
-        Afficher le mot de passe
+        {showLabel}
       </label>
     </div>
   );

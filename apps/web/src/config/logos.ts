@@ -5,8 +5,8 @@ import coros from '@/assets/logos/coros.webp';
 import cronometer from '@/assets/logos/cronometer.webp';
 import eufy from '@/assets/logos/eufy.webp';
 import fatsecret from '@/assets/logos/fatsecret.webp';
-import fitbit from '@/assets/logos/fitbit.webp';
 import garmin from '@/assets/logos/garmin.webp';
+import googleHealth from '@/assets/logos/google-health.webp';
 import healthConnect from '@/assets/logos/health-connect.webp';
 import komoot from '@/assets/logos/komoot.webp';
 import myfitnesspal from '@/assets/logos/myfitnesspal.webp';
@@ -30,8 +30,8 @@ export const LOGOS: Record<string, StaticImageData> = {
   cronometer,
   eufy,
   fatsecret,
-  fitbit,
   garmin,
+  'google-health': googleHealth,
   'health-connect': healthConnect,
   komoot,
   myfitnesspal,

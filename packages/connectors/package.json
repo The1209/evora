@@ -8,5 +8,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@health/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@health/providers": "workspace:*"
   }
 }

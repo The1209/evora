@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { CONNECTORS, searchConnectors } from './index';
+import { PROVIDERS } from '@health/providers';
+import { CONNECTIONS, CONNECTORS, searchConnectors } from './index';
 
 describe('catalogue de connecteurs', () => {
   it('a des identifiants uniques', () => {
     expect(new Set(CONNECTORS.map((connector) => connector.id)).size).toBe(CONNECTORS.length);
   });
 
-  it('réserve « disponible » aux imports développés, chacun avec son mode d’emploi', () => {
-    const available = CONNECTORS.filter((connector) => connector.availability === 'available');
-    expect(available.map((connector) => connector.id).sort()).toEqual([
+  it('réserve « disponible » à ce qui est développé, chacun avec son mode d’emploi', () => {
+    for (const { id, availability, guide, connection } of CONNECTORS) {
+      expect(!!guide?.length || !!connection?.steps.length, id).toBe(availability === 'available');
+    }
+    const withGuide = CONNECTORS.filter((connector) => connector.guide);
+    expect(withGuide.map((connector) => connector.id).sort()).toEqual([
       'apple-health',
       'apple-watch',
       'garmin',
@@ -17,10 +21,14 @@ describe('catalogue de connecteurs', () => {
       'strava',
       'table-files',
     ]);
-    for (const connector of CONNECTORS) {
-      expect(!!connector.guide?.length).toBe(connector.availability === 'available');
+  });
+
+  it('propose exactement les connexions développées, avec les bons identifiants', () => {
+    expect(CONNECTIONS.map(({ source }) => source).sort()).toEqual(Object.keys(PROVIDERS).sort());
+    for (const { source, kind, createUrl } of CONNECTIONS) {
+      expect(PROVIDERS[source].auth.kind).toBe(kind);
+      expect(createUrl).toMatch(/^https:/);
     }
-    expect(available.every((connector) => connector.method === 'file')).toBe(true);
   });
 
   it('cherche sans tenir compte des accents et filtre par catégorie', () => {

@@ -12,6 +12,7 @@ import {
 import {
   Badge,
   Button,
+  buttonClass,
   Card,
   cn,
   DataList,
@@ -20,6 +21,7 @@ import {
   SearchField,
   SelectField,
 } from '@health/ui';
+import Link from 'next/link';
 import { useState } from 'react';
 import { ImportCard } from '@/components/import-card';
 import { PageHeader } from '@/components/page-header';
@@ -86,15 +88,25 @@ export function CatalogView() {
               </div>
               <p className="mt-3 text-sm">{connector.description}</p>
               <p className="mt-1 mb-4 text-sm text-muted">{connector.data.join(', ')}</p>
-              <Button
-                variant={connector.guide ? 'primary' : 'secondary'}
-                size="sm"
-                className="mt-auto self-start"
-                aria-label={`${connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'} : ${connector.name}`}
-                onClick={() => setSelected(connector)}
-              >
-                {connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'}
-              </Button>
+              <div className="mt-auto flex flex-wrap gap-2">
+                {connector.connection && (
+                  <Link
+                    href={`/sources/${connector.connection.source}`}
+                    className={buttonClass({ size: 'sm' })}
+                    aria-label={`Connecter : ${connector.name}`}
+                  >
+                    Connecter
+                  </Link>
+                )}
+                <Button
+                  variant={connector.guide && !connector.connection ? 'primary' : 'secondary'}
+                  size="sm"
+                  aria-label={`${connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'} : ${connector.name}`}
+                  onClick={() => setSelected(connector)}
+                >
+                  {connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
@@ -136,7 +148,7 @@ export function CatalogView() {
               items={[
                 { label: 'Statut', value: AVAILABILITY_LABELS[selected.availability] },
                 { label: 'Connexion', value: METHOD_LABELS[selected.method] },
-                ...(selected.guide
+                ...(selected.availability === 'available'
                   ? []
                   : [{ label: 'Version visée', value: selected.targetVersion ?? 'Non planifiée' }]),
                 {

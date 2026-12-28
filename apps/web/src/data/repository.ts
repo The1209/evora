@@ -18,6 +18,7 @@ export interface AccountData {
 interface DataResponse {
   records: StoredRecord[];
   imports: { source: SourceId; fileName: string; createdAt: string }[];
+  syncs: { source: SourceId; lastSyncAt: string }[];
   state: StoredState;
 }
 
@@ -34,17 +35,25 @@ export const dataStore = {
   getServerSnapshot: () => EMPTY,
 };
 
+/** Dernière mise à jour de chaque source, par fichier ou par synchronisation. */
+function toConnections({ imports, syncs }: DataResponse): SourceConnection[] {
+  const updates = [
+    ...imports.map(({ createdAt, ...item }) => ({ ...item, lastImportAt: createdAt })),
+    ...syncs.map(({ source, lastSyncAt }) => ({
+      source,
+      fileName: null,
+      lastImportAt: lastSyncAt,
+    })),
+  ].sort((a, b) => b.lastImportAt.localeCompare(a.lastImportAt));
+  return [...new Set(updates.map(({ source }) => source))].map((source) =>
+    updates.find((update) => update.source === source)!,
+  );
+}
+
 async function load(): Promise<StoredState | null> {
   const result = await callApi<DataResponse>('GET', 'data');
   if (!result.isOk) return null;
-  data = {
-    records: result.data.records,
-    connections: result.data.imports.map(({ source, fileName, createdAt }) => ({
-      source,
-      fileName,
-      lastImportAt: createdAt,
-    })),
-  };
+  data = { records: result.data.records, connections: toConnections(result.data) };
   samples.clear();
   listeners.forEach((listener) => listener());
   return result.data.state;
@@ -55,6 +64,11 @@ export async function openAccountData(accountId: string): Promise<boolean> {
   const state = await load();
   if (state) userStore.open(accountId, state);
   return state !== null;
+}
+
+/** Relit les mesures après une synchronisation, sans toucher aux saisies en cours. */
+export async function reloadAccountData(): Promise<void> {
+  await load();
 }
 
 const samples = new Map<string, Promise<ActivitySample[]>>();

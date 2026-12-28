@@ -10,9 +10,11 @@ const PUBLIC_PAGES = ['/connexion', '/inscription'];
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
-  if (pathname.startsWith('/api/auth/') || /^\/api\/data(\/|$)/.test(pathname)) {
+  if (pathname.startsWith('/api/auth/') || /^\/api\/(data|connections)(\/|$)/.test(pathname)) {
     const api = process.env.API_URL ?? 'http://127.0.0.1:4000';
-    return NextResponse.rewrite(new URL(pathname.slice('/api'.length), api));
+    return NextResponse.rewrite(
+      new URL(pathname.slice('/api'.length) + request.nextUrl.search, api),
+    );
   }
   if (PUBLIC_PAGES.includes(pathname) || hasSession) {
     return NextResponse.next();

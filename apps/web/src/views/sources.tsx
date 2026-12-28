@@ -6,6 +6,7 @@ import { ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { SourceMark } from '@/components/source-status';
+import { ConnectionList } from '@/components/connection-list';
 import { useHealth } from '@/data/provider';
 import { SOURCE_LABELS } from '@/lib/format';
 
@@ -22,11 +23,9 @@ export function SourcesView() {
           Importer des données
         </Link>
       </PageHeader>
+      <ConnectionList />
       <Card>
-        <CardHeader
-          title="Vos sources"
-          description="Mises à jour à chaque import : aucune ne se synchronise seule."
-        />
+        <CardHeader title="Vos données" />
         {health.connections.length ? (
           <ul className="divide-y divide-line">
             {health.connections.map(({ source, lastImportAt, fileName }) => (
@@ -38,10 +37,12 @@ export function SourcesView() {
                   <SourceMark id={source} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{SOURCE_LABELS[source]}</span>
-                    <span className="block truncate text-sm text-muted">{fileName}</span>
+                    <span className="block truncate text-sm text-muted">
+                      {fileName ?? 'Synchronisation automatique'}
+                    </span>
                   </span>
                   <span className="text-right text-sm">
-                    <span className="block">Importé</span>
+                    <span className="block">Mis à jour</span>
                     <span className="block text-muted">{format.dateTime(lastImportAt)}</span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />

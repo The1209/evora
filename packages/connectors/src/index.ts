@@ -1,6 +1,8 @@
+import type { SyncedSource } from '@health/types';
+
 /**
  * Catalogue déclaratif des intégrations. Il décrit ce qui est souhaité et à quelles conditions ;
- * les imports eux-mêmes sont dans `packages/imports`.
+ * les imports eux-mêmes sont dans `packages/imports`, les connexions aux API dans `packages/providers`.
  */
 export const CONNECTOR_CATEGORIES = {
   watch: 'Montres et capteurs',
@@ -19,7 +21,19 @@ export type ConnectorCategory = keyof typeof CONNECTOR_CATEGORIES;
 export type ConnectorAvailability = 'available' | 'planned' | 'restricted' | 'unavailable';
 
 export type ConnectionMethod =
-  'oauth' | 'partner' | 'mobile-app' | 'file' | 'open-api' | 'custom' | 'unknown';
+  'api-key' | 'oauth' | 'partner' | 'mobile-app' | 'file' | 'open-api' | 'custom' | 'unknown';
+
+/** Mode d'emploi pour obtenir les identifiants à saisir. */
+export interface ConnectionSetup {
+  /** Source créée ; une balance Garmin passe par exemple par le compte Garmin. */
+  source: SyncedSource;
+  kind: 'api-key' | 'oauth';
+  /** Page du fournisseur où créer la clé ou l'application. */
+  createUrl: string;
+  steps: string[];
+  /** Condition à connaître avant de commencer. */
+  requirement?: string;
+}
 
 export interface ConnectorDefinition {
   id: string;
@@ -36,12 +50,14 @@ export interface ConnectorDefinition {
   /** Vrai si les conditions ont été recherchées ; faux si elles restent à vérifier. */
   isVerified: boolean;
   targetVersion?: string;
-  /** Étapes pour obtenir le fichier à importer. Présentes si et seulement si l'import existe. */
+  /** Étapes pour obtenir le fichier à importer. */
   guide?: string[];
+  /** Présent si et seulement si la synchronisation automatique est développée. */
+  connection?: ConnectionSetup;
 }
 
 type Options = Partial<
-  Pick<ConnectorDefinition, 'alternative' | 'isVerified' | 'targetVersion' | 'guide'>
+  Pick<ConnectorDefinition, 'alternative' | 'isVerified' | 'targetVersion' | 'guide' | 'connection'>
 >;
 
 const define = (
@@ -69,22 +85,56 @@ const define = (
 
 const TO_CHECK = "Conditions d'accès officielles à vérifier avant tout développement.";
 
+const PASTE = 'Copiez ici l’identifiant et le secret affichés, puis cliquez sur « Connecter ».';
+const REDIRECT = 'Comme adresse de redirection, collez celle affichée sur cette page.';
+const LOCAL_ADDRESS =
+  'Ce service peut refuser une adresse en http://localhost : il faudra alors publier le site en HTTPS.';
+
+const GARMIN_CONNECTION: ConnectionSetup = {
+  source: 'garmin',
+  kind: 'api-key',
+  createUrl: 'https://connect.garmin.com/app/settings/personalApiToken',
+  steps: [
+    'Ouvrez la page des clés personnelles de Garmin Connect et connectez-vous à votre compte.',
+    'Créez une clé et choisissez la durée la plus longue : un an.',
+    'Copiez la clé tout de suite, Garmin ne l’affiche qu’une fois, puis collez-la ici.',
+  ],
+  requirement:
+    'Clé réservée à un usage personnel et non commercial. À son expiration, il suffit d’en créer une autre.',
+};
+
+const GOOGLE_HEALTH_CONNECTION: ConnectionSetup = {
+  source: 'google-health',
+  kind: 'oauth',
+  createUrl: 'https://console.cloud.google.com/apis/library/health.googleapis.com',
+  steps: [
+    'Dans Google Cloud, créez un projet et activez « Google Health API ».',
+    'Configurez l’écran d’autorisation : type « Externe », avec votre adresse comme utilisateur test.',
+    'Créez un identifiant « ID client OAuth » de type « Application Web ».',
+    REDIRECT,
+    PASTE,
+  ],
+  requirement:
+    'Tant que le projet reste en mode « Test », Google coupe l’accès après 7 jours. Passez-le « En production » pour ne pas avoir à vous reconnecter.',
+};
+
 export const CONNECTORS: ConnectorDefinition[] = [
   define(
     'garmin',
     'Garmin Connect',
     'watch',
     'available',
-    'file',
+    'api-key',
     'Montres et capteurs Garmin, dont la Fenix 7.',
-    ['Activités', 'Sommeil', 'Pas', 'VFC', 'Stress', 'Body Battery'],
-    "Import de fichiers. La synchronisation automatique dépend d'une API réservée aux entreprises approuvées par Garmin.",
+    ['Activités', 'Sommeil', 'Pas', 'VFC', 'Stress', 'Body Battery', 'Poids'],
+    'Synchronisation par clé personnelle, ou import de fichiers pour un historique de plus d’un an.',
     {
       isVerified: true,
+      connection: GARMIN_CONNECTION,
       guide: [
-        'Pour tout l’historique : ouvrez garmin.com/account/datamanagement, puis « Exporter vos données ».',
+        'Pour tout l’historique : ouvrez garmin.com/account/datamanagement, puis « Exporter vos données ».',
         'Garmin envoie un lien par e-mail, parfois après plusieurs jours. Téléchargez l’archive ZIP et importez-la telle quelle.',
-        'Pour une séance tout de suite : dans Garmin Connect sur ordinateur, ouvrez l’activité, puis la roue dentée et « Exporter le fichier d’origine ».',
+        'Pour une séance tout de suite : dans Garmin Connect sur ordinateur, ouvrez l’activité, puis la roue dentée et « Exporter le fichier d’origine ».',
       ],
     },
   ),
@@ -106,43 +156,86 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'whoop',
     'WHOOP',
     'watch',
-    'planned',
+    'available',
     'oauth',
     'Bracelet de suivi de la récupération.',
-    ['Récupération', 'Sommeil', 'Effort', 'VFC'],
-    'API officielle OAuth 2.0 ; un abonnement WHOOP actif est requis.',
-    { isVerified: true, targetVersion: '0.3' },
+    ['Récupération', 'Sommeil', 'Activités', 'VFC'],
+    'Un abonnement WHOOP actif est requis.',
+    {
+      isVerified: true,
+      connection: {
+        source: 'whoop',
+        kind: 'oauth',
+        createUrl: 'https://developer-dashboard.whoop.com',
+        steps: [
+          'Connectez-vous à l’espace développeur WHOOP avec votre compte et créez une application.',
+          'Cochez les autorisations de lecture : recovery, cycles, sleep et workout.',
+          REDIRECT,
+          PASTE,
+        ],
+        requirement: `Un abonnement WHOOP actif est requis. ${LOCAL_ADDRESS}`,
+      },
+    },
   ),
   define(
     'oura',
     'Oura Ring',
     'watch',
-    'planned',
+    'available',
     'oauth',
     'Bague de suivi du sommeil.',
-    ['Sommeil', 'VFC', 'Température'],
-    TO_CHECK,
+    ['Sommeil', 'VFC', 'Pas', 'Activités'],
+    'Un abonnement Oura actif peut être requis.',
+    {
+      isVerified: true,
+      connection: {
+        source: 'oura',
+        kind: 'oauth',
+        createUrl: 'https://cloud.ouraring.com/oauth/applications',
+        steps: [
+          'Connectez-vous à Oura Cloud avec votre compte et créez une application.',
+          REDIRECT,
+          PASTE,
+        ],
+        requirement: 'Un abonnement Oura actif peut être requis.',
+      },
+    },
   ),
   define(
-    'fitbit',
-    'Fitbit',
-    'watch',
-    'planned',
+    'google-health',
+    'Google Health et Fitbit',
+    'platform',
+    'available',
     'oauth',
-    'Montres et bracelets Fitbit.',
-    ['Activités', 'Sommeil', 'Fréquence cardiaque'],
-    "L'ancienne API Fitbit est remplacée par l'API Google Health.",
-    { isVerified: true },
+    'Montres Fitbit et applications reliées à Google Health, dont RENPHO.',
+    ['Activités', 'Sommeil', 'Pas', 'Poids', 'Fréquence cardiaque', 'VFC'],
+    'L’API Google Health remplace celle de Fitbit. Elle demande de créer un projet Google Cloud.',
+    { isVerified: true, connection: GOOGLE_HEALTH_CONNECTION },
   ),
   define(
     'polar',
     'Polar',
     'watch',
-    'planned',
+    'available',
     'oauth',
     'Montres et ceintures cardiaques.',
-    ['Activités', 'Fréquence cardiaque', 'Sommeil'],
-    TO_CHECK,
+    ['Activités', 'Fréquence cardiaque', 'Sommeil', 'Pas'],
+    'Polar ne transmet que les 28 derniers jours, et seulement les séances faites après la connexion.',
+    {
+      isVerified: true,
+      connection: {
+        source: 'polar',
+        kind: 'oauth',
+        createUrl: 'https://admin.polaraccesslink.com/',
+        steps: [
+          'Connectez-vous à Polar AccessLink avec votre compte Polar Flow et créez un client.',
+          REDIRECT,
+          PASTE,
+        ],
+        requirement:
+          'Polar ne transmet que les 28 derniers jours, et seulement les séances faites après la connexion.',
+      },
+    },
   ),
   define(
     'suunto',
@@ -183,9 +276,10 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'file',
     'Balances à impédancemétrie.',
     ['Poids', 'Masse grasse', 'Masse musculaire'],
-    "Import de fichiers. Aucune API publique officielle n'a été trouvée.",
+    "RENPHO n'a pas d'API publique. Pour une synchronisation automatique, reliez RENPHO à Google Health dans son application, puis connectez Google Health ici.",
     {
       isVerified: true,
+      alternative: 'Google Health, pour recevoir le poids et la masse grasse automatiquement.',
       guide: [
         'Dans l’application RENPHO, cherchez l’export de vos mesures en CSV, puis importez le fichier reçu.',
         'Si votre version ne le propose pas : autorisez RENPHO à écrire dans Apple Santé, puis importez l’export Apple Santé.',
@@ -197,23 +291,36 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'withings',
     'Withings',
     'scale',
-    'planned',
+    'available',
     'oauth',
-    'Balances, tensiomètres et capteurs.',
-    ['Poids', 'Composition corporelle', 'Tension'],
-    TO_CHECK,
-    { targetVersion: '0.3' },
+    'Balances, montres et capteurs.',
+    ['Poids', 'Composition corporelle', 'Sommeil', 'Activités'],
+    'La tension artérielle n’est pas encore lue.',
+    {
+      isVerified: true,
+      connection: {
+        source: 'withings',
+        kind: 'oauth',
+        createUrl: 'https://developer.withings.com/dashboard/',
+        steps: [
+          'Créez un compte développeur Withings, puis une application « Public API ».',
+          REDIRECT,
+          PASTE,
+        ],
+        requirement: LOCAL_ADDRESS,
+      },
+    },
   ),
   define(
     'garmin-index',
     'Garmin Index',
     'scale',
-    'restricted',
-    'partner',
+    'available',
+    'api-key',
     'Balances connectées Garmin.',
     ['Poids', 'Composition corporelle'],
-    'Mêmes conditions que Garmin Connect.',
-    { isVerified: true },
+    'Les pesées arrivent avec votre compte Garmin Connect.',
+    { isVerified: true, connection: GARMIN_CONNECTION },
   ),
   define(
     'eufy',
@@ -237,8 +344,9 @@ export const CONNECTORS: ConnectorDefinition[] = [
     "Import de fichiers. HealthKit n'est pas accessible depuis le web : la synchronisation automatique demande une application iOS.",
     {
       isVerified: true,
+      alternative: 'Connectez directement le service d’origine, comme Garmin.',
       guide: [
-        'Sur l’iPhone, ouvrez Santé, touchez votre photo de profil en haut à droite, puis « Exporter toutes les données de santé ».',
+        'Sur l’iPhone, ouvrez Santé, touchez votre photo de profil en haut à droite, puis « Exporter toutes les données de santé ».',
         'La préparation prend quelques minutes. Envoyez le fichier ZIP à votre ordinateur, par exemple par AirDrop.',
         'Importez le ZIP tel quel, sans le décompresser.',
       ],
@@ -260,15 +368,27 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'Strava',
     'sport',
     'available',
-    'file',
+    'oauth',
     'Activités et itinéraires.',
     ['Activités', 'Tracés'],
-    "Import de fichiers. L'API demande un abonnement et ses conditions restreignent l'usage des données par une IA.",
+    "La connexion demande un abonnement Strava, et ses conditions restreignent l'usage des données par une IA. L'import de fichiers n'exige rien.",
     {
       isVerified: true,
+      connection: {
+        source: 'strava',
+        kind: 'oauth',
+        createUrl: 'https://www.strava.com/settings/api',
+        steps: [
+          'Ouvrez la page API de Strava et créez une application pour votre usage.',
+          'Dans « Domaine du rappel pour l’autorisation », indiquez seulement le domaine du site, comme localhost.',
+          'Copiez ici le numéro du client et le secret du client, puis cliquez sur « Connecter ».',
+        ],
+        requirement:
+          'Un abonnement Strava est requis pour créer l’application. Sans abonnement, importez vos fichiers.',
+      },
       guide: [
-        'Pour une séance : sur strava.com, ouvrez-la, puis « Exporter GPX » ou « Exporter l’original » dans le menu.',
-        'Pour tout l’historique : Paramètres, Mon compte, « Télécharger ou supprimer votre compte », puis demandez seulement l’archive. Ne lancez pas la suppression.',
+        'Pour une séance : sur strava.com, ouvrez-la, puis « Exporter GPX » ou « Exporter l’original » dans le menu.',
+        'Pour tout l’historique : Paramètres, Mon compte, « Télécharger ou supprimer votre compte », puis demandez seulement l’archive. Ne lancez pas la suppression.',
         'Strava envoie un lien par e-mail. Importez l’archive ZIP telle quelle.',
       ],
     },
@@ -409,7 +529,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     {
       isVerified: true,
       guide: [
-        'Prévoyez une première ligne de titres, comme « Date ; Poids (kg) ; Masse grasse (%) ».',
+        'Prévoyez une première ligne de titres, comme « Date ; Poids (kg) ; Masse grasse (%) ».',
       ],
     },
   ),
@@ -446,7 +566,8 @@ export const AVAILABILITY_LABELS: Record<ConnectorAvailability, string> = {
 };
 
 export const METHOD_LABELS: Record<ConnectionMethod, string> = {
-  oauth: 'Autorisation OAuth',
+  'api-key': 'Clé personnelle',
+  oauth: 'Autorisation du service',
   partner: 'Programme partenaire',
   'mobile-app': 'Application mobile',
   file: 'Import de fichier',
@@ -473,3 +594,8 @@ export function searchConnectors(
       ),
   );
 }
+
+/** Services à synchronisation automatique, un par source. */
+export const CONNECTIONS = CONNECTORS.flatMap(({ id, name, data, connection }) =>
+  connection?.source === id ? [{ name, data, ...connection }] : [],
+);

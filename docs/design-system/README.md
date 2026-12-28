@@ -1,0 +1,56 @@
+# Design system
+
+Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
+
+> Construit d'après la direction artistique écrite : aucune maquette n'était disponible. Les tokens
+> étant centralisés, un recalage se fait d'abord dans `theme.css`.
+
+## Principes
+
+- La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
+- L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
+  couleur seule : toujours un mot ou une icône.
+- Signature visuelle : les **courbes de niveau**, tracées par calcul dans l'en-tête, et la **plage
+  personnelle**, qui situe chaque mesure par rapport aux habitudes de l'utilisateur.
+- Pas d'effet de verre, de lueur, de dégradé décoratif ni d'emoji.
+
+## Tokens
+
+| Token                           | Usage                                                            |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `canvas`, `surface`             | Fond de page, fond de carte                                      |
+| `ink`, `muted`                  | Texte principal, texte secondaire                                |
+| `line`, `control`               | Séparateurs, contours de champs (contraste ≥ 3:1)                |
+| `forest`, `forest-deep`         | Action principale, survol et aplats sombres                      |
+| `sage`, `sage-soft`             | Repères secondaires, fonds doux                                  |
+| `caution`, `danger`             | Repères visuels ; versions `-ink` pour le texte, `-soft` en fond |
+| `radius-control`, `radius-card` | 8 px et 12 px                                                    |
+
+Écarts à la palette indicative : le texte secondaire passe de `#68736D` à `#5B6761`, et le texte de
+vigilance de `#D99A36` à `#80520D`, pour atteindre le contraste WCAG AA (4,5:1).
+
+## Composants
+
+| Famille     | Composants                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| Actions     | `Button`, `IconButton`, `buttonClass` (liens)                                                      |
+| Conteneurs  | `Card`, `CardHeader`, `Metric`, `DataList`, `DataTable`, `Dialog`                                  |
+| Formulaires | `TextField`, `TextArea`, `SelectField`, `SearchField`, `Switch`, `SegmentedControl`, `RatingField` |
+| Retours     | `Badge`, `Notice`, `EmptyState`, `Skeleton`, `ProgressBar`, `ToastProvider`                        |
+| Graphiques  | `TimeChart`, `ScatterPlot`, `SegmentBar`, `PersonalRange`, `CalendarHeatmap`, `Hypnogram`          |
+
+L'import de fichiers et les menus contextuels seront ajoutés avec la première fonctionnalité qui les
+utilise.
+
+## Graphiques
+
+- Une seule échelle verticale. Deux unités différentes : deux graphiques.
+- Couleurs catégorielles dans l'ordre fixe de `SERIES_COLORS`, quatre séries au plus.
+- `ChartFrame` fournit un tableau équivalent à chaque graphique temporel.
+- Une mesure absente interrompt la courbe et se lit « Absent » dans l'infobulle.
+
+## Accessibilité
+
+Cible WCAG 2.2 AA : focus visible, navigation au clavier, cibles d'au moins 36 px, animations réduites
+sur demande du système. Les pages principales passent axe dans les tests end-to-end ; cela ne remplace
+pas un audit avec lecteur d'écran, qui reste à faire.

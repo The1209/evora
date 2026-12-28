@@ -1,0 +1,80 @@
+import type { ReactNode } from 'react';
+import { cn } from './cn';
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <section
+      className={cn(
+        'min-w-0 rounded-card border border-line bg-surface p-5 shadow-card',
+        className,
+      )}
+    >
+      {children}
+    </section>
+  );
+}
+
+export function CardHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** Valeur avec son unité, sans les séparer en fin de ligne. */
+export function Metric({
+  value,
+  unit,
+  size = 'md',
+}: {
+  /** `null` affiche l'absence de donnée. */
+  value: string | null;
+  unit?: string;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  if (value === null) return <span className="text-sm text-muted">Non mesuré</span>;
+  const scale = { sm: 'text-lg', md: 'text-2xl', lg: 'text-5xl' }[size];
+  return (
+    <span className="whitespace-nowrap">
+      <span className={cn('font-semibold tracking-tight', scale)}>{value}</span>
+      {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
+    </span>
+  );
+}
+
+/** Liste de couples libellé / valeur. */
+export function DataList({
+  items,
+}: {
+  items: { label: string; value: ReactNode; hint?: string }[];
+}) {
+  return (
+    <dl className="divide-y divide-line">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
+        >
+          <dt className="text-sm text-muted">
+            {item.label}
+            {item.hint && <span className="block text-xs">{item.hint}</span>}
+          </dt>
+          <dd className="text-right text-sm font-semibold tabular-nums">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

@@ -1,0 +1,193 @@
+'use client';
+
+import {
+  Area,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { ChartFrame, ChartTooltip, type ChartRow, type Series } from './chart-frame';
+import { CHART_INK } from './palette';
+
+export interface TimeSeries extends Series {
+  /** `dots` : mesures brutes sous une moyenne mobile. */
+  type: 'line' | 'area' | 'bar' | 'stacked-bar' | 'dots';
+}
+
+/** Une seule échelle verticale : pour deux unités différentes, utiliser deux graphiques. */
+export function TimeChart({
+  description,
+  series,
+  rows,
+  format,
+  formatTick = format,
+  reference,
+  height = 240,
+  startsAtZero = false,
+}: {
+  description: string;
+  series: TimeSeries[];
+  rows: ChartRow[];
+  format: (value: number) => string;
+  formatTick?: (value: number) => string;
+  reference?: { value: number; label: string };
+  height?: number;
+  startsAtZero?: boolean;
+}) {
+  const hasBars = series.some((item) => item.type === 'bar' || item.type === 'stacked-bar');
+  const lastStacked = series.findLast((item) => item.type === 'stacked-bar');
+  const lastIndex = (key: string) => rows.findLastIndex((row) => row.values[key] != null);
+  return (
+    <ChartFrame
+      description={description}
+      series={series}
+      rows={rows}
+      format={format}
+      height={height}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart
+          data={rows}
+          margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
+          accessibilityLayer
+        >
+          <CartesianGrid vertical={false} stroke={CHART_INK.grid} />
+          <XAxis
+            dataKey="tick"
+            tickLine={false}
+            axisLine={{ stroke: CHART_INK.grid }}
+            tick={{ fontSize: 12, fill: CHART_INK.text }}
+            minTickGap={28}
+            interval="preserveStartEnd"
+          />
+          <YAxis
+            width={48}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fontSize: 12, fill: CHART_INK.text }}
+            tickFormatter={formatTick}
+            tickCount={5}
+            domain={hasBars || startsAtZero ? [0, 'auto'] : ['auto', 'auto']}
+          />
+          <Tooltip
+            isAnimationActive={false}
+            cursor={hasBars ? { fill: CHART_INK.grid, opacity: 0.5 } : { stroke: CHART_INK.text }}
+            content={({ active, payload }) => {
+              const row = payload?.[0]?.payload as ChartRow | undefined;
+              if (!active || !row) return null;
+              return (
+                <ChartTooltip
+                  title={row.label}
+                  rows={[
+                    ...series.map((item) => ({
+                      label: item.label,
+                      color: item.color,
+                      value:
+                        row.values[item.key] == null ? 'Absent' : format(row.values[item.key]!),
+                    })),
+                    ...(reference
+                      ? [{ label: reference.label, value: format(reference.value) }]
+                      : []),
+                  ]}
+                />
+              );
+            }}
+          />
+          {series.map((item) => {
+            const common = {
+              dataKey: (row: ChartRow) => row.values[item.key],
+              name: item.label,
+              isAnimationActive: false,
+            };
+            if (item.type === 'bar' || item.type === 'stacked-bar') {
+              return (
+                <Bar
+                  key={item.key}
+                  {...common}
+                  fill={item.color}
+                  maxBarSize={24}
+                  stackId={item.type === 'stacked-bar' ? 'stack' : undefined}
+                  stroke={item.type === 'stacked-bar' ? CHART_INK.surface : undefined}
+                  strokeWidth={item.type === 'stacked-bar' ? 1 : 0}
+                  radius={item.type === 'bar' || item === lastStacked ? [4, 4, 0, 0] : 0}
+                />
+              );
+            }
+            if (item.type === 'area') {
+              return (
+                <Area
+                  key={item.key}
+                  {...common}
+                  type="monotone"
+                  stroke={item.color}
+                  strokeWidth={2}
+                  fill={item.color}
+                  fillOpacity={0.1}
+                  dot={false}
+                />
+              );
+            }
+            if (item.type === 'dots') {
+              return (
+                <Line
+                  key={item.key}
+                  {...common}
+                  stroke="none"
+                  dot={{ r: 2.5, fill: item.color, stroke: 'none' }}
+                  activeDot={{ r: 4, fill: item.color }}
+                />
+              );
+            }
+            const last = lastIndex(item.key);
+            return (
+              <Line
+                key={item.key}
+                {...common}
+                type="monotone"
+                stroke={item.color}
+                strokeWidth={2}
+                activeDot={{ r: 5, stroke: CHART_INK.surface, strokeWidth: 2 }}
+                dot={({ index, cx, cy, key }) =>
+                  index === last && cx != null && cy != null ? (
+                    <circle
+                      key={key}
+                      cx={cx}
+                      cy={cy}
+                      r={4}
+                      fill={item.color}
+                      stroke={CHART_INK.surface}
+                      strokeWidth={2}
+                    />
+                  ) : (
+                    <g key={key} />
+                  )
+                }
+              />
+            );
+          })}
+          {reference && (
+            <ReferenceLine
+              y={reference.value}
+              stroke={CHART_INK.text}
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+              ifOverflow="extendDomain"
+              label={{
+                value: `${reference.label} ${format(reference.value)}`,
+                position: 'insideTopRight',
+                fontSize: 11,
+                fill: CHART_INK.text,
+              }}
+            />
+          )}
+        </ComposedChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  );
+}

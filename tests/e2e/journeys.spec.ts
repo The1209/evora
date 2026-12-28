@@ -72,12 +72,15 @@ test('lire un graphique sous forme de tableau', async ({ page }) => {
 
 test('personnaliser le tableau de bord', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Objectifs' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeHidden();
   await page.getByRole('button', { name: 'Personnaliser' }).click();
-  await page.getByRole('checkbox', { name: 'Hydratation' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Hydratation' }).check();
+  await page.getByRole('checkbox', { name: 'Objectifs' }).uncheck();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Objectifs' })).toBeHidden();
 });
 
 test('refuser un objectif de poids imprudent puis en créer un', async ({ page }) => {

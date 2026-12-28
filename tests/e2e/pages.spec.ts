@@ -5,6 +5,15 @@ import { expect, FULL_PAGES, PAGES, test } from './fixtures';
 async function checkPage(page: Page, path: string, heading: string) {
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  await checkContent(page);
+  // Les sections repliées suivent les mêmes exigences une fois ouvertes.
+  const sections = page.locator('main details > summary');
+  if (!(await sections.count())) return;
+  for (const section of await sections.all()) await section.click();
+  await checkContent(page);
+}
+
+async function checkContent(page: Page) {
   const text = await page.locator('main').innerText();
   expect(text).not.toMatch(/\bNaN\b|undefined|Infinity|[Dd]émonstration/);
   const overflow = await page.evaluate(

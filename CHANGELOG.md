@@ -21,6 +21,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 - Design system, calculs déterministes et catalogue d'intégrations.
 - Tests unitaires, end-to-end et d'accessibilité automatisés ; image Docker ; workflows GitHub Actions.
 
+### Modifié
+
+- Écrans allégés : tableau de bord réduit à l'essentiel, détails et graphiques dans des sections repliées,
+  menu regroupé.
+
 ### Retiré
 
 - Données de démonstration et accès sans compte. Le générateur ne sert plus qu'aux tests.

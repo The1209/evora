@@ -60,6 +60,7 @@ test('importer Garmin, Apple Santé et RENPHO, puis supprimer une source', async
 
   await page.goto('/activite/garmin-20240501T160000');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Course à pied');
+  await page.locator('summary', { hasText: 'Comparaison et notes' }).click();
   await expect(page.getByText('Apple Santé', { exact: true }).last()).toBeVisible();
   await expect(page.getByRole('img', { name: /Tracé de l’activité, 5/ })).toBeVisible();
   await page.goto('/sommeil?date=2024-05-01');

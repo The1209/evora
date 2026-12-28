@@ -24,7 +24,7 @@ import { GoalSummary } from '@/components/goal-summary';
 import { MetricChart } from '@/components/metric-chart';
 import { MetricTile } from '@/components/metric-tile';
 import { HeaderActions } from '@/components/page-header';
-import { TopoBanner } from '@/components/topo-banner';
+import { PhotoBanner } from '@/components/photo-banner';
 import { WaterButtons } from '@/components/water-buttons';
 import { useHealth } from '@/data/provider';
 import type { WidgetId } from '@/data/settings';
@@ -384,10 +384,10 @@ export function DashboardView() {
   const visible = settings.widgets.filter((widget) => widget.isVisible);
   return (
     <>
-      <TopoBanner>
+      <PhotoBanner photo="home">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-sage">{formatDay.long(date)}</p>
+            <p className="text-sm text-white">{formatDay.long(date)}</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
               {greeting(new Date(), health.profile.timeZone)} {health.profile.firstName}
             </h1>
@@ -398,14 +398,14 @@ export function DashboardView() {
           <div className="max-w-xl">
             <p className="text-xl font-semibold sm:text-2xl">{report.headline}</p>
             {recovery !== null && (
-              <p className="mt-1 text-sm text-sage">
+              <p className="mt-1 text-sm text-white">
                 Récupération estimée à {recovery} sur 100, à titre indicatif.
               </p>
             )}
           </div>
           <DateNavigation date={date} />
         </div>
-      </TopoBanner>
+      </PhotoBanner>
 
       <section
         aria-label="Indicateurs principaux"

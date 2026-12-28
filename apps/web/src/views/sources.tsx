@@ -35,7 +35,7 @@ export function SourcesView() {
                 href={`/sources/${source.connectorId}`}
                 className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 hover:bg-canvas"
               >
-                <SourceMark name={source.label} />
+                <SourceMark id={source.connectorId} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{source.label}</span>
                   <span className="block truncate text-sm text-muted">

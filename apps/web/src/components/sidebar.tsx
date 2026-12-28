@@ -1,10 +1,11 @@
 'use client';
 
-import { cn, IconButton } from '@health/ui';
-import { PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
+import { cn, IconButton, useToast } from '@health/ui';
+import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND } from '@/config/brand';
+import { logout, useAccount } from '@/data/account';
 import { updateSettings, useHealth } from '@/data/provider';
 import { BrandMark } from './brand-mark';
 import { isActive, MAIN_NAV, type NavItem } from './navigation';
@@ -30,6 +31,37 @@ function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean })
       <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
       {!isCollapsed && item.label}
     </Link>
+  );
+}
+
+function AccountAction({ isCollapsed }: { isCollapsed: boolean }) {
+  const account = useAccount();
+  const toast = useToast();
+  if (!account) {
+    return (
+      <NavLink
+        item={{ href: '/connexion', label: 'Se connecter', icon: LogIn }}
+        isCollapsed={isCollapsed}
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      aria-label={isCollapsed ? 'Se déconnecter' : undefined}
+      title={account.email}
+      onClick={async () => {
+        const result = await logout();
+        if (!result.isOk) toast(result.message);
+      }}
+      className={cn(
+        'flex h-10 w-full items-center gap-3 rounded-control px-3 text-sm text-muted hover:bg-canvas hover:text-ink',
+        isCollapsed && 'justify-center px-0',
+      )}
+    >
+      <LogOut className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+      {!isCollapsed && 'Se déconnecter'}
+    </button>
   );
 }
 
@@ -103,7 +135,7 @@ export function Sidebar() {
                     isCollapsed && 'justify-center px-0',
                   )}
                 >
-                  <SourceMark name={source.label} size="sm" />
+                  <SourceMark id={source.connectorId} size="sm" />
                   {isCollapsed ? (
                     <span className="sr-only">
                       {source.label}, {STATUS_LABELS[source.status]}
@@ -129,6 +161,7 @@ export function Sidebar() {
           item={{ href: '/parametres', label: 'Paramètres', icon: Settings }}
           isCollapsed={isCollapsed}
         />
+        <AccountAction isCollapsed={isCollapsed} />
       </div>
     </aside>
   );

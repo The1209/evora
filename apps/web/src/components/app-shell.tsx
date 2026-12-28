@@ -2,6 +2,7 @@
 
 import { Notice, Skeleton, ToastProvider } from '@health/ui';
 import type { ReactNode } from 'react';
+import { AccountProvider, useAccount } from '@/data/account';
 import { HealthProvider, useHealth } from '@/data/provider';
 import { MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
@@ -56,12 +57,21 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
+function Shell({ children }: { children: ReactNode }) {
+  const account = useAccount();
+  return (
+    <HealthProvider fallback={<LoadingScreen />} accountName={account?.firstName ?? null}>
+      <Frame>{children}</Frame>
+    </HealthProvider>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
-      <HealthProvider fallback={<LoadingScreen />}>
-        <Frame>{children}</Frame>
-      </HealthProvider>
+      <AccountProvider fallback={<LoadingScreen />}>
+        <Shell>{children}</Shell>
+      </AccountProvider>
     </ToastProvider>
   );
 }

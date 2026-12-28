@@ -7,7 +7,6 @@ export * from './form';
 export * from './table';
 export * from './toast';
 export * from './charts/chart-frame';
-export * from './charts/contours';
 export * from './charts/hypnogram';
 export * from './charts/palette';
 export * from './charts/scale';

@@ -138,7 +138,7 @@ export function ActivitiesView() {
   const sports = [...new Set(health.activities.map((activity) => activity.sport))];
   return (
     <>
-      <PageHeader title="Activité & Sport">
+      <PageHeader title="Activité & Sport" photo="sport">
         <PeriodPicker period={period} />
         <div className="w-48">
           <SelectField

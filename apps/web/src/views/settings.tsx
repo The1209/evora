@@ -15,6 +15,7 @@ import {
 } from '@health/ui';
 import { Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { AccountCard } from '@/components/account-card';
 import { DashboardSettings } from '@/components/customize-dialog';
 import { PageHeader } from '@/components/page-header';
 import { updateSettings, useHealth } from '@/data/provider';
@@ -60,7 +61,7 @@ export function SettingsView() {
             />
           </div>
           <p className="mt-4 text-xs text-muted">
-            Profil fictif de la démonstration, modifiable avec les comptes (version 0.2).
+            Hormis le prénom, ce profil est celui de la démonstration.
           </p>
         </Card>
 
@@ -160,13 +161,7 @@ export function SettingsView() {
               </Button>
             </div>
           </Card>
-          <Card>
-            <CardHeader title="Compte et sécurité" />
-            <p className="text-sm">
-              Cette version n’a pas de compte. Mot de passe, double authentification, sessions et
-              suppression de compte arriveront avec le serveur.
-            </p>
-          </Card>
+          <AccountCard />
         </div>
       </div>
       <Dialog

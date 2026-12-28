@@ -119,7 +119,7 @@ export function SleepView() {
   }));
   return (
     <>
-      <PageHeader title="Sommeil">
+      <PageHeader title="Sommeil" photo="sleep">
         <DaySwitcher date={date} onChange={setDate} />
       </PageHeader>
       {night ? (

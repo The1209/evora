@@ -5,7 +5,9 @@ import { Bell, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, type ReactNode } from 'react';
 import { useHealth } from '@/data/provider';
+import type { PhotoId } from '@/config/photos';
 import { buildNotifications } from '@/features/notifications';
+import { PhotoBanner } from './photo-banner';
 
 /** Notifications et profil, présents en tête de chaque page. */
 export function HeaderActions({ isOnDark = false }: { isOnDark?: boolean }) {
@@ -52,13 +54,24 @@ export function PageHeader({
   title,
   description,
   back,
+  photo,
   children,
 }: {
   title: string;
   description?: ReactNode;
   back?: { href: string; label: string };
+  photo?: PhotoId;
   children?: ReactNode;
 }) {
+  const heading = (
+    <div className="flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-muted">{description}</p>}
+      </div>
+      <HeaderActions isOnDark={photo !== undefined} />
+    </div>
+  );
   return (
     <header>
       {back && (
@@ -70,13 +83,13 @@ export function PageHeader({
           {back.label}
         </Link>
       )}
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-          {description && <p className="mt-1 max-w-2xl text-muted">{description}</p>}
-        </div>
-        <HeaderActions />
-      </div>
+      {photo ? (
+        <PhotoBanner photo={photo} className="min-h-32 sm:min-h-40">
+          {heading}
+        </PhotoBanner>
+      ) : (
+        heading
+      )}
       {children && <div className="mt-5 flex flex-wrap items-end gap-3">{children}</div>}
     </header>
   );

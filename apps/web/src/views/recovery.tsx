@@ -58,7 +58,7 @@ export function RecoveryView() {
   const feeling = entries.feelings[date] ?? EMPTY_FEELING;
   return (
     <>
-      <PageHeader title="Récupération">
+      <PageHeader title="Récupération" photo="recovery">
         <DaySwitcher date={date} onChange={setDate} />
       </PageHeader>
 

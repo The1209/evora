@@ -73,7 +73,7 @@ export function CatalogView() {
               className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card"
             >
               <div className="flex items-start gap-3">
-                <SourceMark name={connector.name} />
+                <SourceMark id={connector.id} />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold">{connector.name}</h2>
                   <p className="text-sm text-muted">{METHOD_LABELS[connector.method]}</p>

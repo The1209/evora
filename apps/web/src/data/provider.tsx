@@ -27,8 +27,11 @@ function subscribeToDay(listener: () => void) {
 export function HealthProvider({
   children,
   fallback,
+  accountName,
 }: {
   children: ReactNode;
+  /** Prénom du compte, repris tant que les réglages n'en indiquent pas un autre. */
+  accountName: string | null;
   fallback: ReactNode;
 }) {
   // Le jour courant dépend du navigateur : rien n'est rendu côté serveur, d'où l'état de chargement.
@@ -48,8 +51,8 @@ export function HealthProvider({
     () => false,
   );
   const health = useMemo(
-    () => dataset && mergeHealth(dataset, entries, settings.firstName),
-    [dataset, entries, settings.firstName],
+    () => dataset && mergeHealth(dataset, entries, settings.firstName ?? accountName),
+    [dataset, entries, settings.firstName, accountName],
   );
   const timeZone = dataset?.profile.timeZone;
   const format = useMemo(

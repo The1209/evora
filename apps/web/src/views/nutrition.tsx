@@ -286,7 +286,7 @@ export function NutritionView() {
     ] as const);
   return (
     <>
-      <PageHeader title="Nutrition">
+      <PageHeader title="Nutrition" photo="nutrition">
         <DaySwitcher date={date} onChange={setDate} />
         <Button onClick={() => setAdding('snack')}>
           <Plus className="size-4" aria-hidden />

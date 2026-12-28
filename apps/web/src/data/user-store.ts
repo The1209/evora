@@ -1,8 +1,9 @@
 import { EMPTY_ENTRIES, type UserEntries } from './health';
 import { DEFAULT_SETTINGS, WIDGETS, type Settings, type WidgetId } from './settings';
 
-/** Persistance locale provisoire, remplacée par l'API en v0.2.0. */
-const STORAGE_KEY = 'health-platform:v1';
+/** Persistance locale provisoire, en attendant l'enregistrement des saisies par l'API. */
+const DEMO_KEY = 'health-platform:v1';
+let storageKey = DEMO_KEY;
 
 export interface UserState {
   entries: UserEntries;
@@ -62,10 +63,16 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
 export const userStore = {
+  /** Sépare les saisies : deux comptes d'un même navigateur ne voient jamais celles de l'autre. */
+  open(accountId: string | null) {
+    storageKey = accountId ? `${DEMO_KEY}:${accountId}` : DEMO_KEY;
+    state = null;
+    notify();
+  },
   subscribe(listener: () => void) {
     listeners.add(listener);
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (event.key !== storageKey && event.key !== null) return;
       state = parseState(event.newValue);
       notify();
     };
@@ -78,7 +85,7 @@ export const userStore = {
   getSnapshot(): UserState {
     if (!state) {
       try {
-        state = parseState(localStorage.getItem(STORAGE_KEY));
+        state = parseState(localStorage.getItem(storageKey));
       } catch {
         storageFailed = true;
         state = INITIAL_STATE;
@@ -90,7 +97,7 @@ export const userStore = {
   update(change: (current: UserState) => UserState) {
     state = change(userStore.getSnapshot());
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(storageKey, JSON.stringify(state));
       storageFailed = false;
     } catch {
       storageFailed = true;
@@ -101,7 +108,7 @@ export const userStore = {
   clear() {
     state = INITIAL_STATE;
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(storageKey);
     } catch {
       storageFailed = true;
     }

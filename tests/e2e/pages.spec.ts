@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, PAGES, test } from './fixtures';
+import { enterDemo, expect, PAGES, test } from './fixtures';
 
 for (const [path, heading] of PAGES) {
   test(`${path} s'affiche, sans débordement ni défaut d'accessibilité détecté`, async ({
@@ -45,9 +45,11 @@ test('aucune requête ne part vers un tiers', async ({ page, baseURL }) => {
 
 test('une adresse inconnue mène à une page utile', async ({ browser, baseURL }) => {
   // Page neuve : le statut 404 attendu s'inscrit dans la console.
-  const page = await browser.newPage({ baseURL });
+  const context = await browser.newContext({ baseURL });
+  await enterDemo(context, baseURL!);
+  const page = await context.newPage();
   await page.goto('/inconnu');
   await page.getByRole('link', { name: 'Revenir au tableau de bord' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Alex');
-  await page.close();
+  await context.close();
 });

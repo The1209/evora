@@ -11,8 +11,8 @@ puis-je faire pour progresser durablement ?
 **Comptes et mesures réelles, par connexion ou par fichier.** Garmin, Google Health (Fitbit), Strava,
 WHOOP, Oura, Withings et Polar se synchronisent toutes les heures par leur API officielle, une fois vos
 identifiants saisis dans Sources de données. L'application lit aussi les exports de Garmin,
-d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Repas,
-boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
+d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Les
+apports notés dans une application comme Virtuafood arrivent avec l'export d'Apple Santé. Repas, boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
 
 Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
 encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports

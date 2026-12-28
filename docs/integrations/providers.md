@@ -22,6 +22,12 @@ Tous sont testés face à des services simulés d'après ces documentations, pas
 - **RENPHO** : pas d'API publique. Une connexion **non officielle** est disponible avec le compte RENPHO
   ([ADR 0009](../adr/0009-unofficial-renpho.md)). Voies officielles : Google Health, vers lequel son
   application annonce l'envoi ([App Store](https://apps.apple.com/app/id1543340610)), ou import CSV.
+- **Virtuafood** (Virtuagym) : l'API personnelle, qui donnait les repas, n'est plus maintenue et l'actuelle
+  exige la clé d'une salle de sport
+  ([copie de la documentation](https://github.com/anokabb/virtuagym-public-api)). L'application écrit
+  calories, protéines, glucides et lipides dans Apple Santé
+  ([App Store](https://apps.apple.com/us/app/id927372140)) : l'import les lit, en total par jour. Si
+  plusieurs journaux y écrivent, seul le plus complet du jour est gardé.
 - **MyFitnessPal** : nouvelles demandes d'accès fermées, selon des sources tierces concordantes
   ([Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/)).
 

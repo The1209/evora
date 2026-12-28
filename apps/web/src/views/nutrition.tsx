@@ -20,10 +20,10 @@ import {
 import { Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
-import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
-import { PeriodPicker, usePeriod } from '@/components/period-picker';
+import { usePeriod } from '@/components/period-picker';
 import { AlcoholButtons, WaterButtons } from '@/components/quick-add';
+import { Trends } from '@/components/trends';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { valueOn } from '@/features/metrics';
@@ -388,25 +388,12 @@ export function NutritionView() {
         ))}
       </div>
 
-      <Notice title="Pas encore disponibles">
-        Codes-barres, analyse de photos, recettes, favoris, vitamines et minéraux (version 0.4).
-      </Notice>
-
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-4">
-        <h2 className="text-xl font-semibold tracking-tight">Tendances</h2>
-        <PeriodPicker period={period} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {(['energyIntake', 'protein', 'hydration', 'alcohol'] as const).map((metric) => (
-          <MetricCard
-            key={metric}
-            metric={metric}
-            from={period.from}
-            to={period.to}
-            isSmoothed={metric !== 'alcohol'}
-          />
-        ))}
-      </div>
+      <Trends
+        period={period}
+        metrics={['energyIntake', 'protein', 'hydration', 'alcohol']}
+        unsmoothed={['alcohol']}
+        description="Calories, protéines, hydratation et alcool"
+      />
 
       <Dialog title="Ajouter un aliment" isOpen={adding !== null} onClose={() => setAdding(null)}>
         {adding && <AddMeal date={date} initialSlot={adding} onClose={() => setAdding(null)} />}

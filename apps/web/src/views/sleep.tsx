@@ -10,14 +10,15 @@ import {
   EmptyState,
   Hypnogram,
   Metric,
+  MoreDetails,
   SegmentBar,
   TimeChart,
   type ChartRow,
 } from '@health/ui';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
-import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
-import { PeriodPicker, usePeriod } from '@/components/period-picker';
+import { usePeriod } from '@/components/period-picker';
+import { Trends } from '@/components/trends';
 import { useHealth } from '@/data/provider';
 import { formatDay, formatMinutes, formatNumber, SOURCE_LABELS } from '@/lib/format';
 import { sleepSegments, STAGES } from '@/lib/sleep';
@@ -77,34 +78,40 @@ function NightDetail({ night }: { night: SleepNight }) {
           items={[
             { label: 'Coucher', value: format.clock(night.startAt) },
             { label: 'Réveil', value: format.clock(night.endAt) },
-            { label: 'Réveils nocturnes', value: night.awakenings ?? 'Non mesurés' },
             {
               label: 'Fréquence cardiaque',
               value: optional(night.averageHeartRate, (value) => format.text('heartRate', value)),
             },
-            {
-              label: 'Variabilité cardiaque',
-              value: optional(day?.hrvMs, (value) => format.text('milliseconds', value)),
-            },
-            {
-              label: 'Fréquence respiratoire',
-              value: optional(night.respirationRate, (value) => `${formatNumber(value, 1)} /min`),
-            },
-            {
-              label: 'Saturation en oxygène',
-              value: optional(night.oxygenSaturation, (value) => `${value} %`),
-            },
-            {
-              label: 'Siestes',
-              value:
-                night.napMinutes === null
-                  ? 'Non mesurées'
-                  : night.napMinutes
-                    ? formatMinutes(night.napMinutes)
-                    : 'Aucune',
-            },
           ]}
         />
+        <MoreDetails title="Autres mesures">
+          <DataList
+            items={[
+              { label: 'Réveils nocturnes', value: night.awakenings ?? 'Non mesurés' },
+              {
+                label: 'Variabilité cardiaque',
+                value: optional(day?.hrvMs, (value) => format.text('milliseconds', value)),
+              },
+              {
+                label: 'Fréquence respiratoire',
+                value: optional(night.respirationRate, (value) => `${formatNumber(value, 1)} /min`),
+              },
+              {
+                label: 'Saturation en oxygène',
+                value: optional(night.oxygenSaturation, (value) => `${value} %`),
+              },
+              {
+                label: 'Siestes',
+                value:
+                  night.napMinutes === null
+                    ? 'Non mesurées'
+                    : night.napMinutes
+                      ? formatMinutes(night.napMinutes)
+                      : 'Aucune',
+              },
+            ]}
+          />
+        </MoreDetails>
       </Card>
     </div>
   );
@@ -146,13 +153,11 @@ export function SleepView() {
         </Card>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-4">
-        <h2 className="text-xl font-semibold tracking-tight">Tendances</h2>
-        <PeriodPicker period={period} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <MetricCard metric="sleepDuration" from={period.from} to={period.to} isSmoothed />
-        <MetricCard metric="sleepScore" from={period.from} to={period.to} isSmoothed />
+      <Trends
+        period={period}
+        metrics={['sleepDuration', 'sleepScore']}
+        description="Durée, score, phases et régularité du coucher"
+      >
         <Card>
           <CardHeader title="Phases, 14 dernières nuits mesurées" />
           <TimeChart
@@ -210,7 +215,7 @@ export function SleepView() {
             />
           </div>
         </Card>
-      </div>
+      </Trends>
     </>
   );
 }

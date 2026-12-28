@@ -69,11 +69,32 @@ export const DEFAULT_SETTINGS: Settings = {
   units: 'metric',
   widgets: (Object.keys(WIDGETS) as WidgetId[]).map((id) => ({
     id,
-    isVisible: true,
+    // Le reste s'ajoute avec « Personnaliser » : chaque rubrique a déjà sa page.
+    isVisible: id === 'report' || id === 'goals',
     isWide: id === 'report' || id === 'load',
   })),
-  keyMetrics: ['energySpent', 'energyIntake', 'sleepDuration', 'recovery', 'weight', 'bodyFat'],
+  keyMetrics: ['recovery', 'sleepDuration', 'energySpent', 'weight'],
   isSidebarCollapsed: false,
   notifications: { report: true, activity: true, goal: true, trend: true },
   analysis: { sleep: true, activity: true, nutrition: true, body: true, medical: true },
 };
+
+const FIRST_WIDGETS = 'report,activity,sleep,nutrition,hydration,body,evolution,load,heart,goals';
+const FIRST_KEY_METRICS = 'energySpent,energyIntake,sleepDuration,recovery,weight,bodyFat';
+
+/** Remplace la première disposition d'origine, trop chargée, si elle n'a jamais été personnalisée. */
+export function renewLayout({
+  widgets,
+  keyMetrics,
+}: Pick<Settings, 'widgets' | 'keyMetrics'>): Pick<Settings, 'widgets' | 'keyMetrics'> {
+  const first = widgets.filter(({ id }) => FIRST_WIDGETS.split(',').includes(id));
+  const isFirstLayout =
+    first.map((widget) => widget.id).join() === FIRST_WIDGETS &&
+    first.every(
+      ({ id, isVisible, isWide }) => isVisible && isWide === (id === 'report' || id === 'load'),
+    );
+  return {
+    widgets: isFirstLayout ? DEFAULT_SETTINGS.widgets : widgets,
+    keyMetrics: keyMetrics.join() === FIRST_KEY_METRICS ? DEFAULT_SETTINGS.keyMetrics : keyMetrics,
+  };
+}

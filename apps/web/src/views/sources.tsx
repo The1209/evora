@@ -1,7 +1,7 @@
 'use client';
 
 import { SOURCE_PRIORITY } from '@health/analytics';
-import { buttonClass, Card, CardHeader, EmptyState } from '@health/ui';
+import { buttonClass, Card, CardHeader, Disclosure, EmptyState } from '@health/ui';
 import { ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
@@ -61,14 +61,15 @@ export function SourcesView() {
           />
         )}
       </Card>
-      <Card>
-        <CardHeader title="Doublons et priorité" />
-        <p className="text-sm">
-          Quand une même mesure arrive de plusieurs sources, une seule est gardée, dans cet ordre :{' '}
-          {SOURCE_PRIORITY.map((source) => SOURCE_LABELS[source]).join(', puis ')}. Rien n’est
-          additionné. Séances en double écartées : {duplicates}.
-        </p>
-      </Card>
+      <Disclosure title="Doublons et priorité">
+        <Card>
+          <p className="text-sm">
+            Quand une même mesure arrive de plusieurs sources, une seule est gardée, dans cet ordre
+            : {SOURCE_PRIORITY.map((source) => SOURCE_LABELS[source]).join(', puis ')}. Rien n’est
+            additionné. Séances en double écartées : {duplicates}.
+          </p>
+        </Card>
+      </Disclosure>
     </>
   );
 }

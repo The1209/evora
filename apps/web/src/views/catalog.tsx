@@ -39,9 +39,15 @@ export function CatalogView() {
   const [category, setCategory] = useState<ConnectorCategory | 'all'>('all');
   const [selected, setSelected] = useState<ConnectorDefinition | null>(null);
   // Ce qui fonctionne aujourd'hui passe avant ce qui est prévu.
-  const results = searchConnectors(query, category).sort(
+  const [showsPlanned, setShowsPlanned] = useState(false);
+  const found = searchConnectors(query, category).sort(
     (a, b) => Number(b.availability === 'available') - Number(a.availability === 'available'),
   );
+  const isFiltered = query.trim() !== '' || category !== 'all';
+  const results =
+    isFiltered || showsPlanned
+      ? found
+      : found.filter((connector) => connector.availability === 'available');
   return (
     <>
       <PageHeader
@@ -127,6 +133,11 @@ export function CatalogView() {
             }
           />
         </Card>
+      )}
+      {results.length < found.length && (
+        <Button variant="secondary" className="w-full" onClick={() => setShowsPlanned(true)}>
+          Voir aussi les {found.length - results.length} services prévus ou indisponibles
+        </Button>
       )}
       <Dialog
         title={selected?.name ?? ''}

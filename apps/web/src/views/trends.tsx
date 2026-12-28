@@ -15,6 +15,7 @@ import {
   Card,
   CardHeader,
   DataTable,
+  Disclosure,
   IconButton,
   SegmentedControl,
   SelectField,
@@ -216,62 +217,63 @@ export function TrendsView() {
       </div>
 
       {metrics.length > 0 && (
-        <Card>
-          <CardHeader
-            title="Statistiques"
-            description="Calculées sur les valeurs quotidiennes de la période"
-          />
-          <DataTable
-            caption="Statistiques descriptives"
-            rows={metrics.map((metric) => {
-              const points = inRange(comparableSeries(health, metric), period.from, period.to);
-              const values = points.map((point) => point.value).filter((value) => value !== null);
-              return { metric, points, values };
-            })}
-            rowKey={(row) => row.metric}
-            columns={[
-              { key: 'label', header: 'Indicateur', cell: (row) => METRICS[row.metric].label },
-              ...(
-                [
-                  ['Moyenne', mean],
-                  ['Médiane', median],
-                  ['Écart type', standardDeviation],
-                  ['Minimum', (values: number[]) => (values.length ? Math.min(...values) : null)],
-                  ['Maximum', (values: number[]) => (values.length ? Math.max(...values) : null)],
-                ] as [string, (values: number[]) => number | null][]
-              ).map(([header, compute]) => ({
-                key: header,
-                header,
-                align: 'right' as const,
-                cell: (row: { metric: MetricId; values: number[] }) => {
-                  const value = compute(row.values);
-                  return value === null
-                    ? 'Absent'
-                    : format.text(METRICS[row.metric].quantity, value);
+        <Disclosure title="Statistiques" description="Moyenne, écarts et tendance sur la période">
+          <Card>
+            <DataTable
+              caption="Statistiques descriptives"
+              rows={metrics.map((metric) => {
+                const points = inRange(comparableSeries(health, metric), period.from, period.to);
+                const values = points.map((point) => point.value).filter((value) => value !== null);
+                return { metric, points, values };
+              })}
+              rowKey={(row) => row.metric}
+              columns={[
+                { key: 'label', header: 'Indicateur', cell: (row) => METRICS[row.metric].label },
+                ...(
+                  [
+                    ['Moyenne', mean],
+                    ['Médiane', median],
+                    ['Écart type', standardDeviation],
+                    ['Minimum', (values: number[]) => (values.length ? Math.min(...values) : null)],
+                    ['Maximum', (values: number[]) => (values.length ? Math.max(...values) : null)],
+                  ] as [string, (values: number[]) => number | null][]
+                ).map(([header, compute]) => ({
+                  key: header,
+                  header,
+                  align: 'right' as const,
+                  cell: (row: { metric: MetricId; values: number[] }) => {
+                    const value = compute(row.values);
+                    return value === null
+                      ? 'Absent'
+                      : format.text(METRICS[row.metric].quantity, value);
+                  },
+                })),
+                {
+                  key: 'trend',
+                  header: 'Tendance par mois',
+                  align: 'right' as const,
+                  cell: (row) => {
+                    const trend = linearTrend(row.points);
+                    return !trend
+                      ? 'Non calculable'
+                      : trend.isSignificant
+                        ? format.delta(
+                            METRICS[row.metric].quantity,
+                            trend.perWeek * WEEKS_PER_MONTH,
+                          )
+                        : 'Stable';
+                  },
                 },
-              })),
-              {
-                key: 'trend',
-                header: 'Tendance par mois',
-                align: 'right' as const,
-                cell: (row) => {
-                  const trend = linearTrend(row.points);
-                  return !trend
-                    ? 'Non calculable'
-                    : trend.isSignificant
-                      ? format.delta(METRICS[row.metric].quantity, trend.perWeek * WEEKS_PER_MONTH)
-                      : 'Stable';
+                {
+                  key: 'count',
+                  header: 'Jours',
+                  align: 'right' as const,
+                  cell: (row) => row.values.length,
                 },
-              },
-              {
-                key: 'count',
-                header: 'Jours',
-                align: 'right' as const,
-                cell: (row) => row.values.length,
-              },
-            ]}
-          />
-        </Card>
+              ]}
+            />
+          </Card>
+        </Disclosure>
       )}
     </>
   );

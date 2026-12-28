@@ -31,6 +31,9 @@ export const MAIN_NAV: NavItem[] = [
   { href: '/objectifs', label: 'Objectifs', icon: Target },
 ];
 
+/** Un trait sépare le quotidien du suivi au long cours. */
+export const FIRST_LONG_TERM = '/composition';
+
 /** Barre inférieure mobile : consultation et saisie quotidiennes. */
 export const MOBILE_NAV: NavItem[] = [
   { href: '/', label: 'Accueil', icon: LayoutDashboard },

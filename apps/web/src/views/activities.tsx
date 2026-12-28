@@ -16,6 +16,7 @@ import {
   Card,
   CardHeader,
   DataList,
+  Disclosure,
   EmptyState,
   Metric,
   SelectField,
@@ -29,7 +30,7 @@ import { PeriodPicker, usePeriod } from '@/components/period-picker';
 import { useHealth } from '@/data/provider';
 import { formatDay, formatMinutes, formatNumber, SPORT_LABELS } from '@/lib/format';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 6;
 
 function Calendar() {
   const { health } = useHealth();
@@ -157,18 +158,12 @@ export function ActivitiesView() {
       </PageHeader>
 
       <Card>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
           {[
             { label: 'Séances', value: formatNumber(totals.count), unit: '' },
             { label: 'Durée', value: formatMinutes(totals.durationSeconds / 60), unit: '' },
             { label: 'Distance', ...format.quantity('kilometers', totals.distanceMeters / 1000) },
             { label: 'Dénivelé', ...format.quantity('meters', totals.elevationGainMeters) },
-            { label: 'Énergie active', ...format.quantity('energy', totals.activeKcal) },
-            {
-              label: 'VO₂ max estimée',
-              value: vo2 ? formatNumber(vo2.vo2Max!, 1) : null,
-              unit: '',
-            },
           ].map((item) => (
             <div key={item.label}>
               <dt className="text-sm text-muted">{item.label}</dt>
@@ -180,41 +175,38 @@ export function ActivitiesView() {
         </dl>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <MetricCard metric="trainingMinutes" from={period.from} to={period.to} />
-        <MetricCard metric="trainingLoad" from={period.from} to={period.to} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Card>
-          <CardHeader
-            title="Historique"
-            description={`${activities.length} séances, doublons entre sources regroupés`}
-          />
-          {activities.length ? (
-            <>
-              <div className="divide-y divide-line">
-                {activities.slice(0, shown).map((activity) => (
-                  <ActivityRow key={activity.id} activity={activity} format={format} />
-                ))}
-              </div>
-              {shown < activities.length && (
-                <Button
-                  variant="secondary"
-                  className="mt-4 w-full"
-                  onClick={() => setShown(shown + PAGE_SIZE)}
-                >
-                  Afficher plus de séances
-                </Button>
-              )}
-            </>
-          ) : (
-            <EmptyState title="Aucune séance">
-              Élargissez la période ou changez de discipline.
-            </EmptyState>
-          )}
-        </Card>
-        <div className="space-y-4">
+      <Card>
+        <CardHeader
+          title="Historique"
+          description={`${activities.length} séances, doublons entre sources regroupés`}
+        />
+        {activities.length ? (
+          <>
+            <div className="divide-y divide-line">
+              {activities.slice(0, shown).map((activity) => (
+                <ActivityRow key={activity.id} activity={activity} format={format} />
+              ))}
+            </div>
+            {shown < activities.length && (
+              <Button
+                variant="secondary"
+                className="mt-4 w-full"
+                onClick={() => setShown(shown + PAGE_SIZE)}
+              >
+                Afficher plus de séances
+              </Button>
+            )}
+          </>
+        ) : (
+          <EmptyState title="Aucune séance">
+            Élargissez la période ou changez de discipline.
+          </EmptyState>
+        )}
+      </Card>
+      <Disclosure title="Tendances" description="Temps de sport, charge et zones cardiaques">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <MetricCard metric="trainingMinutes" from={period.from} to={period.to} />
+          <MetricCard metric="trainingLoad" from={period.from} to={period.to} />
           <Card>
             <CardHeader title="Zones cardiaques" description="Temps cumulé" />
             {zones.some(Boolean) ? (
@@ -223,10 +215,19 @@ export function ActivitiesView() {
               <p className="text-sm text-muted">Aucune mesure sur cette période.</p>
             )}
           </Card>
-          <Records />
+          <Card>
+            <CardHeader title="VO₂ max estimée" description="Dernière valeur de votre montre" />
+            <Metric value={vo2 ? formatNumber(vo2.vo2Max!, 1) : null} />
+          </Card>
         </div>
-      </div>
-      <Calendar />
+      </Disclosure>
+      <Disclosure
+        title="Records et calendrier"
+        description="Vos meilleures séances et l’année écoulée"
+      >
+        <Records />
+        <Calendar />
+      </Disclosure>
     </>
   );
 }

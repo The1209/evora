@@ -1,17 +1,15 @@
 'use client';
 
-import { dayKeyInTimeZone } from '@health/analytics';
 import { cn, IconButton, useToast } from '@health/ui';
-import { LogOut, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
+import { Database, LogOut, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Fragment } from 'react';
 import { BRAND } from '@/config/brand';
 import { logout, useAccount } from '@/data/account';
 import { updateSettings, useHealth } from '@/data/provider';
-import { formatDay, SOURCE_LABELS } from '@/lib/format';
 import { BrandMark } from './brand-mark';
-import { isActive, MAIN_NAV, type NavItem } from './navigation';
-import { SourceMark } from './source-status';
+import { FIRST_LONG_TERM, isActive, MAIN_NAV, type NavItem } from './navigation';
 
 function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean }) {
   const active = isActive(usePathname(), item.href);
@@ -60,7 +58,7 @@ function AccountAction({ isCollapsed }: { isCollapsed: boolean }) {
 }
 
 export function Sidebar() {
-  const { health, settings, format } = useHealth();
+  const { settings } = useHealth();
   const isCollapsed = settings.isSidebarCollapsed;
   const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
   return (
@@ -93,64 +91,19 @@ export function Sidebar() {
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         <nav aria-label="Navigation principale" className="space-y-0.5">
           {MAIN_NAV.map((item) => (
-            <NavLink key={item.href} item={item} isCollapsed={isCollapsed} />
+            <Fragment key={item.href}>
+              {item.href === FIRST_LONG_TERM && <hr className="mx-3 my-3 border-line" />}
+              <NavLink item={item} isCollapsed={isCollapsed} />
+            </Fragment>
           ))}
         </nav>
-
-        <section aria-label="Sources de données" className="mt-4 border-t border-line pt-4">
-          <div
-            className={cn(
-              'mb-1 flex items-center justify-between pl-3',
-              isCollapsed && 'justify-center pl-0',
-            )}
-          >
-            {!isCollapsed && (
-              <Link href="/sources" className="text-sm font-semibold hover:underline">
-                Sources de données
-              </Link>
-            )}
-            <Link
-              href="/sources/ajouter"
-              aria-label="Ajouter une source de données"
-              title="Ajouter une source de données"
-              className="flex size-8 items-center justify-center rounded-control hover:bg-sage-soft"
-            >
-              <Plus className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <ul className="space-y-0.5">
-            {health.connections.map(({ source, lastImportAt }) => (
-              <li key={source}>
-                <Link
-                  href={`/sources/${source}`}
-                  title={`${SOURCE_LABELS[source]} : mis à jour le ${format.dateTime(lastImportAt)}`}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-control px-3 py-1.5 hover:bg-canvas',
-                    isCollapsed && 'justify-center px-0',
-                  )}
-                >
-                  <SourceMark id={source} size="sm" />
-                  {isCollapsed ? (
-                    <span className="sr-only">
-                      {SOURCE_LABELS[source]}, mis à jour le {format.dateTime(lastImportAt)}
-                    </span>
-                  ) : (
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block truncate">{SOURCE_LABELS[source]}</span>
-                      <span className="block text-xs text-muted">
-                        Mis à jour le{' '}
-                        {formatDay.short(dayKeyInTimeZone(lastImportAt, health.profile.timeZone))}
-                      </span>
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
 
       <div className="border-t border-line p-3">
+        <NavLink
+          item={{ href: '/sources', label: 'Sources de données', icon: Database }}
+          isCollapsed={isCollapsed}
+        />
         <NavLink
           item={{ href: '/parametres', label: 'Paramètres', icon: Settings }}
           isCollapsed={isCollapsed}

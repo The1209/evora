@@ -100,42 +100,23 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
   switch (id) {
     case 'report': {
       const report = morningReport(health, date, format);
+      // Le premier conseil est déjà en tête de page.
+      const notes = [...report.cautions, ...report.advice.slice(1)].slice(0, 3);
       return (
         <>
-          <CardHeader
-            title="Bilan de la journée"
-            description="Règles de calcul, sans IA"
-            action={<MoreLink href="/bilan">Bilan complet</MoreLink>}
-          />
-          <div className="grid gap-5 text-sm sm:grid-cols-2">
-            <div>
-              <h3 className="mb-1.5 font-semibold">Conseils</h3>
-              <ul className="space-y-1.5">
-                {report.advice.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="mb-1.5 font-semibold">
-                {report.cautions.length ? 'À surveiller' : 'Points positifs'}
-              </h3>
-              <ul className="space-y-1.5">
-                {(report.cautions.length
-                  ? report.cautions
-                  : report.positives.length
-                    ? report.positives
-                    : [
-                        hasComparison(report)
-                          ? 'Vos mesures sont conformes à vos habitudes.'
-                          : NO_COMPARISON,
-                      ]
-                ).map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <CardHeader title="À retenir" action={<MoreLink href="/bilan">Bilan complet</MoreLink>} />
+          <ul className="space-y-2.5">
+            {(notes.length
+              ? notes
+              : [
+                  hasComparison(report)
+                    ? 'Vos mesures sont conformes à vos habitudes.'
+                    : NO_COMPARISON,
+                ]
+            ).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </>
       );
     }
@@ -344,7 +325,7 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
           <CardHeader title="Objectifs" action={<MoreLink href="/objectifs">Gérer</MoreLink>} />
           {health.goals.length ? (
             <div className="space-y-4">
-              {health.goals.slice(0, 5).map((goal) => (
+              {health.goals.slice(0, 3).map((goal) => (
                 <GoalSummary
                   key={goal.id}
                   goal={goal}
@@ -377,7 +358,6 @@ export function DashboardView() {
   const requested = useSearchParams().get('date');
   const date = inRange(health.days, requested ?? '', requested ?? '')[0]?.date ?? health.today;
   const report = morningReport(health, date, format);
-  const recovery = valueOn(health, 'recovery', date);
   const visible = settings.widgets.filter((widget) => widget.isVisible);
   return (
     <>
@@ -394,11 +374,7 @@ export function DashboardView() {
         <div className="mt-8 flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-xl">
             <p className="text-xl font-semibold sm:text-2xl">{report.headline}</p>
-            {recovery !== null && (
-              <p className="mt-1 text-sm text-white">
-                Récupération estimée à {recovery} sur 100, à titre indicatif.
-              </p>
-            )}
+            <p className="mt-1 text-white">{report.advice[0]}</p>
           </div>
           <DateNavigation date={date} />
         </div>
@@ -427,20 +403,13 @@ export function DashboardView() {
 
       <section
         aria-label="Indicateurs principaux"
-        className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
       >
         {settings.keyMetrics.map((metric) => (
           <MetricTile key={metric} metric={metric} date={date} />
         ))}
       </section>
 
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">Le détail de votre journée</h2>
-        <Button variant="secondary" size="sm" onClick={() => setIsCustomizing(true)}>
-          <SlidersHorizontal className="size-4" aria-hidden />
-          Personnaliser
-        </Button>
-      </div>
       {visible.length ? (
         <div className="grid grid-flow-row-dense gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((widget) => (
@@ -457,6 +426,12 @@ export function DashboardView() {
           />
         </Card>
       )}
+      <div className="flex justify-center">
+        <Button variant="secondary" size="sm" onClick={() => setIsCustomizing(true)}>
+          <SlidersHorizontal className="size-4" aria-hidden />
+          Personnaliser
+        </Button>
+      </div>
       <CustomizeDialog isOpen={isCustomizing} onClose={() => setIsCustomizing(false)} />
     </>
   );

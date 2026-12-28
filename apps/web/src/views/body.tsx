@@ -15,9 +15,11 @@ import {
   DataList,
   DataTable,
   Dialog,
+  Disclosure,
   EmptyState,
   IconButton,
   Metric,
+  MoreDetails,
   Notice,
   TextField,
   useToast,
@@ -206,7 +208,7 @@ export function BodyView() {
         {weighButton}
       </PageHeader>
       {weighDialog}
-      <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Card>
           <CardHeader
             title="Dernière pesée"
@@ -233,11 +235,6 @@ export function BodyView() {
           <DataList
             items={[
               {
-                label: 'IMC',
-                value: formatNumber(bodyMassIndex(latest.weightKg, profile.heightCm), 1),
-                hint: 'Calculé, ne distingue pas muscle et graisse',
-              },
-              {
                 label: 'Masse grasse',
                 value: optional(
                   latest.bodyFatPercent,
@@ -245,41 +242,52 @@ export function BodyView() {
                 ),
               },
               {
-                label: 'Masse maigre',
-                value: optional(fatKg, (value) => format.text('mass', latest.weightKg - value)),
-              },
-              {
                 label: 'Masse musculaire',
                 value: optional(latest.muscleMassKg, (value) => format.text('mass', value)),
               },
-              {
-                label: 'Eau corporelle',
-                value: optional(latest.waterPercent, (value) => format.text('percent', value)),
-              },
-              {
-                label: 'Masse osseuse',
-                value: optional(latest.boneMassKg, (value) => format.text('mass', value)),
-              },
-              {
-                label: 'Graisse viscérale',
-                value: optional(latest.visceralFat, formatNumber),
-                hint: 'Indice du fabricant',
-              },
-              {
-                label: 'Métabolisme de base',
-                value: format.text(
-                  'energy',
-                  restingMetabolicRate(
-                    latest.weightKg,
-                    profile.heightCm,
-                    ageOn(profile.birthDate, today),
-                    profile.sex,
-                  ),
-                ),
-                hint: 'Estimé, Mifflin-St Jeor',
-              },
             ]}
           />
+          <MoreDetails title="Toutes les mesures">
+            <DataList
+              items={[
+                {
+                  label: 'IMC',
+                  value: formatNumber(bodyMassIndex(latest.weightKg, profile.heightCm), 1),
+                  hint: 'Calculé, ne distingue pas muscle et graisse',
+                },
+                {
+                  label: 'Masse maigre',
+                  value: optional(fatKg, (value) => format.text('mass', latest.weightKg - value)),
+                },
+                {
+                  label: 'Eau corporelle',
+                  value: optional(latest.waterPercent, (value) => format.text('percent', value)),
+                },
+                {
+                  label: 'Masse osseuse',
+                  value: optional(latest.boneMassKg, (value) => format.text('mass', value)),
+                },
+                {
+                  label: 'Graisse viscérale',
+                  value: optional(latest.visceralFat, formatNumber),
+                  hint: 'Indice du fabricant',
+                },
+                {
+                  label: 'Métabolisme de base',
+                  value: format.text(
+                    'energy',
+                    restingMetabolicRate(
+                      latest.weightKg,
+                      profile.heightCm,
+                      ageOn(profile.birthDate, today),
+                      profile.sex,
+                    ),
+                  ),
+                  hint: 'Estimé, Mifflin-St Jeor',
+                },
+              ]}
+            />
+          </MoreDetails>
         </Card>
         <div className="space-y-4">
           <MetricCard metric="weight" from={period.from} to={period.to} isSmoothed height={280} />
@@ -304,68 +312,75 @@ export function BodyView() {
           </Card>
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
-        <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
-      </div>
-      <Notice title="Limites de l’impédancemétrie">
-        La balance mesure une résistance électrique et en déduit la composition par une formule
-        propre au fabricant. Comparez seulement des pesées du même appareil, dans les mêmes
-        conditions.
-      </Notice>
-      <Card>
-        <CardHeader
-          title="Mensurations"
-          action={
-            <Button size="sm" onClick={() => setIsAdding(true)}>
-              <Plus className="size-4" aria-hidden />
-              Ajouter
-            </Button>
-          }
-        />
-        {entries.tapes.length ? (
-          <DataTable
-            caption="Mensurations"
-            rows={entries.tapes}
-            rowKey={(row) => row.id}
-            columns={[
-              { key: 'date', header: 'Date', cell: (row) => formatDay.medium(row.date) },
-              ...TAPES.map(([key, label]) => ({
-                key,
-                header: label,
-                align: 'right' as const,
-                cell: (row: Tape) =>
-                  row[key] === null ? 'Absent' : `${formatNumber(row[key], 1)} cm`,
-              })),
-              {
-                key: 'delete',
-                header: '',
-                align: 'right' as const,
-                cell: (row: Tape) => (
-                  <IconButton
-                    label={`Supprimer les mensurations du ${formatDay.medium(row.date)}`}
-                    onClick={() => {
-                      updateEntries((current) => ({
-                        tapes: current.tapes.filter((item) => item.id !== row.id),
-                      }));
-                      toast('Mensurations supprimées');
-                    }}
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </IconButton>
-                ),
-              },
-            ]}
+      <Disclosure
+        title="Graisse et muscle"
+        description="Évolution sur la période et limites de la balance"
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
+          <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
+        </div>
+        <Notice title="Limites de l’impédancemétrie">
+          La balance mesure une résistance électrique et en déduit la composition par une formule
+          propre au fabricant. Comparez seulement des pesées du même appareil, dans les mêmes
+          conditions.
+        </Notice>
+      </Disclosure>
+      <Disclosure title="Mensurations" description="Tour de taille, poitrine, bras et cuisse">
+        <Card>
+          <CardHeader
+            title="Vos mesures au mètre ruban"
+            action={
+              <Button size="sm" onClick={() => setIsAdding(true)}>
+                <Plus className="size-4" aria-hidden />
+                Ajouter
+              </Button>
+            }
           />
-        ) : (
-          <EmptyState title="Aucune mensuration">
-            Le tour de taille complète utilement la balance.
-          </EmptyState>
-        )}
-        <p className="mt-4 text-xs text-muted">
-          Les photos de progression attendront un stockage chiffré.
-        </p>
-      </Card>
+          {entries.tapes.length ? (
+            <DataTable
+              caption="Mensurations"
+              rows={entries.tapes}
+              rowKey={(row) => row.id}
+              columns={[
+                { key: 'date', header: 'Date', cell: (row) => formatDay.medium(row.date) },
+                ...TAPES.map(([key, label]) => ({
+                  key,
+                  header: label,
+                  align: 'right' as const,
+                  cell: (row: Tape) =>
+                    row[key] === null ? 'Absent' : `${formatNumber(row[key], 1)} cm`,
+                })),
+                {
+                  key: 'delete',
+                  header: '',
+                  align: 'right' as const,
+                  cell: (row: Tape) => (
+                    <IconButton
+                      label={`Supprimer les mensurations du ${formatDay.medium(row.date)}`}
+                      onClick={() => {
+                        updateEntries((current) => ({
+                          tapes: current.tapes.filter((item) => item.id !== row.id),
+                        }));
+                        toast('Mensurations supprimées');
+                      }}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </IconButton>
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <EmptyState title="Aucune mensuration">
+              Le tour de taille complète utilement la balance.
+            </EmptyState>
+          )}
+          <p className="mt-4 text-xs text-muted">
+            Les photos de progression attendront un stockage chiffré.
+          </p>
+        </Card>
+      </Disclosure>
       <Dialog title="Ajouter des mensurations" isOpen={isAdding} onClose={() => setIsAdding(false)}>
         <TapeForm onClose={() => setIsAdding(false)} />
       </Dialog>

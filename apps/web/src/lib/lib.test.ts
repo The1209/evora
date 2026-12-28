@@ -95,6 +95,21 @@ describe('état enregistré', () => {
     expect(state.entries.water).toHaveLength(1);
   });
 
+  it('allège l’ancienne disposition d’origine, mais respecte une disposition choisie', () => {
+    const first = {
+      widgets: DEFAULT_SETTINGS.widgets.map((widget) => ({ ...widget, isVisible: true })),
+      keyMetrics: ['energySpent', 'energyIntake', 'sleepDuration', 'recovery', 'weight', 'bodyFat'],
+    };
+    const { settings } = parseState({ settings: first });
+    expect(settings.widgets).toEqual(DEFAULT_SETTINGS.widgets);
+    expect(settings.keyMetrics).toEqual(DEFAULT_SETTINGS.keyMetrics);
+    const chosen = {
+      widgets: first.widgets.map((widget) => ({ ...widget, isVisible: widget.id !== 'heart' })),
+      keyMetrics: ['steps', ...first.keyMetrics.slice(1)],
+    };
+    expect(parseState({ settings: chosen }).settings).toMatchObject(chosen);
+  });
+
   it('déplace un bloc sans dépasser les bords', () => {
     const { widgets } = DEFAULT_SETTINGS;
     expect(moveWidget(widgets, 'report', -1)).toBe(widgets);

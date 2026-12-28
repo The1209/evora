@@ -1,6 +1,13 @@
 import { callApi } from './api';
 import { EMPTY_ENTRIES, type UserEntries } from './health';
-import { DEFAULT_SETTINGS, parseProfile, WIDGETS, type Settings, type WidgetId } from './settings';
+import {
+  DEFAULT_SETTINGS,
+  parseProfile,
+  renewLayout,
+  WIDGETS,
+  type Settings,
+  type WidgetId,
+} from './settings';
 
 /** Avant l'enregistrement dans le compte, les saisies vivaient dans le navigateur sous cette clé. */
 const legacyKey = (accountId: string) => `health-platform:v1:${accountId}`;
@@ -53,7 +60,7 @@ export function parseState(stored: unknown): UserState {
     settings: {
       ...settings,
       profile: parseProfile(isRecord(stored.settings) ? stored.settings.profile : null),
-      widgets: [...known, ...missing],
+      ...renewLayout({ widgets: [...known, ...missing], keyMetrics: settings.keyMetrics }),
       notifications: { ...DEFAULT_SETTINGS.notifications, ...settings.notifications },
       analysis: { ...DEFAULT_SETTINGS.analysis, ...settings.analysis },
     },

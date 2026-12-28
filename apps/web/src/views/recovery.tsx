@@ -6,15 +6,16 @@ import {
   Card,
   CardHeader,
   DataList,
+  Disclosure,
   EmptyState,
   Metric,
   PersonalRange,
   RatingField,
 } from '@health/ui';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
-import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
-import { PeriodPicker, usePeriod } from '@/components/period-picker';
+import { usePeriod } from '@/components/period-picker';
+import { Trends } from '@/components/trends';
 import type { Feeling } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { metricSource } from '@/features/metrics';
@@ -138,60 +139,60 @@ export function RecoveryView() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader
-            title="Mesures du jour"
-            description={`Source : ${metricSource(health, 'stress')}`}
-          />
-          <DataList
-            items={[
-              {
-                label: 'Stress',
-                value: day.stress === null ? 'Non mesuré' : `${day.stress} / 100`,
-              },
-              { label: 'Body Battery au plus haut', value: day.bodyBatteryMax ?? 'Non mesurée' },
-              { label: 'Body Battery au plus bas', value: day.bodyBatteryMin ?? 'Non mesurée' },
-              {
-                label: 'Charge du jour',
-                value: day.trainingLoad ?? 'Non mesurée',
-                hint: 'Calculée selon la méthode d’Edwards',
-              },
-              {
-                label: 'Charge 7 jours / 28 jours',
-                value: ratio === null ? 'Non calculable' : formatNumber(ratio, 2),
-              },
-            ]}
-          />
-        </Card>
-        <Card>
-          <CardHeader title="Comment est calculée l’estimation" />
-          <div className="space-y-3 text-sm">
-            <p>
-              Chaque mesure du jour est comparée à vos 42 jours précédents. Elle vaut 50 quand elle
-              correspond à votre habitude, davantage quand elle est plus favorable.
-            </p>
-            <p>
-              Poids : variabilité cardiaque 40 %, fréquence au repos 25 %, sommeil 25 %, charge
-              récente 10 %. Une mesure absente est retirée et les autres poids sont redistribués.
-            </p>
-            <p className="text-muted">
-              Ces poids sont un choix de conception. Ils ne proviennent pas d’une validation
-              clinique.
-            </p>
-          </div>
-        </Card>
-      </div>
-
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-4">
-        <h2 className="text-xl font-semibold tracking-tight">Tendances</h2>
-        <PeriodPicker period={period} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {(['recovery', 'hrv', 'restingHeartRate', 'stress'] as const).map((metric) => (
-          <MetricCard key={metric} metric={metric} from={period.from} to={period.to} isSmoothed />
-        ))}
-      </div>
+      <Disclosure
+        title="Mesures et méthode"
+        description="Stress, charge du jour et calcul de l’estimation"
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader
+              title="Mesures du jour"
+              description={`Source : ${metricSource(health, 'stress')}`}
+            />
+            <DataList
+              items={[
+                {
+                  label: 'Stress',
+                  value: day.stress === null ? 'Non mesuré' : `${day.stress} / 100`,
+                },
+                { label: 'Body Battery au plus haut', value: day.bodyBatteryMax ?? 'Non mesurée' },
+                { label: 'Body Battery au plus bas', value: day.bodyBatteryMin ?? 'Non mesurée' },
+                {
+                  label: 'Charge du jour',
+                  value: day.trainingLoad ?? 'Non mesurée',
+                  hint: 'Calculée selon la méthode d’Edwards',
+                },
+                {
+                  label: 'Charge 7 jours / 28 jours',
+                  value: ratio === null ? 'Non calculable' : formatNumber(ratio, 2),
+                },
+              ]}
+            />
+          </Card>
+          <Card>
+            <CardHeader title="Comment est calculée l’estimation" />
+            <div className="space-y-3 text-sm">
+              <p>
+                Chaque mesure du jour est comparée à vos 42 jours précédents. Elle vaut 50 quand
+                elle correspond à votre habitude, davantage quand elle est plus favorable.
+              </p>
+              <p>
+                Poids : variabilité cardiaque 40 %, fréquence au repos 25 %, sommeil 25 %, charge
+                récente 10 %. Une mesure absente est retirée et les autres poids sont redistribués.
+              </p>
+              <p className="text-muted">
+                Ces poids sont un choix de conception. Ils ne proviennent pas d’une validation
+                clinique.
+              </p>
+            </div>
+          </Card>
+        </div>
+      </Disclosure>
+      <Trends
+        period={period}
+        metrics={['recovery', 'hrv', 'restingHeartRate', 'stress']}
+        description="Récupération, variabilité, fréquence au repos et stress"
+      />
     </>
   );
 }

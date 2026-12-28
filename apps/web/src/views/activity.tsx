@@ -8,6 +8,7 @@ import {
   CardHeader,
   DataList,
   DataTable,
+  Disclosure,
   EmptyState,
   Metric,
   Notice,
@@ -216,107 +217,118 @@ export function ActivityView({ id }: { id: string }) {
               color={SERIES_COLORS[3]}
             />
           )}
-          {samples.some((sample) => sample.altitudeMeters !== null) && (
-            <SampleChart
-              title="Altitude"
-              samples={samples}
-              pick={(sample) => sample.altitudeMeters}
-              format={(value) => format.text('meters', value)}
-              distance={kilometers}
-              type="area"
-              color={SERIES_COLORS[0]}
-            />
-          )}
-          <Card>
-            <CardHeader title={`Tours de ${lap >= 1000 ? `${lap / 1000} km` : `${lap} m`}`} />
-            <div className="max-h-72 overflow-y-auto">
-              <DataTable
-                caption="Tours"
-                rows={splits}
-                rowKey={(split) => String(split.index)}
-                columns={[
-                  { key: 'index', header: 'Tour', cell: (split) => split.index },
-                  {
-                    key: 'time',
-                    header: 'Temps',
-                    align: 'right',
-                    cell: (split) =>
-                      `${Math.floor(split.durationSeconds / 60)}:${String(Math.floor(split.durationSeconds % 60)).padStart(2, '0')}`,
-                  },
-                  {
-                    key: 'speed',
-                    header: isFootSport ? 'Allure' : 'Vitesse',
-                    align: 'right',
-                    cell: (split) => {
-                      const seconds = split.durationSeconds / (split.distanceMeters / 1000);
-                      return isFootSport ? format.pace(seconds) : format.speed(1000 / seconds);
+        </div>
+      )}
+      {samples.length > 0 && (
+        <Disclosure title="Altitude et tours" description="Profil et temps par tour">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {samples.some((sample) => sample.altitudeMeters !== null) && (
+              <SampleChart
+                title="Altitude"
+                samples={samples}
+                pick={(sample) => sample.altitudeMeters}
+                format={(value) => format.text('meters', value)}
+                distance={kilometers}
+                type="area"
+                color={SERIES_COLORS[0]}
+              />
+            )}
+            <Card>
+              <CardHeader title={`Tours de ${lap >= 1000 ? `${lap / 1000} km` : `${lap} m`}`} />
+              <div className="max-h-72 overflow-y-auto">
+                <DataTable
+                  caption="Tours"
+                  rows={splits}
+                  rowKey={(split) => String(split.index)}
+                  columns={[
+                    { key: 'index', header: 'Tour', cell: (split) => split.index },
+                    {
+                      key: 'time',
+                      header: 'Temps',
+                      align: 'right',
+                      cell: (split) =>
+                        `${Math.floor(split.durationSeconds / 60)}:${String(Math.floor(split.durationSeconds % 60)).padStart(2, '0')}`,
                     },
-                  },
+                    {
+                      key: 'speed',
+                      header: isFootSport ? 'Allure' : 'Vitesse',
+                      align: 'right',
+                      cell: (split) => {
+                        const seconds = split.durationSeconds / (split.distanceMeters / 1000);
+                        return isFootSport ? format.pace(seconds) : format.speed(1000 / seconds);
+                      },
+                    },
+                    {
+                      key: 'heart',
+                      header: 'Cœur',
+                      align: 'right',
+                      cell: (split) =>
+                        split.averageHeartRate === null
+                          ? 'Absent'
+                          : format.text('heartRate', split.averageHeartRate),
+                    },
+                    {
+                      key: 'gain',
+                      header: 'D+',
+                      align: 'right',
+                      cell: (split) => format.text('meters', split.elevationGainMeters),
+                    },
+                  ]}
+                />
+              </div>
+            </Card>
+          </div>
+        </Disclosure>
+      )}
+
+      <Disclosure
+        title="Comparaison et notes"
+        description="Séances proches, notes personnelles et provenance"
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader
+              title="Séances comparables"
+              description="Même sport, durée proche, 120 derniers jours"
+            />
+            {report.similar.length ? (
+              report.similar
+                .slice(0, 5)
+                .map((item) => <ActivityRow key={item.id} activity={item} format={format} />)
+            ) : (
+              <p className="text-sm text-muted">Aucune séance comparable.</p>
+            )}
+          </Card>
+          <Card>
+            <CardHeader title="Notes et provenance" />
+            <TextArea
+              label="Notes personnelles"
+              hint="Enregistrées automatiquement dans votre compte."
+              value={entries.notes[activity.id] ?? ''}
+              maxLength={2000}
+              onChange={(event) =>
+                updateEntries((current) => ({
+                  notes: { ...current.notes, [activity.id]: event.target.value },
+                }))
+              }
+            />
+            <div className="mt-5">
+              <DataList
+                items={[
+                  { label: 'Source retenue', value: SOURCE_LABELS[activity.source] },
                   {
-                    key: 'heart',
-                    header: 'Cœur',
-                    align: 'right',
-                    cell: (split) =>
-                      split.averageHeartRate === null
-                        ? 'Absent'
-                        : format.text('heartRate', split.averageHeartRate),
+                    label: 'Doublons écartés',
+                    value:
+                      activity.duplicateSources.map((source) => SOURCE_LABELS[source]).join(', ') ||
+                      'Aucun',
                   },
-                  {
-                    key: 'gain',
-                    header: 'D+',
-                    align: 'right',
-                    cell: (split) => format.text('meters', split.elevationGainMeters),
-                  },
+                  { label: 'Météo', value: 'Non fournie' },
                 ]}
               />
             </div>
           </Card>
         </div>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader
-            title="Séances comparables"
-            description="Même sport, durée proche, 120 derniers jours"
-          />
-          {report.similar.length ? (
-            report.similar
-              .slice(0, 5)
-              .map((item) => <ActivityRow key={item.id} activity={item} format={format} />)
-          ) : (
-            <p className="text-sm text-muted">Aucune séance comparable.</p>
-          )}
-        </Card>
-        <Card>
-          <CardHeader title="Notes et provenance" />
-          <TextArea
-            label="Notes personnelles"
-            hint="Enregistrées automatiquement dans votre compte."
-            value={entries.notes[activity.id] ?? ''}
-            maxLength={2000}
-            onChange={(event) =>
-              updateEntries((current) => ({
-                notes: { ...current.notes, [activity.id]: event.target.value },
-              }))
-            }
-          />
-          <div className="mt-5">
-            <DataList
-              items={[
-                { label: 'Source retenue', value: SOURCE_LABELS[activity.source] },
-                {
-                  label: 'Doublons écartés',
-                  value:
-                    activity.duplicateSources.map((source) => SOURCE_LABELS[source]).join(', ') ||
-                    'Aucun',
-                },
-                { label: 'Météo', value: 'Non fournie' },
-              ]}
-            />
-          </div>
-        </Card>
-      </div>
+      </Disclosure>
     </>
   );
 }

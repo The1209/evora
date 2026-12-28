@@ -9,7 +9,8 @@
 ## Invariants du code
 
 - Les calculs vivent dans `packages/analytics`, purs et testés. Aucun calcul métier dans un composant.
-- L'interface lit les données via `apps/web/src/data`, jamais directement depuis `packages/demo-data`.
+- L'interface lit les données via `apps/web/src/data`, jamais directement depuis l'API.
+- `packages/test-data` est réservé aux tests : aucune donnée fictive dans l'application.
 - Une valeur absente vaut `null` et s'affiche comme absente. Ne jamais la remplacer par 0 ou une estimation.
 - Couleurs, rayons et ombres viennent de `packages/ui/src/theme.css`. Pas de valeur hexadécimale ailleurs
   (exception : `packages/ui/src/charts/palette.ts`).

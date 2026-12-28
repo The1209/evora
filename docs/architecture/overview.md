@@ -3,7 +3,7 @@
 ## Aujourd'hui
 
 ```text
-packages/types ◄── packages/analytics ◄── packages/demo-data
+packages/types ◄── packages/analytics ◄── packages/imports
       ▲                    ▲                     ▲
       │                    │                     │
 packages/connectors ◄── apps/web/src/data (seul point d'accès aux données)
@@ -11,11 +11,11 @@ packages/connectors ◄── apps/web/src/data (seul point d'accès aux donnée
 packages/ui ◄────────── apps/web (pages)
 ```
 
-Les mesures de démonstration et les saisies restent dans le navigateur. Seuls les comptes passent par
-le serveur :
+Les fichiers sont lus dans le navigateur ; mesures et saisies sont enregistrées dans le compte
+([ADR 0007](../adr/0007-health-records.md)) :
 
 ```text
-Navigateur ─► web (Next.js, /api/auth/*) ─► api (NestJS) ─► PostgreSQL
+Navigateur ─► web (Next.js, /api/auth/* et /api/data*) ─► api (NestJS) ─► PostgreSQL
 ```
 
 `apps/web/src/proxy.ts` relaie les requêtes : une seule origine côté navigateur, donc ni CORS ni cookie

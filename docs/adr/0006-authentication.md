@@ -17,11 +17,10 @@ données de santé.
 
 Option 3, dans `apps/api` (NestJS, Prisma, PostgreSQL). Hachage par `scrypt`, fourni par Node.js, donc
 sans dépendance native. Une session est un jeton aléatoire dont seule l'empreinte est stockée : elle se
-révoque en supprimant une ligne. Le site relaie `/api/auth/*`, ce qui évite CORS. La démonstration reste
-accessible sans compte, sur choix explicite.
+révoque en supprimant une ligne. Le site relaie `/api/auth/*`, ce qui évite CORS. Depuis
+le retrait de la démonstration ([ADR 0007](0007-health-records.md)), tout accès demande un compte.
 
 ## Conséquences et risques
 
 Aucun service externe à configurer. Sans envoi d'e-mails, un mot de passe oublié ne peut pas être
-réinitialisé. Les saisies restent dans le navigateur, séparées par compte, jusqu'à leur enregistrement
-par l'API.
+réinitialisé.

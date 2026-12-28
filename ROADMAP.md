@@ -18,13 +18,15 @@ CSV, stockage de documents chiffré.
 **Critères :** isolation par utilisateur couverte par des tests d'intégration ; export et suppression
 de compte fonctionnels ; migrations testées en CI.
 
-**Déjà réalisé :** comptes et sessions ([ADR 0006](docs/adr/0006-authentication.md)). **Reste :**
-enregistrement des saisies par compte, imports, documents, mot de passe oublié.
+**Déjà réalisé :** comptes et sessions ([ADR 0006](docs/adr/0006-authentication.md)), saisies par
+compte, imports GPX, TCX, FIT, CSV et Apple Santé ([ADR 0007](docs/adr/0007-health-records.md)),
+déduplication entre sources. **Reste :** validation sur de vrais exports, documents chiffrés, mot de
+passe oublié.
 
 ## 0.3.0 — Synchronisations
 
-Moteur de synchronisation (BullMQ), déduplication, priorité des sources, sources personnalisées avec
-protection SSRF, import de l'export Apple Santé, premiers connecteurs officiels.
+Moteur de synchronisation (BullMQ), sources personnalisées avec protection SSRF, premiers connecteurs
+officiels.
 
 **Critères :** une activité reçue de deux sources n'est comptée qu'une fois ; reprise sur erreur
 testée. **Dépendance externe :** accords fournisseurs, voir

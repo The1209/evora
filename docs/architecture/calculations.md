@@ -10,7 +10,7 @@ Tous les calculs sont dans `packages/analytics`, purs, déterministes et testés
 | Métabolisme de base   | Mifflin-St Jeor                                                       | Poids, taille, âge, sexe                          |
 | Charge de séance      | Edwards : minutes par zone pondérées de 1 à 5                         | Fréquence cardiaque                               |
 | Zones cardiaques      | 50, 60, 70, 80 et 90 % de la fréquence maximale                       | Fréquence maximale du profil                      |
-| Déduplication         | Même famille de sport, recouvrement ≥ 80 %, distances à moins de 10 % | Sources différentes                               |
+| Déduplication         | Même famille de sport, recouvrement ≥ 80 %, distances à moins de 10 % | Séances proches dans le temps                     |
 | Projection d'objectif | Fourchette tirée de l'intervalle de la tendance                       | Tendance significative, moins d'un an             |
 
 Les journées en cours sont exclues des moyennes.

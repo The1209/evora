@@ -16,7 +16,8 @@ docker compose up --build
 | `migrate` | aucun, s'arrête après les migrations | aucun     | défaut |
 | `db`      | `127.0.0.1:${DB_PORT:-5433}`         | `db-data` | défaut |
 
-`docker compose down` conserve les comptes ; `docker compose down --volumes` les **supprime**.
+`docker compose down` conserve les comptes et les mesures ; `docker compose down --volumes` les
+**supprime**.
 
 ## Principes retenus pour la suite
 

@@ -7,9 +7,9 @@ d'issue publique, ni joindre de données de santé ou de secrets.
 
 ## État actuel
 
-Les comptes sont protégés (voir le modèle de menace), mais les saisies faites dans l'interface restent
-dans le `localStorage` du navigateur, **en clair**. L'application ne doit ni être exposée sur Internet, ni
-recevoir de données médicales réelles.
+Les comptes sont protégés (voir le modèle de menace) et chaque donnée est rattachée à un seul compte.
+Mesures et saisies sont toutefois **en clair** dans PostgreSQL : quiconque accède à la machine ou à une
+sauvegarde peut les lire. L'application s'utilise en local et ne doit pas être exposée sur Internet.
 
 ## Règles
 

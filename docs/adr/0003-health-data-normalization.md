@@ -1,6 +1,6 @@
 # 0003 — Normalisation des données de santé
 
-**Statut :** accepté pour le modèle de domaine ; persistance à valider en v0.2.0 — 2026-12-28
+**Statut :** accepté pour le modèle de domaine ; persistance décrite dans l'[ADR 0007](0007-health-records.md) — 2026-12-28
 
 ## Contexte et problème
 

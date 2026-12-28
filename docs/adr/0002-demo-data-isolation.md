@@ -1,6 +1,6 @@
 # 0002 — Isolation des données de démonstration
 
-**Statut :** accepté — 2026-12-28
+**Statut :** remplacé par l'[ADR 0007](0007-health-records.md) — 2026-12-28
 
 ## Contexte et problème
 
@@ -23,3 +23,6 @@ stockées à part, dans le navigateur, et ne modifient jamais le jeu fictif.
 
 En v0.2.0, seul `apps/web/src/data` est à remplacer par des appels API. Le jeu complet est aujourd'hui
 chargé côté client : acceptable pour deux ans fictifs, à paginer dès l'API.
+
+**Mise à jour :** la démonstration a été retirée. Le générateur, devenu `packages/test-data`, ne sert
+plus qu'aux tests.

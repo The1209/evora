@@ -23,6 +23,6 @@ Issue associée : #
 
 Instructions de vérification :
 
-Captures d'écran (données de démonstration uniquement) :
+Captures d'écran (données fictives uniquement) :
 
 ## Risques et retour arrière

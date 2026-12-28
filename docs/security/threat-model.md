@@ -10,6 +10,9 @@
 - Écritures refusées si l'origine n'est pas celle du site.
 - Dix tentatives par compte et par quart d'heure ; soixante requêtes de compte par minute au total.
 - La connexion ne révèle pas si une adresse existe, y compris par son temps de réponse.
+- Toute requête de données est filtrée par le compte de la session ; isolation couverte par des tests.
+- Fichiers importés lus dans le navigateur, jamais exécutés ni envoyés ; mesures revalidées par l'API.
+- Positions GPS absolues non enregistrées.
 - Conteneurs non-root, ports publiés sur la boucle locale uniquement.
 - CI à permissions minimales, actions épinglées par SHA, détection de secrets et de vulnérabilités.
 
@@ -20,15 +23,13 @@
 - Compteurs de tentatives en mémoire : remis à zéro au redémarrage, non partagés entre instances. Un
   tiers peut bloquer un compte quinze minutes en multipliant les essais.
 - Cookie sans `Secure` par défaut en local : `COOKIE_SECURE=true` est obligatoire derrière HTTPS.
-- Saisies en clair dans le `localStorage`, lisibles par quiconque a accès à la session du navigateur.
+- Mesures et saisies en clair dans PostgreSQL, lisibles par quiconque a accès à la machine.
 
 ## Exigences pour les prochaines versions
 
 | Menace                                | Réponse prévue                                                                         | Version |
 | ------------------------------------- | -------------------------------------------------------------------------------------- | ------- |
-| Accès aux données d'un autre compte   | Filtre utilisateur imposé dans la couche d'accès, tests d'isolation                    | 0.2     |
 | Vol de session                        | En place ; reste la liste des sessions ouvertes                                        | 0.2     |
-| Fichier importé malveillant           | Taille et type réels contrôlés, analyse isolée, noms régénérés                         | 0.2     |
 | Vol de jetons OAuth                   | Chiffrement applicatif, clé hors base                                                  | 0.3     |
 | SSRF via une source personnalisée     | HTTPS seul, résolution DNS contrôlée, plages privées refusées, redirections revalidées | 0.3     |
 | Instructions cachées dans un document | Contenu traité comme donnée, outils bornés, sortie structurée validée                  | 0.5     |

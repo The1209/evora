@@ -8,10 +8,13 @@ puis-je faire pour progresser durablement ?
 
 ## État du projet
 
-**Interface de démonstration avec comptes.** L'inscription et la connexion sont réelles, mais toutes
-les mesures affichées sont **fictives** et générées par `packages/demo-data`. Vos saisies restent dans
-le navigateur, séparées par compte. Il n'existe ni synchronisation, ni appel à un modèle d'IA. Ne pas
-exposer l'application sur Internet ni y saisir de vraies données médicales.
+**Comptes et mesures réelles, par import de fichiers.** L'application lit les exports de Garmin,
+d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Repas,
+boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
+
+Il n'existe ni synchronisation automatique, ni appel à un modèle d'IA. Les données ne sont pas
+chiffrées au niveau de l'application : ne pas l'exposer sur Internet. Garmin et RENPHO ne documentent
+pas leurs exports ; la lecture est testée sur des fichiers reconstitués, pas sur de vrais exports.
 
 Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues dans
 [docs/technical-debt.md](docs/technical-debt.md).
@@ -49,12 +52,13 @@ pnpm dev
 
 ```text
 apps/web             Interface Next.js
-apps/api             Comptes et sessions (NestJS, Prisma, PostgreSQL)
+apps/api             Comptes et données (NestJS, Prisma, PostgreSQL)
 packages/ui          Design system : tokens, composants, graphiques
 packages/types       Modèle de domaine partagé
-packages/analytics   Calculs déterministes (unités, dates, statistiques, énergie)
+packages/analytics   Calculs déterministes, réunion des sources et doublons
+packages/imports     Lecture des fichiers exportés, dans le navigateur
 packages/connectors  Catalogue déclaratif des intégrations
-packages/demo-data   Générateur de données fictives
+packages/test-data   Données fictives, réservées aux tests
 ```
 
 Voir [docs/architecture/overview.md](docs/architecture/overview.md) et les [ADR](docs/adr).

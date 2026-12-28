@@ -7,9 +7,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
-- Interface de démonstration navigable : tableau de bord, bilans, sport, sommeil, récupération,
+- Import de fichiers : archives Garmin, Apple Santé et Strava, FIT, GPX, TCX, pesées en CSV.
+- Mesures, saisies et réglages enregistrés dans le compte ; suppression source par source.
+- Saisie manuelle des pesées, résultats d'analyses, tensions et boissons alcoolisées.
+- Interface navigable : tableau de bord, bilans, sport, sommeil, récupération,
   nutrition, composition corporelle, santé, évolutions, objectifs, sources, notifications, paramètres.
 - Comptes : inscription, connexion, déconnexion, changement de mot de passe, suppression.
 - Photographies en tête des pages et logos des fournisseurs.
-- Design system, calculs déterministes, catalogue d'intégrations et données fictives.
+- Design system, calculs déterministes et catalogue d'intégrations.
 - Tests unitaires, end-to-end et d'accessibilité automatisés ; image Docker ; workflows GitHub Actions.
+
+### Retiré
+
+- Données de démonstration et accès sans compte. Le générateur ne sert plus qu'aux tests.

@@ -89,6 +89,7 @@ test('indiquer ses sports et demander un programme', async ({ page }) => {
   await isAccessible(page);
   await page.goto('/');
   await expect(page.getByText('Séance conseillée')).toBeVisible();
+  await isAccessible(page);
 });
 
 test('répondre à une question, écrire sa vision et apprendre', async ({ page }) => {
@@ -147,4 +148,50 @@ test('travailler une capacité et raconter une expérience', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Mes expériences' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ce que je travaille' })).toBeVisible();
   await isAccessible(page);
+});
+
+for (const [hour, title, label] of [
+  ['07', 'Votre matin', 'Sommeil'],
+  ['13', 'Votre journée jusqu’ici', 'Pas'],
+  ['20', 'Le bilan de votre journée', 'Pas'],
+] as const) {
+  test(`récapitulatif rédigé seul à ${hour} h`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`2026-12-28T${hour}:00:00Z`));
+    const calls: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/assistant/briefing')) calls.push(request.postData() ?? '');
+    });
+    const saved = waitForSave(page);
+    await page.goto('/');
+    const card = page.locator('section', { has: page.getByRole('heading', { name: title }) });
+    await expect(card.getByText(label, { exact: true })).toBeVisible();
+    await expect(card.getByText(/^Pour (la suite|ce soir)/)).toBeVisible();
+    await expect(card.getByText(/Rédigé par/)).toBeVisible();
+    await saved;
+    await isAccessible(page);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.replace('"moment"', '')).not.toMatch(/\d/);
+    // Rien de nouveau : la visite suivante relit le texte sans solliciter le modèle.
+    await page.reload();
+    await expect(card.getByText(/Rédigé par/)).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(calls).toHaveLength(1);
+  });
+}
+
+test('le partenaire retient une phrase, qui reste effaçable', async ({ page }) => {
+  await createSituation(page);
+  await page.getByRole('switch', { name: /Partager cet écrit/ }).click();
+  await page.getByRole('button', { name: /^M’interroger/ }).click();
+  await expect(page.getByText('Retenu pour vos prochains échanges')).toBeVisible();
+  await page.getByRole('link', { name: 'Voir ou effacer mes souvenirs' }).click();
+  const memory = page.getByRole('link', { name: /On m’en veut sûrement.*(Objectif|Valeur|Peur)/ });
+  await expect(memory).toBeVisible();
+  await isAccessible(page);
+  await memory.click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+  await expect(page).toHaveURL('/memoire');
+  await expect(page.getByRole('link', { name: /Un désaccord/ }).first()).toBeVisible();
+  await expect(memory).toBeHidden();
 });

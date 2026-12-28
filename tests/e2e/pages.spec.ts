@@ -1,28 +1,38 @@
 import AxeBuilder from '@axe-core/playwright';
-import { enterDemo, expect, PAGES, test } from './fixtures';
+import type { Page } from '@playwright/test';
+import { expect, FULL_PAGES, PAGES, test } from './fixtures';
 
-for (const [path, heading] of PAGES) {
-  test(`${path} s'affiche, sans débordement ni défaut d'accessibilité détecté`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
-    await expect(page.getByText('Toutes les mesures sont fictives.')).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      violations.map(({ id, nodes }) => ({
-        id,
-        targets: nodes.map((node) => node.target.join(' ')),
-      })),
-    ).toEqual([]);
-  });
+async function checkPage(page: Page, path: string, heading: string) {
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/\bNaN\b|undefined|Infinity|[Dd]émonstration/);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map((node) => node.target.join(' ')),
+    })),
+  ).toEqual([]);
 }
+
+for (const [path, heading] of [...PAGES, ...FULL_PAGES]) {
+  test(`${path} s'affiche, sans débordement ni défaut d'accessibilité détecté`, ({ page }) =>
+    checkPage(page, path, heading));
+}
+
+test.describe('compte sans aucune donnée', () => {
+  test.use({ account: 'empty' });
+  for (const [path, heading] of PAGES) {
+    test(`${path} reste utilisable`, ({ page }) => checkPage(page, path, heading));
+  }
+});
 
 test('les en-têtes de sécurité sont présents', async ({ request }) => {
   const headers = (await request.get('/')).headers();
@@ -37,19 +47,18 @@ test('aucune requête ne part vers un tiers', async ({ page, baseURL }) => {
     if (/^https?:/.test(request.url()) && !request.url().startsWith(baseURL!))
       external.push(request.url());
   });
-  for (const path of ['/', '/activite/demo-2026-12-26', '/bilan?vue=questions']) {
+  for (const path of ['/', '/activite/garmin-garmin-2026-12-26', '/bilan?vue=questions']) {
     await page.goto(path, { waitUntil: 'networkidle' });
   }
   expect(external).toEqual([]);
 });
 
-test('une adresse inconnue mène à une page utile', async ({ browser, baseURL }) => {
-  // Page neuve : le statut 404 attendu s'inscrit dans la console.
-  const context = await browser.newContext({ baseURL });
-  await enterDemo(context, baseURL!);
-  const page = await context.newPage();
-  await page.goto('/inconnu');
-  await page.getByRole('link', { name: 'Revenir au tableau de bord' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Alex');
-  await context.close();
+test.describe('adresse inconnue', () => {
+  // Le statut 404 attendu s'inscrit dans la console.
+  test.use({ allowsFailedRequests: true });
+  test('mène à une page utile', async ({ page }) => {
+    await page.goto('/inconnu');
+    await page.getByRole('link', { name: 'Revenir au tableau de bord' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Alex');
+  });
 });

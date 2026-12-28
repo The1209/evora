@@ -1,15 +1,105 @@
-import { test as base, expect, type BrowserContext } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  request as apiRequest,
+  type APIRequestContext,
+  type Cookie,
+  type Page,
+} from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { FOODS } from '../../apps/web/src/data/foods';
+import { INITIAL_STATE } from '../../apps/web/src/data/user-store';
+import { addDays } from '../../packages/analytics/src/index';
+import { buildTestDataset, toImports } from '../../packages/test-data/src/index';
 
-/** Parcourir l'application sans compte. */
-export const enterDemo = (context: BrowserContext, baseURL: string) =>
-  context.addCookies([{ name: 'demo', value: '1', url: baseURL }]);
+const TODAY = '2026-12-28';
+export const PASSWORD = 'sentier des crêtes';
+export const newEmail = () => `${randomUUID()}@example.test`;
 
-/** Horloge figée au lundi 28 décembre 2026, 10 h à Paris ; toute erreur console fait échouer le test. */
-export const test = base.extend<{ isDemo: boolean; allowsFailedRequests: boolean }>({
-  isDemo: [true, { option: true }],
+const dataset = buildTestDataset(TODAY, FOODS);
+const { firstName, birthDate, sex, heightCm, maxHeartRate } = dataset.profile;
+const recent = addDays(TODAY, -120);
+export const PROFILE = { birthDate, sex, heightCm, maxHeartRate };
+const EMPTY_STATE = {
+  ...INITIAL_STATE,
+  settings: { ...INITIAL_STATE.settings, profile: PROFILE },
+};
+const FULL_STATE = {
+  ...EMPTY_STATE,
+  entries: {
+    ...INITIAL_STATE.entries,
+    meals: dataset.meals.filter((meal) => meal.date >= recent),
+    water: dataset.days
+      .filter((day) => day.date >= recent && day.hydrationMl !== null)
+      .map((day) => ({ id: `eau-${day.date}`, date: day.date, ml: day.hydrationMl! })),
+    drinks: dataset.days
+      .filter((day) => day.alcoholUnits !== null)
+      .map((day) => ({ id: `verre-${day.date}`, date: day.date, units: day.alcoholUnits! })),
+    labResults: dataset.labResults,
+    bloodPressure: dataset.bloodPressure,
+    goals: dataset.goals,
+    symptoms: dataset.symptoms,
+    care: dataset.care,
+  },
+};
+
+interface TestAccount {
+  api: APIRequestContext;
+  cookies: Cookie[];
+  state: object;
+}
+
+async function createAccount(origin: string, isFull: boolean): Promise<TestAccount> {
+  const api = await apiRequest.newContext({ baseURL: origin, extraHTTPHeaders: { origin } });
+  const send = async (path: string, data: object) =>
+    expect((await api.post(`/api/${path}`, { data })).ok(), path).toBe(true);
+  await send('auth/register', { firstName, email: newEmail(), password: PASSWORD });
+  if (isFull) {
+    for (const { source, records } of toImports(dataset)) {
+      // Les tracés des dernières séances suffisent aux tests.
+      const kept = records.filter(
+        (record) => record.kind !== 'samples' || record.key >= 'garmin-2026-12',
+      );
+      for (let index = 0; index < kept.length; index += 500) {
+        await send('data/records', { source, records: kept.slice(index, index + 500) });
+      }
+      await send('data/imports', { source, fileName: `${source}.zip` });
+    }
+  }
+  const { cookies } = await api.storageState();
+  return { api, cookies, state: isFull ? FULL_STATE : EMPTY_STATE };
+}
+
+/**
+ * Horloge figée au lundi 28 décembre 2026, 10 h à Paris ; toute erreur console fait échouer le test.
+ * `account` : compte rempli de mesures de test, compte vide, ou aucun compte.
+ */
+export const test = base.extend<
+  { account: 'full' | 'empty' | 'none'; allowsFailedRequests: boolean },
+  { accountOf: (isFull: boolean) => Promise<TestAccount> }
+>({
+  account: ['full', { option: true }],
   allowsFailedRequests: [false, { option: true }],
-  page: async ({ page, context, baseURL, isDemo, allowsFailedRequests }, provide) => {
-    if (isDemo) await enterDemo(context, baseURL!);
+  accountOf: [
+    async ({}, provide) => {
+      // Un compte par processus de test, remis à son état de départ avant chaque test.
+      const accounts = new Map<boolean, Promise<TestAccount>>();
+      await provide((isFull) => {
+        const existing = accounts.get(isFull) ?? createAccount('http://localhost:3200', isFull);
+        accounts.set(isFull, existing);
+        return existing;
+      });
+    },
+    { scope: 'worker' },
+  ],
+  page: async ({ page, context, account, accountOf, allowsFailedRequests }, provide) => {
+    if (account !== 'none') {
+      const { api, cookies, state } = await accountOf(account === 'full');
+      const { revision } = (await (await api.get('/api/data')).json()).state;
+      const reset = await api.put('/api/data/state', { data: { revision, data: state } });
+      expect(reset.ok()).toBe(true);
+      await context.addCookies(cookies);
+    }
     const errors: string[] = [];
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     page.on('pageerror', (error) => errors.push(error.message));
@@ -22,11 +112,14 @@ export const test = base.extend<{ isDemo: boolean; allowsFailedRequests: boolean
 
 export { expect };
 
+/** Attend que la dernière saisie soit enregistrée dans le compte. */
+export const waitForSave = (page: Page) =>
+  page.waitForResponse((response) => response.url().endsWith('/api/data/state') && response.ok());
+
 export const PAGES = [
   ['/', 'Bonjour Alex'],
   ['/bilan', 'Mon bilan'],
   ['/activite', 'Activité & Sport'],
-  ['/activite/demo-2026-12-26', 'Trail en forêt'],
   ['/sommeil', 'Sommeil'],
   ['/recuperation', 'Récupération'],
   ['/nutrition', 'Nutrition'],
@@ -35,8 +128,29 @@ export const PAGES = [
   ['/evolutions', 'Évolutions'],
   ['/objectifs', 'Objectifs'],
   ['/sources', 'Sources de données'],
-  ['/sources/garmin', 'Garmin Fenix 7'],
-  ['/sources/ajouter', 'Ajouter une source'],
+  ['/sources/ajouter', 'Importer des données'],
   ['/parametres', 'Paramètres'],
   ['/notifications', 'Notifications'],
 ] as const;
+
+export const FULL_PAGES = [
+  ['/activite/garmin-garmin-2026-12-26', 'Trail en forêt'],
+  ['/sources/garmin', 'Garmin'],
+] as const;
+
+/** Parcours complet d'inscription, profil compris. */
+export async function register(page: Page, email: string, firstName = 'Camille') {
+  await page.goto('/inscription');
+  await page.getByLabel('Prénom').fill(firstName);
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Bienvenue ${firstName}`);
+  await page.getByLabel('Date de naissance').fill('1991-04-18');
+  await page.getByLabel('Taille (cm)').fill('181');
+  await page.getByLabel(/^Sexe/).selectOption('male');
+  const saved = waitForSave(page);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Bonjour ${firstName}`);
+  await saved;
+}

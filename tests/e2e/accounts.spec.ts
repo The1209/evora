@@ -1,21 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
-import { expect, test } from './fixtures';
+import { expect, newEmail, PASSWORD, register, test } from './fixtures';
 
-const PASSWORD = 'sentier des crêtes';
-const newEmail = () => `${randomUUID()}@example.test`;
-
-test.use({ isDemo: false });
-
-async function register(page: Page, email: string, firstName = 'Camille') {
-  await page.goto('/inscription');
-  await page.getByLabel('Prénom').fill(firstName);
-  await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Créer mon compte' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Bonjour ${firstName}`);
-}
+test.use({ account: 'none' });
 
 async function signOut(page: Page) {
   await page.goto('/parametres');
@@ -42,11 +29,24 @@ for (const path of ['/connexion', '/inscription']) {
   });
 }
 
-test('sans compte, chaque page mène à la connexion ou à la démonstration', async ({ page }) => {
-  await page.goto('/sommeil');
-  await expect(page).toHaveURL('/connexion');
-  await page.getByRole('button', { name: 'Voir la démonstration sans compte' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bonjour Alex');
+test('sans compte, chaque page mène à la connexion', async ({ page }) => {
+  for (const path of ['/', '/sommeil', '/sources/ajouter']) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/connexion');
+  }
+});
+
+test('le profil est demandé avant tout calcul, et vérifié', async ({ page }) => {
+  await page.goto('/inscription');
+  await page.getByLabel('Prénom').fill('Camille');
+  await page.getByLabel('Adresse e-mail').fill(newEmail());
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await page.getByLabel('Taille (cm)').fill('1,81');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByText('Indiquez une taille de 100 à 230 cm.')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
 test('créer un compte, se déconnecter, se reconnecter', async ({ page, context }) => {
@@ -66,11 +66,11 @@ test('deux comptes du même navigateur ne partagent pas leurs saisies', async ({
   await page.goto('/nutrition');
   const water = page.locator('section', { has: page.getByRole('heading', { name: 'Boissons' }) });
   await water.getByRole('button', { name: '250 ml' }).click();
-  await expect(water).toContainText('1,75');
+  await expect(water).toContainText('0,25');
   await signOut(page);
   await register(page, newEmail(), 'Sacha');
   await page.goto('/nutrition');
-  await expect(water).toContainText('1,50');
+  await expect(water.getByText('0,25')).toHaveCount(0);
 });
 
 test.describe('refus attendus', () => {

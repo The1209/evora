@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from './fixtures';
+import { expect, test, waitForSave } from './fixtures';
 
 test('naviguer entre les rubriques', async ({ page, isMobile }) => {
   await page.goto('/');
@@ -29,11 +29,17 @@ test('ajouter puis supprimer un aliment, avec persistance', async ({ page }) => 
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
   await expect(dialog.getByText('Indiquez une quantité entre 1 et 5 000 g.')).toBeVisible();
   await quantity.fill('100');
+  const saved = waitForSave(page);
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
+  await saved;
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeVisible();
   await page.reload();
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeVisible();
-  await page.getByRole('button', { name: 'Supprimer : Œufs' }).click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: '143 kcal, 13 g de protéines' })
+    .getByRole('button', { name: 'Supprimer : Œufs' })
+    .click();
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeHidden();
 });
 
@@ -43,7 +49,7 @@ test("ajouter de l'eau et annuler", async ({ page }) => {
   await expect(water).toContainText('1,50');
   await water.getByRole('button', { name: '250 ml' }).click();
   await expect(water).toContainText('1,75');
-  await water.getByRole('button', { name: 'Annuler' }).click();
+  await water.getByRole('button', { name: 'Annuler le dernier ajout d’eau' }).click();
   await expect(water).toContainText('1,50');
 });
 
@@ -101,7 +107,9 @@ test('filtrer le catalogue de sources', async ({ page }) => {
 test('modifier les unités, exporter puis effacer les saisies', async ({ page }) => {
   await page.goto('/parametres');
   await page.getByLabel('Prénom').fill('Camille');
+  const saved = waitForSave(page);
   await page.getByRole('radio', { name: 'Livres, miles' }).check({ force: true });
+  await saved;
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Exporter' }).click(),
@@ -117,4 +125,32 @@ test('modifier les unités, exporter puis effacer les saisies', async ({ page })
   await page.getByRole('button', { name: 'Tout effacer' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click();
   await expect(page.getByLabel('Prénom')).toHaveValue('');
+});
+
+test('saisir pesée, tension et analyse à la main', async ({ page }) => {
+  await page.goto('/composition');
+  await page.getByRole('button', { name: 'Ajouter une pesée' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Poids (kg)').fill('74,2');
+  await dialog.getByLabel('Heure').fill('09:30');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText(/Saisie manuelle, 28 déc\./)).toBeVisible();
+  await page.goto('/sante');
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await dialog.getByLabel('Analyse').fill('Vitamine B12');
+  await dialog.getByLabel('Valeur').fill('310');
+  await dialog.getByLabel('Unité').fill('ng/L');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.getByRole('button', { name: /Vitamine B12/ }).click();
+  await expect(page.getByRole('heading', { name: 'Vitamine B12' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Tension' }).check({ force: true });
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await dialog.getByLabel('Systolique (mmHg)').fill('12');
+  await dialog.getByLabel('Diastolique (mmHg)').fill('8');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(dialog.getByText(/pas 12\/8/)).toBeVisible();
+  await dialog.getByLabel('Systolique (mmHg)').fill('118');
+  await dialog.getByLabel('Diastolique (mmHg)').fill('76');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('118 / 76 mmHg')).toBeVisible();
 });

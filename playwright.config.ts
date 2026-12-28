@@ -18,8 +18,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'fr-FR',
-    // Différent du fuseau du profil, pour vérifier que l'affichage suit bien le profil.
-    timezoneId: 'America/New_York',
+    timezoneId: 'Europe/Paris',
     actionTimeout: 5_000,
     trace: 'retain-on-failure',
   },

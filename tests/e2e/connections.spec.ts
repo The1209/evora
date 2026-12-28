@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { TEST_CLIENT, TEST_KEY } from '../../packages/providers/src/fixtures';
+import { TEST_ACCOUNT, TEST_CLIENT, TEST_KEY } from '../../packages/providers/src/fixtures';
 import { expect, newEmail, register, test } from './fixtures';
 
 test.use({ account: 'none', allowsFailedRequests: true });
@@ -40,6 +40,21 @@ test('connecter Garmin avec une clé, voir ses mesures, puis déconnecter', asyn
   // Les mesures déjà reçues restent.
   await page.goto('/sommeil?date=2026-12-20');
   await expect(main).toContainText('Score Garmin 84');
+});
+
+test('connecter RENPHO avec son compte, après avertissement', async ({ page }) => {
+  await register(page, newEmail());
+  await page.goto('/sources/renpho');
+  const main = page.getByRole('main');
+  await expect(main.getByText('Connexion non officielle')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await page.getByLabel('Adresse e-mail RENPHO').fill(TEST_ACCOUNT.email);
+  await page.getByLabel('Mot de passe RENPHO').fill(TEST_ACCOUNT.password);
+  await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+  await expect(main.getByText('RENPHO est connecté')).toBeVisible({ timeout: 15_000 });
+  await page.goto('/composition');
+  await expect(main).toContainText('75,4');
 });
 
 test('connecter Strava en passant par sa page d’autorisation', async ({ page }) => {

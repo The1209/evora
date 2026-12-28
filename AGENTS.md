@@ -10,6 +10,9 @@
 
 - Les calculs vivent dans `packages/analytics`, purs et testés. Aucun calcul métier dans un composant.
 - L'interface lit les données via `apps/web/src/data`, jamais directement depuis l'API.
+- Écrits personnels, coach et garde-fous de l'assistant vivent dans `packages/evolution`. L'assistant ne lit que
+  les écrits partagés, et une règle a toujours le dernier mot sur le modèle.
+- Pas de score de vie, de personne ou de relation ; pas de données d'entreprise.
 - `packages/test-data` est réservé aux tests : aucune donnée fictive dans l'application.
 - Une valeur absente vaut `null` et s'affiche comme absente. Ne jamais la remplacer par 0 ou une estimation.
 - Couleurs, rayons et ombres viennent de `packages/ui/src/theme.css`. Pas de valeur hexadécimale ailleurs

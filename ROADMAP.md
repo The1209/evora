@@ -45,6 +45,9 @@ obligatoire, symptômes, traitements.
 
 ## 0.5.0 — Assistant intelligent
 
+**En place :** modèle hébergé par l'utilisateur, sorties structurées et filtrées, coach en trois étapes,
+partenaire de réflexion, écrits personnels. **Reste :** bilans rédigés, documents importés, corrélations étendues.
+
 Fournisseur d'IA derrière une abstraction, sorties structurées validées, prompts versionnés, bilans
 rédigés, conversation libre, suivi des coûts, corrélations étendues.
 

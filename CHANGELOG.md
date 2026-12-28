@@ -7,6 +7,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Univers « Mon évolution » : journal, réflexions, décisions, connaissance de soi, vision, capacités,
+  apprentissage, expériences et mémoire (recherche, export, suppression).
+- Coach sportif adapté aux sports pratiqués : lecture de la forme et sept jours de séances expliquées.
+- Assistant hébergé par l'utilisateur (Ollama), limité aux écrits partagés.
+- Relecture « Mon évolution » par jour, semaine, mois ou année, sans score.
 - Synchronisation automatique par API officielle : Garmin, Google Health (Fitbit), Strava, WHOOP, Oura,
   Withings et Polar. Identifiants saisis dans l'interface et chiffrés en base.
 - Synchronisation RENPHO par accès non officiel, avec le compte RENPHO.
@@ -23,6 +28,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Modifié
 
+- L'application s'appelle EVORA et prend son logo.
+- L'accueil devient une vue d'ensemble ; l'ancien tableau de bord est la page Ma forme (`/forme`).
 - Écrans allégés : tableau de bord réduit à l'essentiel, détails et graphiques dans des sections repliées,
   menu regroupé.
 

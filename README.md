@@ -1,10 +1,8 @@
-# Santé & Performance
+# EVORA
 
-Plateforme personnelle qui réunit données de santé, de sport, de sommeil et de nutrition pour
-répondre à trois questions : comment vais-je aujourd'hui, comment évolue ma condition, et que
-puis-je faire pour progresser durablement ?
-
-> Le nom est provisoire et se change dans un seul fichier : `apps/web/src/config/brand.ts`.
+Plateforme personnelle d'évolution, du corps et de l'esprit : qui suis-je aujourd'hui, comment est-ce que
+j'évolue, et quelle personne est-ce que je souhaite devenir ? Elle réunit les mesures de santé, de sport, de
+sommeil et de nutrition, et des écrits personnels : journal, réflexions, décisions, vision, apprentissages.
 
 ## État du projet
 
@@ -17,8 +15,14 @@ apports notés dans une application comme Virtuafood ou Yazio arrivent avec l'ex
 Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
 encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports
 reconstitués. La connexion directe à RENPHO est
-**non officielle** et peut cesser de fonctionner ([ADR 0009](docs/adr/0009-unofficial-renpho.md)). Aucun modèle d'IA n'est appelé. Seuls les identifiants des services sont chiffrés, pas les
-mesures : ne pas exposer l'application sur Internet.
+**non officielle** et peut cesser de fonctionner ([ADR 0009](docs/adr/0009-unofficial-renpho.md)). Seuls les identifiants des services sont chiffrés, pas les
+mesures ni les écrits personnels : ne pas exposer l'application sur Internet.
+
+**Assistant hébergé chez vous.** Le coach sportif et le partenaire de réflexion utilisent un modèle servi par
+[Ollama](https://ollama.com), sur votre machine. Ils ne lisent que ce que vous partagez, et des règles testées
+ont le dernier mot ([ADR 0010](docs/adr/0010-self-hosted-assistant.md)). Sans modèle, tout le reste
+fonctionne. `AI_URL` et `AI_MODEL` (voir `.env.example`) changent de serveur ou de modèle ; par défaut,
+`qwen2.5:3b` sur `localhost:11434`.
 
 Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues dans
 [docs/technical-debt.md](docs/technical-debt.md).
@@ -60,6 +64,7 @@ apps/api             Comptes et données (NestJS, Prisma, PostgreSQL)
 packages/ui          Design system : tokens, composants, graphiques
 packages/types       Modèle de domaine partagé
 packages/analytics   Calculs déterministes, réunion des sources et doublons
+packages/evolution   Écrits personnels, règles du coach, questions et mémoire
 packages/imports     Lecture des fichiers exportés, dans le navigateur
 packages/providers   Connexion aux API officielles et lecture de leurs réponses
 packages/connectors  Catalogue déclaratif des intégrations

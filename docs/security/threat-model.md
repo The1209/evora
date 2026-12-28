@@ -18,6 +18,10 @@
 - Retour OAuth accepté seulement avec la session du demandeur et un `state` aléatoire, à usage unique,
   valable quinze minutes ; PKCE là où le fournisseur le documente.
 - Réponses des fournisseurs bornées en taille et revalidées avant enregistrement.
+- Assistant : le navigateur n'envoie que l'identifiant d'un écrit ; l'API relit elle-même les écrits partagés du
+  compte. Texte transmis entre balises neutralisées, réponse contrainte par un schéma puis filtrée, aucun outil
+  confié au modèle. Rien d'autre que le serveur `AI_URL` n'est appelé.
+- Partage désactivé par défaut pour chaque écrit, retirable à tout moment.
 - Positions GPS absolues non enregistrées.
 - Conteneurs non-root, ports publiés sur la boucle locale uniquement.
 - CI à permissions minimales, actions épinglées par SHA, détection de secrets et de vulnérabilités.
@@ -32,7 +36,8 @@
 - Le mot de passe RENPHO est enregistré, chiffré : son service n'offre pas d'autorisation révocable.
 - La clé locale est un fichier de la même machine : elle protège une copie de la base, pas un accès complet
   à l'ordinateur.
-- Mesures et saisies en clair dans PostgreSQL, lisibles par quiconque a accès à la machine.
+- Mesures, saisies et écrits personnels en clair dans PostgreSQL, lisibles par quiconque a accès à la machine.
+  Chiffrer le disque (FileVault) les protège en cas de vol.
 
 ## Exigences pour les prochaines versions
 
@@ -41,7 +46,7 @@
 | Vol de session                        | En place ; reste la liste des sessions ouvertes                                        | 0.2     |
 | Vol de jetons OAuth                   | En place ; reste la rotation de la clé de chiffrement                                  | 0.3     |
 | SSRF via une source personnalisée     | HTTPS seul, résolution DNS contrôlée, plages privées refusées, redirections revalidées | 0.3     |
-| Instructions cachées dans un document | Contenu traité comme donnée, outils bornés, sortie structurée validée                  | 0.5     |
+| Instructions cachées dans un document | En place pour les écrits ; à étendre aux documents importés                            | 0.5     |
 | Perte de données                      | Sauvegardes chiffrées distantes, restauration testée                                   | 0.6     |
 
 ## Réglementation

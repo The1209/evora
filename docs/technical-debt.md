@@ -27,7 +27,13 @@
 - WHOOP et Withings peuvent refuser une adresse de retour en `http://localhost`.
 - Tension Withings, température Oura et durée par zone des services ne sont pas lues.
 - Pas de thème sombre.
-- Les bilans et réponses viennent de règles de calcul ; aucun modèle d'IA n'est branché.
+- Bilans et questions sur les mesures viennent de règles de calcul, sans modèle d'IA.
+- Assistant : un modèle de 3 milliards de paramètres choisit et classe correctement, mais raisonne peu. Il
+  peut mal ranger une phrase ou poser une question banale. Un modèle plus grand se règle par `AI_MODEL`.
+- La détection d'une détresse repose sur une liste d'expressions : elle peut en manquer.
+- Pas de quiz de connaissances généré : à l'essai, le modèle inventait des faits. Les exercices sont écrits à
+  la main, les fiches par l'utilisateur.
+- Le coach ne lit pas les séances Strava : ses conditions interdisent de les transmettre à une IA.
 - Les notifications n'existent que dans l'application.
 
 ## Code

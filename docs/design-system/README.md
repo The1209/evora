@@ -27,6 +27,7 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 | `forest`, `forest-deep`         | Action principale, survol et aplats sombres                      |
 | `sage`, `sage-soft`             | Repères secondaires, fonds doux                                  |
 | `caution`, `danger`             | Repères visuels ; versions `-ink` pour le texte, `-soft` en fond |
+| `brand-gold`, `brand-water`     | Logo EVORA uniquement                                            |
 | `radius-control`, `radius-card` | 8 px et 12 px                                                    |
 
 Écarts à la palette indicative : le texte secondaire passe de `#68736D` à `#5B6761`, et le texte de

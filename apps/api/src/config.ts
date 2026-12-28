@@ -10,6 +10,9 @@ function read(name: string, localValue: string): string {
 
 export const databaseUrl = () => read('DATABASE_URL', LOCAL_DATABASE);
 
+/** Variable distincte de `PORT`, que les outils de développement définissent pour le site. */
+export const apiPort = () => Number(process.env.API_PORT ?? 4000);
+
 export interface ApiConfig {
   databaseUrl: string;
   /** Origines du site autorisées à modifier des données. */

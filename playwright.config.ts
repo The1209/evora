@@ -31,7 +31,12 @@ export default defineConfig({
     {
       command: 'pnpm --filter @health/api migrate && pnpm --filter @health/api start',
       url: `http://localhost:${API_PORT}/health`,
-      env: { PORT: String(API_PORT), DATABASE_URL, WEB_ORIGIN: `http://localhost:${PORT}` },
+      env: {
+        PORT: String(PORT),
+        API_PORT: String(API_PORT),
+        DATABASE_URL,
+        WEB_ORIGIN: `http://localhost:${PORT}`,
+      },
       reuseExistingServer: false,
     },
     {

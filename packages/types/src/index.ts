@@ -1,0 +1,188 @@
+/**
+ * Modèle de domaine. Conventions (ADR 0003) :
+ * - `DayKey` : date calendaire locale `AAAA-MM-JJ` ; `Instant` : ISO 8601 en UTC.
+ * - Unités canoniques : kg, m, s, kcal, g, ml, bpm, ms.
+ * - `null` signifie « donnée absente », jamais zéro.
+ */
+export type DayKey = string;
+export type Instant = string;
+
+export type SourceId = 'garmin' | 'renpho' | 'strava' | 'manual' | 'laboratory';
+
+export interface Profile {
+  firstName: string;
+  birthDate: DayKey;
+  sex: 'male' | 'female';
+  heightCm: number;
+  maxHeartRate: number;
+  timeZone: string;
+}
+
+/** Agrégat quotidien. `isPartial` : journée en cours, à exclure des moyennes. */
+export interface DailySummary {
+  date: DayKey;
+  isPartial: boolean;
+  steps: number | null;
+  activeKcal: number | null;
+  restingKcal: number | null;
+  restingHeartRate: number | null;
+  /** Variabilité cardiaque nocturne (RMSSD). */
+  hrvMs: number | null;
+  /** Stress estimé par la montre, 0 à 100. */
+  stress: number | null;
+  bodyBatteryMax: number | null;
+  bodyBatteryMin: number | null;
+  /** Somme des charges des activités dédupliquées. */
+  trainingLoad: number;
+  hydrationMl: number | null;
+  /** Verres standard de 10 g d'alcool pur. */
+  alcoholUnits: number | null;
+}
+
+export type SleepStage = 'deep' | 'light' | 'rem' | 'awake';
+
+export interface SleepSegment {
+  stage: SleepStage;
+  startMinute: number;
+  durationMinutes: number;
+}
+
+export interface SleepNight {
+  /** Jour du réveil. */
+  date: DayKey;
+  startAt: Instant;
+  endAt: Instant;
+  source: SourceId;
+  /** Score propriétaire fourni par la source. */
+  sourceScore: number | null;
+  minutes: Record<SleepStage, number>;
+  awakenings: number;
+  averageHeartRate: number | null;
+  respirationRate: number | null;
+  oxygenSaturation: number | null;
+  napMinutes: number;
+}
+
+export type Sport =
+  'run' | 'trail' | 'ride' | 'hike' | 'walk' | 'swim' | 'strength' | 'ski' | 'team' | 'other';
+
+export interface Activity {
+  id: string;
+  externalId: string;
+  source: SourceId;
+  /** Autres sources ayant fourni la même séance, écartées par la déduplication. */
+  duplicateSources: SourceId[];
+  sport: Sport;
+  title: string;
+  date: DayKey;
+  startAt: Instant;
+  durationSeconds: number;
+  distanceMeters: number | null;
+  elevationGainMeters: number | null;
+  activeKcal: number | null;
+  averageHeartRate: number | null;
+  maxHeartRate: number | null;
+  /** Secondes passées dans les zones 1 à 5. */
+  zoneSeconds: [number, number, number, number, number] | null;
+  trainingLoad: number | null;
+  vo2Max: number | null;
+}
+
+export interface ActivitySample {
+  elapsedSeconds: number;
+  distanceMeters: number;
+  altitudeMeters: number | null;
+  heartRate: number | null;
+  speedMps: number | null;
+  /** Position en mètres par rapport au départ, jamais des coordonnées absolues. */
+  x: number;
+  y: number;
+}
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export interface Nutrients {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+  sugar: number;
+}
+
+/** Valeurs nutritionnelles pour 100 g. */
+export interface Food {
+  id: string;
+  name: string;
+  per100g: Nutrients;
+  portionGrams: number;
+}
+
+export interface MealEntry {
+  id: string;
+  date: DayKey;
+  slot: MealSlot;
+  foodId: string;
+  name: string;
+  grams: number;
+  nutrients: Nutrients;
+  source: SourceId;
+}
+
+export interface BodyMeasurement {
+  date: DayKey;
+  measuredAt: Instant;
+  source: SourceId;
+  weightKg: number;
+  bodyFatPercent: number | null;
+  muscleMassKg: number | null;
+  waterPercent: number | null;
+  boneMassKg: number | null;
+  visceralFat: number | null;
+}
+
+export interface LabResult {
+  id: string;
+  marker: string;
+  label: string;
+  category: string;
+  value: number;
+  unit: string;
+  referenceLow: number | null;
+  referenceHigh: number | null;
+  date: DayKey;
+  laboratory: string;
+  documentName: string;
+  explanation: string;
+}
+
+export interface BloodPressure {
+  date: DayKey;
+  systolic: number;
+  diastolic: number;
+}
+
+export interface SourceConnection {
+  connectorId: string;
+  source: SourceId;
+  label: string;
+  status: 'synced' | 'syncing' | 'error' | 'expired' | 'paused';
+  lastSyncAt: Instant | null;
+  categories: string[];
+}
+
+export interface HealthDataset {
+  /** Vrai pour des données fictives : l'interface doit alors le signaler. */
+  isDemo: boolean;
+  today: DayKey;
+  profile: Profile;
+  days: DailySummary[];
+  nights: SleepNight[];
+  activities: Activity[];
+  meals: MealEntry[];
+  foods: Food[];
+  body: BodyMeasurement[];
+  labResults: LabResult[];
+  bloodPressure: BloodPressure[];
+  connections: SourceConnection[];
+}

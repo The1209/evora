@@ -131,6 +131,7 @@ export const PAGES = [
   ['/experiences', 'Expériences'],
   ['/memoire', 'Ma mémoire'],
   ['/bilan', 'Mon bilan'],
+  ['/bilan?vue=mois', 'Mon bilan'],
   ['/activite', 'Activité & Sport'],
   ['/sommeil', 'Sommeil'],
   ['/recuperation', 'Récupération'],

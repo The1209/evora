@@ -10,6 +10,7 @@ import { ConnectCard } from '@/components/connect-card';
 import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
 import { HealthOverview } from '@/components/health-overview';
+import { MonthReviewCard } from '@/components/month-review';
 import { PageTitle } from '@/components/page-header';
 import { PagePhoto } from '@/components/page-photo';
 import { useJournal } from '@/components/use-journal';
@@ -117,6 +118,8 @@ export function DashboardView() {
       )}
 
       {health.connections.length ? <BriefingCard /> : <ConnectCard />}
+
+      <MonthReviewCard />
 
       {health.connections.length > 0 && <HealthOverview />}
 

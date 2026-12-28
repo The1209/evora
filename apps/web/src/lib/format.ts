@@ -91,6 +91,12 @@ export const formatDay = {
   monthShort: (day: DayKey) => dayFormat(day, { month: 'short', year: '2-digit' }),
 };
 
+/** « de décembre 2026 », « d’août 2026 ». */
+export function ofMonth(day: DayKey): string {
+  const month = formatDay.month(day);
+  return /^[ao]/.test(month) ? `d’${month}` : `de ${month}`;
+}
+
 export function createFormatter(units: 'metric' | 'imperial', timeZone: string) {
   const isImperial = units === 'imperial';
 

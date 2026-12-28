@@ -4,7 +4,8 @@ import type { NotificationKind, Settings } from '@/data/settings';
 import { formatDay } from '@/lib/format';
 import { evaluateGoal, goalTitle } from './goals';
 import { METRICS } from './metrics';
-import { describeFact } from './reports';
+import { monthToReview } from './month-review';
+import { calendarPeriod, describeFact } from './reports';
 
 export interface AppNotification {
   id: string;
@@ -37,6 +38,17 @@ export function buildNotifications(health: Health, settings: Settings): AppNotif
       href: '/bilan?vue=soir',
     },
   ];
+  if (monthToReview(today) === -1) {
+    const { from } = calendarPeriod('month', today, -1);
+    items.push({
+      id: `report-month-${from.slice(0, 7)}`,
+      kind: 'report',
+      title: 'Récapitulatif du mois disponible',
+      detail: formatDay.month(from),
+      date: `${today.slice(0, 7)}-01`,
+      href: '/bilan?vue=mois',
+    });
+  }
   for (const activity of health.activities.filter((item) => item.date >= addDays(today, -4))) {
     items.push({
       id: `activity-${activity.id}`,

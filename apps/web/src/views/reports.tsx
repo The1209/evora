@@ -20,6 +20,7 @@ import { ActivityRow } from '@/components/activity-parts';
 import { AssistantPanel } from '@/components/assistant-panel';
 import { EvolutionReport } from '@/components/evolution-report';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
+import { MonthReviewTab } from '@/components/month-review';
 import { PageHeader } from '@/components/page-header';
 import { ReportView } from '@/components/report-view';
 import { useHealth } from '@/data/provider';
@@ -41,6 +42,7 @@ const TABS = [
   { value: 'matin', label: 'Matin' },
   { value: 'soir', label: 'Soir' },
   { value: 'sport', label: 'Après le sport' },
+  { value: 'mois', label: 'Mois' },
   { value: 'periodes', label: 'Périodes' },
   { value: 'evolution', label: 'Mon évolution' },
   { value: 'relations', label: 'Relations' },
@@ -335,6 +337,7 @@ export function ReportsView() {
       {tab === 'matin' && <MorningTab />}
       {tab === 'soir' && <EveningTab />}
       {tab === 'sport' && <SportTab />}
+      {tab === 'mois' && <MonthReviewTab />}
       {tab === 'periodes' && <PeriodsTab />}
       {tab === 'evolution' && <EvolutionReport />}
       {tab === 'relations' && <RelationsTab />}

@@ -84,6 +84,18 @@ test('consulter les bilans', async ({ page }) => {
   await expect(page.getByText(/Sources : RENPHO/)).toBeVisible();
 });
 
+test('lire le récapitulatif du mois', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Récapitulatif de décembre 2026' })).toBeVisible();
+  await page.getByRole('link', { name: 'Tout lire' }).click();
+  await expect(page).toHaveURL('/bilan?vue=mois');
+  await expect(page.getByText('Le mois n’est pas terminé')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pour le mois prochain' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mois précédent' }).click();
+  await expect(page.getByRole('heading', { name: 'Récapitulatif de novembre 2026' })).toBeVisible();
+  await expect(page.getByText('Le mois n’est pas terminé')).toHaveCount(0);
+});
+
 test('lire un graphique sous forme de tableau', async ({ page }) => {
   await page.goto('/composition');
   await page.getByRole('button', { name: /Afficher le tableau : Poids/ }).click();

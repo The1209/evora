@@ -26,6 +26,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 - Import de fichiers : archives Garmin, Apple Santé et Strava, FIT, GPX, TCX, pesées en CSV.
 - Mesures, saisies et réglages enregistrés dans le compte ; suppression source par source.
 - Saisie manuelle des pesées, résultats d'analyses, tensions et boissons alcoolisées.
+- Récapitulatif de fin de mois : ce qui a bien été, moins bien été et trois pistes au plus pour le mois suivant,
+  annoncé sur le tableau de bord et dans les notifications.
 - Interface navigable : tableau de bord, bilans, sport, sommeil, récupération,
   nutrition, composition corporelle, santé, évolutions, objectifs, sources, notifications, paramètres.
 - Comptes : inscription, connexion, déconnexion, changement de mot de passe, suppression.

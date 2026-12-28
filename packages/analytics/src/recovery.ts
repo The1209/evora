@@ -3,7 +3,8 @@ import { addDays } from './dates';
 import { isPresent, mean, standardDeviation, sum } from './stats';
 
 export const RECOVERY_METHOD_VERSION = 'recovery-1';
-const BASELINE_DAYS = 42;
+/** Historique consulté avant le jour estimé. */
+export const RECOVERY_WINDOW_DAYS = 42;
 const MIN_BASELINE = 14;
 
 export interface RecoveryFactor {
@@ -30,7 +31,7 @@ const WEIGHTS: Record<RecoveryFactor['key'], number> = {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export function sleepMinutes(night: SleepNight): number {
-  return night.minutes.deep + night.minutes.light + night.minutes.rem;
+  return night.minutes.deep + night.minutes.light + night.minutes.rem + night.minutes.asleep;
 }
 
 /** Rapport entre la charge moyenne sur 7 jours et sur 28 jours. */
@@ -58,7 +59,7 @@ export function estimateRecovery(
 ): RecoveryEstimate | null {
   const today = days.find((day) => day.date === date);
   const night = nights.find((item) => item.date === date);
-  const from = addDays(date, -BASELINE_DAYS);
+  const from = addDays(date, -RECOVERY_WINDOW_DAYS);
   const inBaseline = (item: { date: DayKey }) => item.date >= from && item.date < date;
   const history = days.filter(inBaseline);
   const factors: RecoveryFactor[] = [];

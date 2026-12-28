@@ -7,7 +7,8 @@
 export type DayKey = string;
 export type Instant = string;
 
-export type SourceId = 'garmin' | 'renpho' | 'strava' | 'manual' | 'laboratory';
+/** `file` : fichier dont l'appareil d'origine est inconnu. */
+export type SourceId = 'garmin' | 'renpho' | 'strava' | 'apple-health' | 'file' | 'manual';
 
 export interface Profile {
   firstName: string;
@@ -26,20 +27,21 @@ export interface DailySummary {
   activeKcal: number | null;
   restingKcal: number | null;
   restingHeartRate: number | null;
-  /** Variabilité cardiaque nocturne (RMSSD). */
+  /** Variabilité cardiaque : RMSSD chez Garmin, SDNN chez Apple. Comparable à source constante. */
   hrvMs: number | null;
   /** Stress estimé par la montre, 0 à 100. */
   stress: number | null;
   bodyBatteryMax: number | null;
   bodyBatteryMin: number | null;
   /** Somme des charges des activités dédupliquées. */
-  trainingLoad: number;
+  trainingLoad: number | null;
   hydrationMl: number | null;
   /** Verres standard de 10 g d'alcool pur. */
   alcoholUnits: number | null;
 }
 
-export type SleepStage = 'deep' | 'light' | 'rem' | 'awake';
+/** `asleep` : sommeil mesuré sans détail de phase. */
+export type SleepStage = 'deep' | 'light' | 'rem' | 'asleep' | 'awake';
 
 export interface SleepSegment {
   stage: SleepStage;
@@ -56,11 +58,13 @@ export interface SleepNight {
   /** Score propriétaire fourni par la source. */
   sourceScore: number | null;
   minutes: Record<SleepStage, number>;
-  awakenings: number;
+  awakenings: number | null;
+  /** Déroulé de la nuit ; vide si la source ne fournit que des totaux. */
+  segments: SleepSegment[];
   averageHeartRate: number | null;
   respirationRate: number | null;
   oxygenSaturation: number | null;
-  napMinutes: number;
+  napMinutes: number | null;
 }
 
 export type Sport =
@@ -130,6 +134,8 @@ export interface MealEntry {
 }
 
 export interface BodyMeasurement {
+  /** Présent pour une pesée saisie à la main, donc supprimable. */
+  id?: string;
   date: DayKey;
   measuredAt: Instant;
   source: SourceId;
@@ -145,30 +151,26 @@ export interface LabResult {
   id: string;
   marker: string;
   label: string;
-  category: string;
   value: number;
   unit: string;
   referenceLow: number | null;
   referenceHigh: number | null;
   date: DayKey;
   laboratory: string;
-  documentName: string;
-  explanation: string;
 }
 
 export interface BloodPressure {
+  id: string;
   date: DayKey;
   systolic: number;
   diastolic: number;
 }
 
+/** Source ayant fourni des mesures, déduite des imports. */
 export interface SourceConnection {
-  connectorId: string;
   source: SourceId;
-  label: string;
-  status: 'synced' | 'syncing' | 'error' | 'expired' | 'paused';
-  lastSyncAt: Instant | null;
-  categories: string[];
+  lastImportAt: Instant;
+  fileName: string;
 }
 
 export type MetricId =
@@ -224,9 +226,32 @@ export interface CareItem {
   date: DayKey;
 }
 
+/** Résumé quotidien fourni par une source. La charge et les saisies s'y ajoutent à l'assemblage. */
+export type DailyRecord = Omit<
+  DailySummary,
+  'isPartial' | 'trainingLoad' | 'hydrationMl' | 'alcoholUnits'
+>;
+
+/**
+ * Séance telle qu'importée. La répartition cardiaque `[bpm, secondes]` est conservée plutôt que les
+ * zones : elles se recalculent si la fréquence maximale du profil change.
+ */
+export type ActivityRecord = Omit<
+  Activity,
+  'id' | 'source' | 'duplicateSources' | 'zoneSeconds' | 'trainingLoad'
+> & { heartRateHistogram: [number, number][] | null };
+
+export type HealthRecord =
+  | { kind: 'daily'; key: string; data: DailyRecord }
+  | { kind: 'night'; key: string; data: Omit<SleepNight, 'source'> }
+  | { kind: 'activity'; key: string; data: ActivityRecord }
+  | { kind: 'body'; key: string; data: Omit<BodyMeasurement, 'source' | 'id'> }
+  | { kind: 'samples'; key: string; data: ActivitySample[] };
+
+/** Mesure enregistrée dans le compte, avec sa source. */
+export type StoredRecord = HealthRecord & { source: SourceId };
+
 export interface HealthDataset {
-  /** Vrai pour des données fictives : l'interface doit alors le signaler. */
-  isDemo: boolean;
   today: DayKey;
   profile: Profile;
   days: DailySummary[];
@@ -241,4 +266,8 @@ export interface HealthDataset {
   symptoms: Symptom[];
   care: CareItem[];
   connections: SourceConnection[];
+  /** Sources ayant fourni chaque mesure quotidienne. */
+  dailySources: Partial<Record<keyof DailyRecord, SourceId[]>>;
+  /** Période où l'absence de séance signifie « repos », et non « inconnu ». */
+  trainingCoverage: { from: DayKey; to: DayKey } | null;
 }

@@ -1,4 +1,5 @@
 export * from './activities';
+export * from './assemble';
 export * from './correlation';
 export * from './dates';
 export * from './energy';
@@ -7,3 +8,4 @@ export * from './periods';
 export * from './recovery';
 export * from './stats';
 export * from './units';
+export * from './track';

@@ -1,4 +1,5 @@
 import type { Activity, ActivitySample, SourceId, Sport } from '@health/types';
+import { addDays } from './dates';
 import { isPresent, sum } from './stats';
 
 /** Bornes basses des zones 1 à 5, en fraction de la fréquence cardiaque maximale. */
@@ -34,8 +35,9 @@ const SPORT_FAMILY: Partial<Record<Sport, string>> = {
 
 const family = (sport: Sport) => SPORT_FAMILY[sport] ?? sport;
 
+/** Vaut aussi au sein d'une source : Apple Santé reçoit une même séance de plusieurs applications. */
 export function isSameActivity(a: Activity, b: Activity): boolean {
-  if (a.source === b.source || family(a.sport) !== family(b.sport)) return false;
+  if (family(a.sport) !== family(b.sport)) return false;
   const [startA, startB] = [Date.parse(a.startAt), Date.parse(b.startAt)];
   const overlap =
     Math.min(startA + a.durationSeconds * 1000, startB + b.durationSeconds * 1000) -
@@ -61,13 +63,20 @@ export function deduplicateActivities(
     return index === -1 ? priority.length : index;
   };
   const kept: Activity[] = [];
+  // Comparer aux seuls jours voisins : des années d'historique restent rapides à traiter.
+  const byDay = new Map<string, number[]>();
   const ordered = [...activities].sort((a, b) => rank(a.source) - rank(b.source));
   for (const candidate of ordered) {
-    const index = kept.findIndex((activity) => isSameActivity(activity, candidate));
+    const nearby = [-1, 0, 1].flatMap((offset) => byDay.get(addDays(candidate.date, offset)) ?? []);
+    const index = nearby.find((item) => isSameActivity(kept[item]!, candidate)) ?? -1;
     const existing = kept[index];
     if (!existing) {
+      byDay.set(candidate.date, [...(byDay.get(candidate.date) ?? []), kept.length]);
       kept.push(candidate);
-    } else if (!existing.duplicateSources.includes(candidate.source)) {
+    } else if (
+      existing.source !== candidate.source &&
+      !existing.duplicateSources.includes(candidate.source)
+    ) {
       kept[index] = {
         ...existing,
         duplicateSources: [...existing.duplicateSources, candidate.source],

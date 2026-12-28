@@ -64,7 +64,6 @@ describe('déduplication des activités', () => {
   });
 
   it.each([
-    ['même source', { source: 'garmin' as const }],
     ['autre sport', { sport: 'ride' as const }],
     ['horaire différent', { startAt: '2026-05-01T18:00:00.000Z' }],
     ['distance différente', { distanceMeters: 14_000 }],

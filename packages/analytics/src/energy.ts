@@ -43,3 +43,6 @@ export function sumNutrients(items: readonly Nutrients[]): Nutrients {
   for (const item of items) for (const key of NUTRIENT_KEYS) result[key] += item[key];
   return result;
 }
+
+/** Fréquence cardiaque maximale estimée (Tanaka) : une moyenne de population, à ±10 bpm près. */
+export const estimateMaxHeartRate = (age: number) => Math.round(208 - 0.7 * age);

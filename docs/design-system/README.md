@@ -10,8 +10,9 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 - La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
 - L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
   couleur seule : toujours un mot ou une icône.
-- Signature visuelle : les **courbes de niveau**, tracées par calcul dans l'en-tête, et la **plage
-  personnelle**, qui situe chaque mesure par rapport aux habitudes de l'utilisateur.
+- Signature visuelle : des **photographies** de nature et de sport en tête des pages, sous un voile vert
+  qui garantit la lisibilité, et la **plage personnelle**, qui situe chaque mesure par rapport aux
+  habitudes de l'utilisateur. Origine des images : [images.md](images.md).
 - Pas d'effet de verre, de lueur, de dégradé décoratif ni d'emoji.
 
 ## Tokens

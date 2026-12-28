@@ -1,6 +1,6 @@
 # Architecture
 
-## Aujourd'hui (v0.1.0)
+## Aujourd'hui
 
 ```text
 packages/types ◄── packages/analytics ◄── packages/demo-data
@@ -11,7 +11,15 @@ packages/connectors ◄── apps/web/src/data (seul point d'accès aux donnée
 packages/ui ◄────────── apps/web (pages)
 ```
 
-Tout s'exécute dans le navigateur, sans appel réseau vers un tiers.
+Les mesures de démonstration et les saisies restent dans le navigateur. Seuls les comptes passent par
+le serveur :
+
+```text
+Navigateur ─► web (Next.js, /api/auth/*) ─► api (NestJS) ─► PostgreSQL
+```
+
+`apps/web/src/proxy.ts` relaie les requêtes : une seule origine côté navigateur, donc ni CORS ni cookie
+tiers. Aucun appel n'est fait vers un tiers.
 
 ## Cible
 

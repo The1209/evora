@@ -16,7 +16,10 @@ NestJS, PostgreSQL, Prisma, authentification et sessions, API documentée, impor
 CSV, stockage de documents chiffré.
 
 **Critères :** isolation par utilisateur couverte par des tests d'intégration ; export et suppression
-de compte fonctionnels ; migrations testées en CI. **Décision préalable :** méthode d'authentification.
+de compte fonctionnels ; migrations testées en CI.
+
+**Déjà réalisé :** comptes et sessions ([ADR 0006](docs/adr/0006-authentication.md)). **Reste :**
+enregistrement des saisies par compte, imports, documents, mot de passe oublié.
 
 ## 0.3.0 — Synchronisations
 

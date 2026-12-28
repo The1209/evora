@@ -9,9 +9,14 @@ ils arriveront en v0.6.0, quand un VPS sera disponible pour les tester.
 docker compose up --build
 ```
 
-| Service | Port hôte                     | Volume | Réseau |
-| ------- | ----------------------------- | ------ | ------ |
-| `web`   | `127.0.0.1:${WEB_PORT:-3000}` | aucun  | défaut |
+| Service   | Port hôte                            | Volume    | Réseau |
+| --------- | ------------------------------------ | --------- | ------ |
+| `web`     | `127.0.0.1:${WEB_PORT:-3000}`        | aucun     | défaut |
+| `api`     | aucun                                | aucun     | défaut |
+| `migrate` | aucun, s'arrête après les migrations | aucun     | défaut |
+| `db`      | `127.0.0.1:${DB_PORT:-5433}`         | `db-data` | défaut |
+
+`docker compose down` conserve les comptes ; `docker compose down --volumes` les **supprime**.
 
 ## Principes retenus pour la suite
 

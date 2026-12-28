@@ -8,10 +8,10 @@ puis-je faire pour progresser durablement ?
 
 ## État du projet
 
-**v0.1.0 en cours : interface de démonstration.** L'application est navigable, mais toutes les
-mesures affichées sont **fictives** et générées par `packages/demo-data`. Il n'existe à ce stade ni
-compte, ni base de données, ni synchronisation, ni appel à un modèle d'IA. Ne pas l'exposer sur
-Internet ni y saisir de vraies données médicales.
+**Interface de démonstration avec comptes.** L'inscription et la connexion sont réelles, mais toutes
+les mesures affichées sont **fictives** et générées par `packages/demo-data`. Vos saisies restent dans
+le navigateur, séparées par compte. Il n'existe ni synchronisation, ni appel à un modèle d'IA. Ne pas
+exposer l'application sur Internet ni y saisir de vraies données médicales.
 
 Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues dans
 [docs/technical-debt.md](docs/technical-debt.md).
@@ -20,7 +20,7 @@ Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues d
 
 - Node.js 24 (`.nvmrc`)
 - pnpm 10
-- Docker, uniquement pour lancer l'image de production
+- Docker, pour PostgreSQL et les images de production
 - Google Chrome, uniquement pour les tests end-to-end locaux
 
 ## Installation
@@ -30,23 +30,26 @@ pnpm install
 pnpm dev
 ```
 
-L'application est servie sur <http://localhost:3000>.
+`pnpm dev` démarre PostgreSQL, applique les migrations, puis lance l'API et le site sur
+<http://localhost:3000>. Aucun fichier `.env` n'est requis en local.
 
 ## Commandes
 
-| Commande                    | Rôle                                                           |
-| --------------------------- | -------------------------------------------------------------- |
-| `pnpm dev`                  | Serveur de développement                                       |
-| `pnpm build`                | Build de production                                            |
-| `pnpm check`                | Format, lint, types et tests unitaires (à lancer avant une PR) |
-| `pnpm test:coverage`        | Tests unitaires avec seuil de couverture à 80 %                |
-| `pnpm test:e2e`             | Tests end-to-end (nécessite `pnpm build` au préalable)         |
-| `docker compose up --build` | Image de production, sur la boucle locale                      |
+| Commande                    | Rôle                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Serveur de développement                                                               |
+| `pnpm build`                | Build de production                                                                    |
+| `pnpm check`                | Format, lint, types et tests unitaires (à lancer avant une PR)                         |
+| `pnpm test:coverage`        | Tests unitaires avec seuil de couverture à 80 %                                        |
+| `pnpm test:api`             | Tests d'intégration de l'API (nécessite PostgreSQL : `docker compose up -d --wait db`) |
+| `pnpm test:e2e`             | Tests end-to-end (nécessite `pnpm build` et PostgreSQL)                                |
+| `docker compose up --build` | Pile complète de production, sur la boucle locale                                      |
 
 ## Architecture
 
 ```text
 apps/web             Interface Next.js
+apps/api             Comptes et sessions (NestJS, Prisma, PostgreSQL)
 packages/ui          Design system : tokens, composants, graphiques
 packages/types       Modèle de domaine partagé
 packages/analytics   Calculs déterministes (unités, dates, statistiques, énergie)

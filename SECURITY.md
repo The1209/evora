@@ -7,8 +7,8 @@ d'issue publique, ni joindre de données de santé ou de secrets.
 
 ## État actuel
 
-La v0.1.0 est une démonstration sans authentification. Les saisies faites dans l'interface restent
-dans le `localStorage` du navigateur, **en clair**. Elle ne doit ni être exposée sur Internet, ni
+Les comptes sont protégés (voir le modèle de menace), mais les saisies faites dans l'interface restent
+dans le `localStorage` du navigateur, **en clair**. L'application ne doit ni être exposée sur Internet, ni
 recevoir de données médicales réelles.
 
 ## Règles

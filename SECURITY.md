@@ -8,7 +8,7 @@ d'issue publique, ni joindre de données de santé ou de secrets.
 ## État actuel
 
 Les comptes sont protégés (voir le modèle de menace) et chaque donnée est rattachée à un seul compte.
-Mesures et saisies sont toutefois **en clair** dans PostgreSQL : quiconque accède à la machine ou à une
+Les identifiants des services connectés sont chiffrés. Mesures et saisies sont toutefois **en clair** dans PostgreSQL : quiconque accède à la machine ou à une
 sauvegarde peut les lire. L'application s'utilise en local et ne doit pas être exposée sur Internet.
 
 ## Règles

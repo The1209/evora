@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Synchronisation automatique par API officielle : Garmin, Google Health (Fitbit), Strava, WHOOP, Oura,
+  Withings et Polar. Identifiants saisis dans l'interface et chiffrés en base.
 - Import de fichiers : archives Garmin, Apple Santé et Strava, FIT, GPX, TCX, pesées en CSV.
 - Mesures, saisies et réglages enregistrés dans le compte ; suppression source par source.
 - Saisie manuelle des pesées, résultats d'analyses, tensions et boissons alcoolisées.

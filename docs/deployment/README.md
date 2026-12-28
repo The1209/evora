@@ -19,6 +19,20 @@ docker compose up --build
 `docker compose down` conserve les comptes et les mesures ; `docker compose down --volumes` les
 **supprime**.
 
+## Connexion aux services
+
+En production, définir `SECRETS_KEY` (32 octets en base64), sans quoi les connexions sont désactivées :
+
+```bash
+openssl rand -base64 32
+```
+
+La conserver hors de la base et de ses sauvegardes. La perdre oblige à reconnecter chaque service, sans
+perte de mesures. En développement, une clé est créée dans `apps/api/.local`, ignorée par Git.
+
+L'adresse de retour OAuth est `WEB_ORIGIN` suivie de `/api/connections/<service>/callback` : la modifier
+chez chaque fournisseur si le site change d'adresse.
+
 ## Principes retenus pour la suite
 
 - Promotion de l'image testée en préproduction, identifiée par version et SHA, jamais `latest`.

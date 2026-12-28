@@ -8,13 +8,16 @@ puis-je faire pour progresser durablement ?
 
 ## État du projet
 
-**Comptes et mesures réelles, par import de fichiers.** L'application lit les exports de Garmin,
+**Comptes et mesures réelles, par connexion ou par fichier.** Garmin, Google Health (Fitbit), Strava,
+WHOOP, Oura, Withings et Polar se synchronisent toutes les heures par leur API officielle, une fois vos
+identifiants saisis dans Sources de données. L'application lit aussi les exports de Garmin,
 d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Repas,
 boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
 
-Il n'existe ni synchronisation automatique, ni appel à un modèle d'IA. Les données ne sont pas
-chiffrées au niveau de l'application : ne pas l'exposer sur Internet. Garmin et RENPHO ne documentent
-pas leurs exports ; la lecture est testée sur des fichiers reconstitués, pas sur de vrais exports.
+Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
+encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports
+reconstitués. Aucun modèle d'IA n'est appelé. Seuls les identifiants des services sont chiffrés, pas les
+mesures : ne pas exposer l'application sur Internet.
 
 Le détail des versions est dans [ROADMAP.md](ROADMAP.md), les limites connues dans
 [docs/technical-debt.md](docs/technical-debt.md).
@@ -57,6 +60,7 @@ packages/ui          Design system : tokens, composants, graphiques
 packages/types       Modèle de domaine partagé
 packages/analytics   Calculs déterministes, réunion des sources et doublons
 packages/imports     Lecture des fichiers exportés, dans le navigateur
+packages/providers   Connexion aux API officielles et lecture de leurs réponses
 packages/connectors  Catalogue déclaratif des intégrations
 packages/test-data   Données fictives, réservées aux tests
 ```

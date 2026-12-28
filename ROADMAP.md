@@ -28,6 +28,10 @@ passe oublié.
 Moteur de synchronisation (BullMQ), sources personnalisées avec protection SSRF, premiers connecteurs
 officiels.
 
+**Déjà réalisé :** sept connecteurs officiels, reprise après coupure ou quota atteint
+([ADR 0008](docs/adr/0008-provider-connections.md)). **Reste :** validation avec de vrais comptes,
+sources personnalisées, synchronisation à plusieurs instances.
+
 **Critères :** une activité reçue de deux sources n'est comptée qu'une fois ; reprise sur erreur
 testée. **Dépendance externe :** accords fournisseurs, voir
 [docs/integrations/providers.md](docs/integrations/providers.md).

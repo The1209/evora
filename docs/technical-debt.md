@@ -9,6 +9,7 @@
 | Mesures et saisies en clair dans PostgreSQL                              | Lisibles par toute personne ayant accès à la machine ou à une sauvegarde | Avant toute exposition publique |
 | Pas de mot de passe oublié ni de vérification d'adresse                  | Un mot de passe perdu rend le compte inaccessible                        | Choix d'un service d'e-mail     |
 | Limitation des tentatives en mémoire                                     | Inefficace avec plusieurs instances                                      | 0.3.0, avec Redis               |
+| Clé de chiffrement des identifiants sans rotation                        | La changer oblige à reconnecter chaque service                           | 0.6.0                           |
 | CSP avec `'unsafe-inline'` pour les scripts (pages statiques de Next.js) | Protection XSS réduite ; à remplacer par des nonces                      | Avant toute exposition publique |
 | CodeQL non configuré                                                     | Dépend de la visibilité du dépôt et de l'offre GitHub                    | Création du dépôt               |
 | Workflows GitHub jamais exécutés                                         | Validés par relecture seulement, gitleaks et Trivy compris               | Premier push                    |
@@ -19,6 +20,9 @@
 - Logos des fournisseurs : marques déposées, usage à vérifier avant toute publication
   ([images](design-system/images.md)).
 - Imports Garmin, RENPHO, Apple Santé et Strava testés sur des fichiers reconstitués seulement.
+- Connecteurs testés face à des services simulés seulement, jamais avec de vrais comptes.
+- WHOOP et Withings peuvent refuser une adresse de retour en `http://localhost`.
+- Tension Withings, température Oura et durée par zone des services ne sont pas lues.
 - Pas de thème sombre.
 - Les bilans et réponses viennent de règles de calcul ; aucun modèle d'IA n'est branché.
 - Les notifications n'existent que dans l'application.
@@ -26,6 +30,9 @@
 ## Code
 
 - Textes français écrits dans les composants : à extraire dans un catalogue avant une seconde langue.
+- Synchronisation dans le processus de l'API, une instance à la fois : avec plusieurs, un même compte
+  serait synchronisé deux fois (sans doublon, mais en consommant les quotas).
+- Strava change d'adresse d'API en janvier 2027 : une ligne à modifier dans `packages/providers`.
 - Tout l'historique est chargé à l'ouverture : pagination à prévoir s'il devient lent.
 - L'image de l'API embarque l'outil Prisma, dépendance de son client : à alléger.
 - ESLint 9 n'est plus maintenu en amont et TypeScript reste en 6 : à relever quand les plugins suivront.

@@ -3,14 +3,27 @@
 Recherche du 2026-12-28. Elle oriente la roadmap mais ne remplace pas la lecture des conditions
 officielles au moment de développer. Le catalogue exécutable est dans `packages/connectors`.
 
-| Fournisseur  | Constat                                                                                                                                               | Conséquence                                                           | Source                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Garmin       | API santé réservée aux entreprises approuvées. Une clé « personnelle » est évoquée, non confirmée ; les candidatures seraient en pause selon un tiers | Import de l'archive et des FIT, en place                              | [Garmin](https://developer.garmin.com/gc-developer-program/program-faq)  |
-| WHOOP        | API OAuth 2.0 ; abonnement et bracelet requis ; revue avant ouverture à tous                                                                          | Bon candidat pour le premier connecteur OAuth                         | [WHOOP](https://developer.whoop.com/docs/developing/overview)            |
-| Strava       | Abonnement requis pour l'accès standard depuis juin 2026 ; usage des données par une IA restreint, cas de l'inférence non tranché                     | Ne jamais transmettre de donnée Strava à une IA ; préférer FIT et GPX | [Strava](https://www.strava.com/legal/api)                               |
-| Fitbit       | API historique arrêtée à l'automne 2026 au profit de Google Health                                                                                    | Cibler directement Google Health                                      | [Google](https://developers.google.com/health/about)                     |
-| RENPHO       | Aucune API publique trouvée ; l'application écrit dans Apple Santé                                                                                    | Import CSV ou export Apple Santé                                      | [App Store](https://apps.apple.com/app/id1543340610)                     |
-| MyFitnessPal | Nouvelles demandes d'accès fermées, selon des sources tierces concordantes                                                                            | Non disponible                                                        | [Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/) |
+## Connexions développées
+
+| Service       | Identifiants à créer                                                                       | À savoir                                                                                            | Documentation                                                 |
+| ------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Garmin        | [Clé personnelle](https://connect.garmin.com/app/settings/personalApiToken)                | Usage personnel non commercial ; clé valable un an au plus                                          | [Garmin](https://developer.garmin.com/gc-developer-program/)  |
+| Google Health | [Projet Google Cloud](https://console.cloud.google.com/apis/library/health.googleapis.com) | Remplace l'API Fitbit ; accès coupé après 7 jours tant que le projet est en mode « Test »           | [Google](https://developers.google.com/health/about)          |
+| Strava        | [Application](https://www.strava.com/settings/api)                                         | Abonnement requis ; usage par une IA restreint : ne jamais transmettre de donnée Strava à un modèle | [Strava](https://www.strava.com/legal/api)                    |
+| WHOOP         | [Application](https://developer-dashboard.whoop.com)                                       | Abonnement actif requis                                                                             | [WHOOP](https://developer.whoop.com/docs/developing/overview) |
+| Oura          | [Application](https://cloud.ouraring.com/oauth/applications)                               | Abonnement éventuellement requis                                                                    | [Oura](https://cloud.ouraring.com/v2/docs)                    |
+| Withings      | [Application](https://developer.withings.com/dashboard/)                                   | Jeton renouvelé toutes les trois heures                                                             | [Withings](https://developer.withings.com/api-reference/)     |
+| Polar         | [Client AccessLink](https://admin.polaraccesslink.com/)                                    | 28 derniers jours ; séances postérieures à la connexion seulement                                   | [Polar](https://www.polar.com/accesslink-api/)                |
+
+Tous sont testés face à des services simulés d'après ces documentations, pas avec de vrais comptes.
+
+## Services sans connexion directe
+
+- **RENPHO** : pas d'API publique. Son application annonce l'envoi vers Google Health, que l'on peut
+  connecter ; sinon, import CSV ou export Apple Santé
+  ([App Store](https://apps.apple.com/app/id1543340610)).
+- **MyFitnessPal** : nouvelles demandes d'accès fermées, selon des sources tierces concordantes
+  ([Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/)).
 
 Apple HealthKit et Android Health Connect ne sont pas accessibles depuis une application web : une
 synchronisation automatique exigera une application mobile. L'import de l'archive d'export d'Apple

@@ -15,11 +15,14 @@ Les fichiers sont lus dans le navigateur ; mesures et saisies sont enregistrées
 ([ADR 0007](../adr/0007-health-records.md)) :
 
 ```text
-Navigateur ─► web (Next.js, /api/auth/* et /api/data*) ─► api (NestJS) ─► PostgreSQL
+Navigateur ─► web (Next.js, /api/*) ─► api (NestJS) ─► PostgreSQL
+                                          └► packages/providers ─► API des fournisseurs connectés
 ```
 
 `apps/web/src/proxy.ts` relaie les requêtes : une seule origine côté navigateur, donc ni CORS ni cookie
-tiers. Aucun appel n'est fait vers un tiers.
+tiers. Le navigateur n'appelle aucun tiers ; l'API n'appelle que les services connectés par l'utilisateur
+([ADR 0008](../adr/0008-provider-connections.md)). Elle est assemblée par Rolldown, qui y intègre les
+paquets TypeScript du dépôt.
 
 ## Cible
 

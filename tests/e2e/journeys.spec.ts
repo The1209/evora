@@ -37,7 +37,7 @@ test('ajouter puis supprimer un aliment, avec persistance', async ({ page }) => 
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeVisible();
   await page
     .getByRole('listitem')
-    .filter({ hasText: '143 kcal, 13 g de protéines' })
+    .filter({ hasText: '143 kcal' })
     .getByRole('button', { name: 'Supprimer : Œufs' })
     .click();
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeHidden();

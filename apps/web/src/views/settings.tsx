@@ -28,6 +28,19 @@ import {
 import { userStore } from '@/data/user-store';
 import { downloadFile } from '@/lib/download';
 
+/** Sommaire sur téléphone, où les rubriques se suivent sur plusieurs écrans. */
+const SECTIONS = [
+  ['profil', 'Profil'],
+  ['sports', 'Mes sports'],
+  ['unites', 'Unités'],
+  ['analyses', 'Données utilisées'],
+  ['assistant', 'Assistant'],
+  ['notifications', 'Notifications'],
+  ['forme', 'Page Ma forme'],
+  ['saisies', 'Vos saisies'],
+  ['compte', 'Compte'],
+] as const;
+
 export function SettingsView() {
   const { health, entries, settings } = useHealth();
   const toast = useToast();
@@ -36,8 +49,15 @@ export function SettingsView() {
   return (
     <>
       <PageHeader title="Paramètres" />
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
-        <Card>
+      <nav aria-label="Rubriques des paramètres" className="flex flex-wrap gap-x-5 md:hidden">
+        {SECTIONS.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="flex min-h-11 items-center text-sm text-forest">
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
+        <Card id="profil">
           <CardHeader title="Profil" />
           <TextField
             label="Prénom"
@@ -61,12 +81,12 @@ export function SettingsView() {
           </p>
         </Card>
 
-        <Card>
+        <Card id="sports">
           <CardHeader title="Mes sports" description="Pour des conseils adaptés à votre pratique" />
           <SportProfileForm initial={settings.sport} onDone={() => toast('Sports enregistrés')} />
         </Card>
 
-        <Card>
+        <Card id="unites">
           <CardHeader title="Unités" />
           <SegmentedControl
             label="Unités de mesure"
@@ -102,7 +122,7 @@ export function SettingsView() {
           </div>
         </Card>
 
-        <Card>
+        <Card id="assistant">
           <CardHeader title="Assistant" description="Le modèle que vous hébergez" />
           <div className="divide-y divide-line">
             <Switch
@@ -143,13 +163,13 @@ export function SettingsView() {
           </p>
         </Card>
 
-        <Card>
+        <Card id="forme">
           <CardHeader title="Page Ma forme" />
           <DashboardSettings />
         </Card>
 
         <div className="space-y-8">
-          <Card>
+          <Card id="saisies">
             <CardHeader
               title="Vos saisies"
               description="Repas, boissons, ressentis, pesées manuelles, santé, objectifs, notes et réglages"
@@ -178,7 +198,9 @@ export function SettingsView() {
               </Button>
             </div>
           </Card>
-          <AccountCard />
+          <div id="compte">
+            <AccountCard />
+          </div>
         </div>
       </div>
       <Dialog
@@ -191,7 +213,7 @@ export function SettingsView() {
           réglages seront supprimés de votre compte. Vos mesures importées et votre profil restent.
           Cette action est irréversible.
         </p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>
             Annuler
           </Button>

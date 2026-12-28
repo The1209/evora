@@ -45,7 +45,7 @@ export function MoreDetails({ title, children }: { title: string; children: Reac
       className="group mt-4 border-t border-line pt-3"
       onToggle={(event) => event.currentTarget.open && setHasOpened(true)}
     >
-      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm text-forest [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm text-forest pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
           className="size-4 shrink-0 transition-transform group-open:rotate-180"

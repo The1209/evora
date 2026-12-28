@@ -9,7 +9,7 @@ import { BriefingCard } from '@/components/briefing-card';
 import { ConnectCard } from '@/components/connect-card';
 import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
-import { HeaderActions } from '@/components/page-header';
+import { PageTitle } from '@/components/page-header';
 import { PagePhoto } from '@/components/page-photo';
 import { useJournal } from '@/components/use-journal';
 import { useHealth } from '@/data/provider';
@@ -24,7 +24,10 @@ const ACTIONS = [
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="shrink-0 text-sm text-forest hover:underline">
+    <Link
+      href={href}
+      className="flex shrink-0 items-center text-sm text-forest hover:underline pointer-coarse:min-h-11"
+    >
       {children}
     </Link>
   );
@@ -72,15 +75,10 @@ export function DashboardView() {
   return (
     <>
       <header>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold">
-              {greeting(new Date(), profile.timeZone)} {profile.firstName}
-            </h1>
-            <p className="mt-1 text-muted">{formatDay.long(today)}</p>
-          </div>
-          <HeaderActions />
-        </div>
+        <PageTitle
+          title={`${greeting(new Date(), profile.timeZone)} ${profile.firstName}`}
+          description={formatDay.long(today)}
+        />
         <PagePhoto photo="home" />
         {vision && (
           <Link href={entryHref(vision.id)} className="mt-4 block hover:underline">
@@ -119,12 +117,12 @@ export function DashboardView() {
 
       {health.connections.length ? <BriefingCard /> : <ConnectCard />}
 
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         <FeelingCard />
         <QuestionCard />
       </div>
 
-      <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         {thinking.length > 0 && (
           <Block title="Mes réflexions" href="/reflexions" link="Tout voir" entries={thinking} />
         )}
@@ -154,7 +152,7 @@ function ReminderLink({ href, children }: { href: string; children: ReactNode })
   return (
     <Link
       href={href}
-      className="-mx-2 flex min-h-10 items-center justify-between gap-3 rounded-control px-2 hover:bg-canvas"
+      className="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-control px-2 hover:bg-canvas"
     >
       <span className="min-w-0 break-words">{children}</span>
       <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />

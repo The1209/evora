@@ -27,6 +27,15 @@ async function checkContent(page: Page) {
       (buttons) => buttons.filter((item) => !item.textContent && !item.childElementCount).length,
     );
   expect(emptyButtons).toBe(0);
+  const tooSmall = await page.evaluate(() => {
+    if (!matchMedia('(pointer: coarse)').matches) return [];
+    // Un lien au milieu d'un texte suit la ligne ; tout le reste doit se toucher sans viser.
+    return [...document.querySelectorAll('main :is(button, summary, select, input, header a)')]
+      .filter((item) => !item.matches('[type=checkbox], [type=radio], .sr-only, p *'))
+      .map((item) => [item.textContent, item.getBoundingClientRect().height] as const)
+      .filter(([, height]) => height > 1 && height < 40);
+  });
+  expect(tooSmall).toEqual([]);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -41,6 +50,20 @@ async function checkContent(page: Page) {
 for (const [path, heading] of [...PAGES, ...FULL_PAGES]) {
   test(`${path} s'affiche, sans débordement ni défaut d'accessibilité détecté`, ({ page }) =>
     checkPage(page, path, heading));
+}
+
+for (const width of [320, 768, 1024]) {
+  test(`aucune page ne déborde à ${width} px de large`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [path, heading] of PAGES) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, path).toBe(0);
+    }
+  });
 }
 
 test.describe('compte sans aucune donnée', () => {

@@ -69,7 +69,7 @@ export function SourceView({ id, result }: { id: string; result: string | null }
     <>
       <PageHeader title={label} back={back} />
       {setup && <ConnectionCard setup={setup} result={result} />}
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         <Card>
           <CardHeader title="Dernière mise à jour" />
           <DataList
@@ -115,7 +115,7 @@ export function SourceView({ id, result }: { id: string; result: string | null }
           automatique sera coupée. Vos saisies et les autres sources restent. Pour les retrouver, il
           faudra reconnecter la source ou réimporter un fichier.
         </Notice>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>
             Annuler
           </Button>

@@ -48,7 +48,7 @@ function Plan({ profile }: { profile: SportProfile }) {
 
   return (
     <>
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[360px_minmax(0,1fr)]">
         <div className="space-y-8">
           <Card>
             <CardHeader title="Votre forme aujourd’hui" />

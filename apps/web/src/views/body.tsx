@@ -90,7 +90,7 @@ function TapeForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       {error && <Notice tone="danger">{error}</Notice>}
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>
@@ -157,7 +157,7 @@ function WeighingForm({ onClose }: { onClose: () => void }) {
           hint="Facultatif"
         />
       </div>
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>
@@ -203,7 +203,7 @@ export function BodyView() {
         {weighButton}
       </PageHeader>
       {weighDialog}
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[360px_minmax(0,1fr)]">
         <Card>
           <CardHeader
             title="Dernière pesée"
@@ -311,7 +311,7 @@ export function BodyView() {
         title="Graisse et muscle"
         description="Évolution sur la période et limites de la balance"
       >
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
           <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
         </div>

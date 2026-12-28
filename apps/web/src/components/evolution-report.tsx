@@ -109,7 +109,7 @@ export function EvolutionReport() {
           </ul>
         </Card>
       ))}
-      <div className="grid items-start gap-x-10 gap-y-8 md:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         {lists.map(({ title, items }) => (
           <Card key={title}>
             <CardHeader title={title} />

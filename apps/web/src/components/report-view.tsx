@@ -43,7 +43,7 @@ export function ReportView({ report, title }: { report: DayReport; title: string
     <Card>
       <CardHeader title={title} description={formatDay.long(report.date)} />
       <p className="mb-6 text-2xl font-semibold text-balance text-forest-deep">{report.headline}</p>
-      <div className="grid gap-6 text-sm md:grid-cols-3">
+      <div className="grid gap-6 text-sm @2xl:grid-cols-3">
         <TextList
           title="Points positifs"
           items={report.positives}
@@ -62,7 +62,9 @@ export function ReportView({ report, title }: { report: DayReport; title: string
         </Notice>
       )}
       <details className="mt-6 border-t border-line pt-4">
-        <summary className="text-sm font-semibold">Mesures utilisées</summary>
+        <summary className="text-sm font-semibold pointer-coarse:-my-2 pointer-coarse:py-3">
+          Mesures utilisées
+        </summary>
         <div className="mt-3">
           <DataTable
             caption="Mesures utilisées pour ce bilan"

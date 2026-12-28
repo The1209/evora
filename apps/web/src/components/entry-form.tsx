@@ -105,7 +105,7 @@ export function EntryForm({
           </div>
         </MoreDetails>
       )}
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit" disabled={isSaving}>
           {submitLabel}
         </Button>

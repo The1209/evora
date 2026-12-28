@@ -27,7 +27,7 @@ export function ExperiencesView() {
           create={() => newEntry('experience', 'meaning', health.today)}
         />
       </PageHeader>
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         <Card>
           <CardHeader title="Vécues" />
           {lived.length ? (

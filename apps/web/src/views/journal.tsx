@@ -32,7 +32,7 @@ export function FeelingCard() {
   return (
     <Card>
       <CardHeader title="Mon ressenti" description="Aujourd’hui, si vous le souhaitez" />
-      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+      <div className="grid gap-4 @md:grid-cols-3 @2xl:grid-cols-1">
         {SCALES.map(({ key, ...scale }) => (
           <RatingField
             key={key}
@@ -108,7 +108,7 @@ export function JournalView() {
         title="Journal"
         description="Une phrase ou une page. Personne d’autre ne la lit, pas même l’assistant sans votre accord."
       />
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_380px]">
         <QuickPage />
         <div className="space-y-8">
           <FeelingCard />

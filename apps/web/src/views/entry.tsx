@@ -83,7 +83,7 @@ function Notes({ entry }: { entry: PersonalEntry }) {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <div className="flex justify-end">
+        <div className="flex justify-end max-sm:*:flex-1">
           <Button type="submit" size="sm" variant="secondary">
             Ajouter
           </Button>
@@ -137,7 +137,7 @@ export function EntryView({ id }: { id: string }) {
         description={`${spec.label}, ${formatDay.medium(entry.date)}, ${THEMES[entry.theme]}`}
         back={{ href: '/memoire', label: 'Ma mémoire' }}
       />
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-8">
           <Card>
             <p className="max-w-prose break-words whitespace-pre-line">
@@ -204,7 +204,7 @@ export function EntryView({ id }: { id: string }) {
           Il disparaîtra avec ses ajouts et les souvenirs que l’IA en a tirés. Cette action est
           irréversible.
         </p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>
             Annuler
           </Button>

@@ -194,7 +194,7 @@ function AddMeal({
           </div>
         </>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 max-sm:*:flex-1">
         <Button
           variant="secondary"
           onClick={() => {
@@ -252,7 +252,7 @@ function MealCard({
             <span className="tabular-nums">{formatNumber(meal.nutrients.kcal)} kcal</span>
             <IconButton
               label={`Supprimer : ${meal.name}`}
-              className="size-8 text-muted"
+              className="size-8 text-muted pointer-coarse:-my-1.5"
               onClick={() => {
                 updateEntries((current) => ({
                   meals: current.meals.filter((item) => item.id !== meal.id),
@@ -288,7 +288,7 @@ export function NutritionView() {
         <Button onClick={() => setAdding('snack')}>Ajouter un aliment</Button>
       </PageHeader>
 
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-8 @4xl:grid-cols-3">
         <Card>
           <CardHeader
             title="Bilan énergétique estimé"
@@ -379,7 +379,7 @@ export function NutritionView() {
         </Notice>
       )}
 
-      <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
         {(Object.keys(SLOTS) as MealSlot[]).map((slot) => (
           <MealCard
             key={slot}

@@ -156,7 +156,7 @@ export function ActivityView({ id }: { id: string }) {
         </dl>
       </Card>
 
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
         <Card>
           <CardHeader title={report.headline} />
           <ul className="space-y-2 text-sm">
@@ -193,7 +193,7 @@ export function ActivityView({ id }: { id: string }) {
         </Notice>
       )}
       {samples.length > 0 && (
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           {samples.some((sample) => sample.x || sample.y) && (
             <Card>
               <CardHeader
@@ -221,7 +221,7 @@ export function ActivityView({ id }: { id: string }) {
       )}
       {samples.length > 0 && (
         <Disclosure title="Altitude et tours" description="Profil et temps par tour">
-          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
             {samples.some((sample) => sample.altitudeMeters !== null) && (
               <SampleChart
                 title="Altitude"
@@ -285,7 +285,7 @@ export function ActivityView({ id }: { id: string }) {
         title="Comparaison et notes"
         description="Séances proches, notes personnelles et provenance"
       >
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           <Card>
             <CardHeader
               title="Séances comparables"

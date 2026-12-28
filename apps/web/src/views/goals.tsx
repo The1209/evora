@@ -243,7 +243,7 @@ function GoalForm({ onClose }: { onClose: () => void }) {
         <TextField label="Échéance (facultative)" name="deadline" type="date" min={health.today} />
       )}
       {errors.warning && <Notice tone="caution">{errors.warning}</Notice>}
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Créer l’objectif</Button>
       </div>
     </form>
@@ -259,7 +259,7 @@ export function GoalsView() {
         <Button onClick={() => setIsAdding(true)}>Nouvel objectif</Button>
       </PageHeader>
       {health.goals.length ? (
-        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2 @4xl:grid-cols-3">
           {health.goals.map((goal) => (
             <GoalCard key={goal.id} goal={goal} format={format} />
           ))}

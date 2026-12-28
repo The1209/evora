@@ -204,7 +204,7 @@ export function ActivitiesView() {
         )}
       </Card>
       <Disclosure title="Tendances" description="Temps de sport, charge et zones cardiaques">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           <MetricCard metric="trainingMinutes" from={period.from} to={period.to} />
           <MetricCard metric="trainingLoad" from={period.from} to={period.to} />
           <Card>

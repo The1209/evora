@@ -35,6 +35,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Modifié
 
+- Affichage sur téléphone et tablette : titres sur toute la largeur, boutons plus grands, onglets sur une
+  ligne, date encadrée par ses flèches, sommaire des paramètres ; menu latéral dès 768 px.
 - Interface plus sobre : sections séparées par un trait, sans carte ni pastille, menu en texte, photos sans
   voile, police du système. Le nom de l'application n'est plus affiché dans les pages.
 - L'application s'appelle EVORA et prend son logo.

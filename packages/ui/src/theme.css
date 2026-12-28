@@ -51,6 +51,20 @@
     cursor: pointer;
   }
 
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* Safari sur iPhone impose sinon sa propre largeur aux champs de date. */
+  @supports (-webkit-touch-callout: none) {
+    input[type='date'] {
+      appearance: none;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-forest);
     outline-offset: 2px;

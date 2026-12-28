@@ -32,12 +32,12 @@ export function MobileNav() {
       active ? 'font-semibold text-forest' : 'text-muted',
     );
   return (
-    <div className="lg:hidden" onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}>
+    <div className="md:hidden" onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}>
       {isOpen && (
         <nav
           id="menu-complementaire"
           aria-label="Autres rubriques"
-          className="fixed inset-0 z-30 overflow-y-auto bg-surface px-4 pt-6 pb-28"
+          className="fixed inset-0 z-30 overflow-y-auto bg-surface px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))]"
         >
           {SECTIONS.map(({ title, items }) => (
             <section key={title} className="mb-7">

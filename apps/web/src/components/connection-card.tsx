@@ -141,7 +141,7 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
     );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid gap-8 @2xl:grid-cols-2">
       <div className="space-y-4 text-sm">
         <ol className="list-decimal space-y-2 pl-5">
           {setup.steps.map((step) => (
@@ -315,7 +315,7 @@ function Disconnect({ source }: { source: Connection['source'] }) {
           Vos identifiants seront effacés et la synchronisation s’arrêtera. Les mesures déjà reçues
           restent dans votre compte.
         </p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
           <Button variant="secondary" onClick={() => setIsOpen(false)}>
             Annuler
           </Button>

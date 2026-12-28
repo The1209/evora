@@ -21,12 +21,12 @@ import { useAssistant } from './use-journal';
 
 function Fact({ fact, isNew }: { fact: BriefingFact; isNew: boolean }) {
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 items-baseline justify-between gap-4 @md:block">
       <dt className="flex items-center gap-2 text-sm text-muted">
         {fact.label}
         {isNew && <Badge>Nouveau</Badge>}
       </dt>
-      <dd className="mt-0.5 break-words">
+      <dd className="mt-0.5 min-w-0 text-right break-words @md:text-left">
         {fact.value}
         {fact.comment && (
           <span
@@ -35,7 +35,8 @@ function Fact({ fact, isNew }: { fact: BriefingFact; isNew: boolean }) {
               fact.tone === 'watch' ? 'text-caution-ink' : 'text-muted',
             )}
           >
-            {fact.comment}
+            {/* « (59 ms) » reste d'un seul tenant. */}
+            {fact.comment.replace(/\(.*\)/, (usual) => usual.replaceAll(' ', '\u00a0'))}
           </span>
         )}
       </dd>
@@ -112,7 +113,10 @@ export function BriefingCard() {
       <CardHeader
         title={MOMENTS[moment]}
         action={
-          <Link href="/forme" className="shrink-0 text-sm text-forest hover:underline">
+          <Link
+            href="/forme"
+            className="flex shrink-0 items-center text-sm text-forest hover:underline pointer-coarse:min-h-11"
+          >
             Ma forme
           </Link>
         }
@@ -132,7 +136,7 @@ export function BriefingCard() {
           </Button>
         )}
       </div>
-      <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-5 grid gap-x-8 gap-y-3 @md:grid-cols-2 @md:gap-y-5 @4xl:grid-cols-3">
         {facts.map((fact) => (
           <Fact
             key={fact.key}

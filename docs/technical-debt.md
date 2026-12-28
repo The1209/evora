@@ -30,6 +30,8 @@
 - Bilans et questions sur les mesures viennent de règles de calcul, sans modèle d'IA.
 - Assistant : un modèle de 3 milliards de paramètres choisit et classe correctement, mais raisonne peu. Il
   peut mal ranger une phrase ou poser une question banale. Un modèle plus grand se règle par `AI_MODEL`.
+- Le contrôle du récapitulatif repose sur des listes de mots : une erreur plus subtile peut passer.
+- Les souvenirs sont rapprochés par mots communs, sans comprendre les synonymes.
 - La détection d'une détresse repose sur une liste d'expressions : elle peut en manquer.
 - Pas de quiz de connaissances généré : à l'essai, le modèle inventait des faits. Les exercices sont écrits à
   la main, les fiches par l'utilisateur.

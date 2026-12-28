@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Récapitulatif rédigé par l'IA à l'ouverture de l'accueil : la nuit le matin, puis le sport, les repas et la
+  journée, avec un conseil pour la suite.
+- Mémoire du partenaire de réflexion : les phrases importantes sont retenues, ressorties quand le sujet revient,
+  et effaçables.
 - Univers « Mon évolution » : journal, réflexions, décisions, connaissance de soi, vision, capacités,
   apprentissage, expériences et mémoire (recherche, export, suppression).
 - Coach sportif adapté aux sports pratiqués : lecture de la forme et sept jours de séances expliquées.

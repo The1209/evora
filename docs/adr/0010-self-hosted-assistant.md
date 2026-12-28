@@ -27,6 +27,13 @@ Option 3, avec Ollama et `qwen2.5:3b` par défaut (2 à 5 secondes par étape su
   d'aide, sans interroger le modèle.
 - **Partager est un choix.** Chaque écrit est privé par défaut. Une catégorie de mesures désactivée dans les
   paramètres n'est pas transmise, ni les séances Strava, dont les conditions l'interdisent.
+- **Récapitulatif automatique.** Les règles calculent les constats et le conseil ; le modèle ne reçoit que des
+  phrases sans chiffre et les relie. Un texte qui aborde un sujet absent ou inverse un constat est refusé, puis
+  remplacé par les phrases des règles. Une rédaction par moment de la journée, sauf nouvelle mesure. En dessous de
+  trois constats, le modèle n'est pas sollicité : à l'essai, il comblait le vide.
+- **Mémoire des échanges.** Le modèle désigne les phrases à retenir, copiées mot pour mot. Une règle cite ensuite
+  celles qui parlent du même sujet. Un souvenir disparaît avec l'échange dont il vient, et n'est plus relu si le
+  partage est retiré. La fonction se coupe dans les paramètres.
 - **Écrits.** Une seule table, un document par écrit et une révision : un conflit entre appareils n'écrase rien.
 - **Pas de score** de vie, de personne ou de relation, ni de tâches ou de données professionnelles.
 

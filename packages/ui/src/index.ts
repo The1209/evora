@@ -2,6 +2,7 @@ export * from './button';
 export * from './card';
 export * from './cn';
 export * from './dialog';
+export * from './disclosure';
 export * from './feedback';
 export * from './form';
 export * from './table';

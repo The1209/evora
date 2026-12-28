@@ -7,6 +7,8 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 
 ## Principes
 
+- **L'essentiel d'abord** : une réponse, quatre chiffres au plus, puis le détail dans des sections
+  repliées (`Disclosure`, `MoreDetails`). Une mesure n'apparaît qu'une fois par page.
 - La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
 - L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
   couleur seule : toujours un mot ou une icône.
@@ -35,7 +37,7 @@ vigilance de `#D99A36` à `#80520D`, pour atteindre le contraste WCAG AA (4,5:1)
 | Famille     | Composants                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------- |
 | Actions     | `Button`, `IconButton`, `buttonClass` (liens)                                                      |
-| Conteneurs  | `Card`, `CardHeader`, `Metric`, `DataList`, `DataTable`, `Dialog`                                  |
+| Conteneurs  | `Card`, `CardHeader`, `Metric`, `DataList`, `DataTable`, `Dialog`, `Disclosure`, `MoreDetails`     |
 | Formulaires | `TextField`, `TextArea`, `SelectField`, `SearchField`, `Switch`, `SegmentedControl`, `RatingField` |
 | Retours     | `Badge`, `Notice`, `EmptyState`, `Skeleton`, `ProgressBar`, `ToastProvider`                        |
 | Graphiques  | `TimeChart`, `ScatterPlot`, `SegmentBar`, `PersonalRange`, `CalendarHeatmap`, `Hypnogram`          |

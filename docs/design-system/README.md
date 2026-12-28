@@ -47,6 +47,7 @@ utilise.
 - Une seule échelle verticale. Deux unités différentes : deux graphiques.
 - Couleurs catégorielles dans l'ordre fixe de `SERIES_COLORS`, quatre séries au plus.
 - `ChartFrame` fournit un tableau équivalent à chaque graphique temporel.
+- Graduations rondes calculées par `niceTicks`, en base 60 pour les durées. Segments droits, sans lissage.
 - Une mesure absente interrompt la courbe et se lit « Absent » dans l'infobulle.
 
 ## Accessibilité

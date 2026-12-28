@@ -22,7 +22,7 @@ import { ConnectCard } from '@/components/connect-card';
 import { CustomizeDialog } from '@/components/customize-dialog';
 import { GoalSummary } from '@/components/goal-summary';
 import { MetricChart } from '@/components/metric-chart';
-import { MetricTile } from '@/components/metric-tile';
+import { MetricTrend } from '@/components/metric-trend';
 import { PageTitle } from '@/components/page-header';
 import { PagePhoto } from '@/components/page-photo';
 import { WaterButtons } from '@/components/quick-add';
@@ -342,10 +342,10 @@ export function FitnessView() {
 
       <section
         aria-label="Indicateurs principaux"
-        className="grid grid-cols-2 gap-x-8 gap-y-6 @2xl:grid-cols-4"
+        className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2"
       >
         {settings.keyMetrics.map((metric) => (
-          <MetricTile key={metric} metric={metric} date={date} />
+          <MetricTrend key={metric} metric={metric} date={date} from={addDays(date, -29)} />
         ))}
       </section>
 

@@ -164,6 +164,7 @@ export function TimeChart({
               );
             }
             const last = lastIndex(item.key);
+            const isMissing = (index: number) => rows[index]?.values[item.key] == null;
             return (
               <Line
                 key={item.key}
@@ -183,6 +184,13 @@ export function TimeChart({
                       stroke={CHART_INK.surface}
                       strokeWidth={2}
                     />
+                  ) : cx != null &&
+                    cy != null &&
+                    !isMissing(index) &&
+                    isMissing(index - 1) &&
+                    isMissing(index + 1) ? (
+                    // Une mesure isolée n'a pas de segment : sans point, elle serait invisible.
+                    <circle key={key} cx={cx} cy={cy} r={2.5} fill={item.color} />
                   ) : (
                     <g key={key} />
                   )

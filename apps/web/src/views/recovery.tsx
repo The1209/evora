@@ -13,6 +13,7 @@ import {
   RatingField,
 } from '@health/ui';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
+import { FeelingChart } from '@/components/feeling-chart';
 import { PageHeader } from '@/components/page-header';
 import { usePeriod } from '@/components/period-picker';
 import { Trends } from '@/components/trends';
@@ -139,6 +140,9 @@ export function RecoveryView() {
         </Card>
       </div>
 
+      <Trends period={period} metrics={['recovery', 'hrv', 'restingHeartRate', 'stress']} />
+      <FeelingChart />
+
       <Disclosure
         title="Mesures et méthode"
         description="Stress, charge du jour et calcul de l’estimation"
@@ -188,11 +192,6 @@ export function RecoveryView() {
           </Card>
         </div>
       </Disclosure>
-      <Trends
-        period={period}
-        metrics={['recovery', 'hrv', 'restingHeartRate', 'stress']}
-        description="Récupération, variabilité, fréquence au repos et stress"
-      />
     </>
   );
 }

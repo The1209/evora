@@ -9,13 +9,14 @@ import { BriefingCard } from '@/components/briefing-card';
 import { ConnectCard } from '@/components/connect-card';
 import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
+import { HealthOverview } from '@/components/health-overview';
 import { PageTitle } from '@/components/page-header';
 import { PagePhoto } from '@/components/page-photo';
 import { useJournal } from '@/components/use-journal';
 import { useHealth } from '@/data/provider';
 import { evaluateGoal } from '@/features/goals';
 import { formatDay, greeting } from '@/lib/format';
-import { FeelingCard, QuestionCard } from './journal';
+import { QuestionCard } from './journal';
 
 const ACTIONS = [
   { href: '/journal', label: 'Écrire dans mon journal' },
@@ -117,10 +118,7 @@ export function DashboardView() {
 
       {health.connections.length ? <BriefingCard /> : <ConnectCard />}
 
-      <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
-        <FeelingCard />
-        <QuestionCard />
-      </div>
+      {health.connections.length > 0 && <HealthOverview />}
 
       <div className="grid items-start gap-x-10 gap-y-8 @2xl:grid-cols-2">
         {thinking.length > 0 && (
@@ -143,6 +141,7 @@ export function DashboardView() {
           />
         )}
         {health.goals.length > 0 && <GoalsCard />}
+        <QuestionCard />
       </div>
     </>
   );

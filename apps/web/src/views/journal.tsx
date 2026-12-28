@@ -5,6 +5,7 @@ import { Card, CardHeader, EmptyState, RatingField } from '@health/ui';
 import { useState } from 'react';
 import { EntryForm } from '@/components/entry-form';
 import { EntryList, NewEntryButton } from '@/components/entry-list';
+import { FeelingChart } from '@/components/feeling-chart';
 import { PageHeader } from '@/components/page-header';
 import { useJournal } from '@/components/use-journal';
 import type { Feeling } from '@/data/health';
@@ -115,6 +116,7 @@ export function JournalView() {
           <QuestionCard />
         </div>
       </div>
+      <FeelingChart />
       <Card>
         <CardHeader title="Pages précédentes" />
         {pages.length ? (

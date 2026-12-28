@@ -394,7 +394,6 @@ export function NutritionView() {
         period={period}
         metrics={['energyIntake', 'protein', 'hydration', 'alcohol']}
         unsmoothed={['alcohol']}
-        description="Calories, protéines, hydratation et alcool"
       />
 
       <Dialog title="Ajouter un aliment" isOpen={adding !== null} onClose={() => setAdding(null)}>

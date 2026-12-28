@@ -35,6 +35,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Modifié
 
+- Tableau de bord complet : sommeil, récupération, cœur, activité, poids et nutrition, chacun avec sa courbe et une
+  période au choix. La saisie du ressenti reste dans le Journal.
+- Courbes visibles sans rien déplier dans toutes les rubriques de santé, et ajoutées à Ma forme, au coach, aux bilans,
+  au Journal (ressenti) et aux objectifs.
 - Affichage sur téléphone et tablette : titres sur toute la largeur, boutons plus grands, onglets tous visibles,
   date encadrée par ses flèches, menu « Plus » en deux colonnes, photos plus basses, sommaire des paramètres ; menu latéral dès 768 px.
 - Interface plus sobre : sections séparées par un trait, sans carte ni pastille, menu en texte, photos sans

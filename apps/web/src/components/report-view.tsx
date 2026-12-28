@@ -1,6 +1,8 @@
 'use client';
 
+import { addDays } from '@health/analytics';
 import { Card, CardHeader, DataTable, Notice } from '@health/ui';
+import { MetricChart } from './metric-chart';
 import { useHealth } from '@/data/provider';
 import { METRICS, metricSource } from '@/features/metrics';
 import {
@@ -38,6 +40,7 @@ function TextList({ title, items, empty }: { title: string; items: string[]; emp
 
 export function ReportView({ report, title }: { report: DayReport; title: string }) {
   const { health, format } = useHealth();
+  const charted = report.facts.filter(({ value }) => value !== null);
   const canCompare = hasComparison(report);
   return (
     <Card>
@@ -60,6 +63,21 @@ export function ReportView({ report, title }: { report: DayReport; title: string
         <Notice className="mt-5" title="Données manquantes">
           {report.missing.join(', ')}. Ces éléments ne sont pas pris en compte.
         </Notice>
+      )}
+      {charted.length > 0 && (
+        <div className="mt-6 grid gap-x-10 gap-y-6 border-t border-line pt-4 @2xl:grid-cols-2">
+          {charted.map(({ metric }) => (
+            <div key={metric} className="min-w-0">
+              <h3 className="text-sm text-muted">{METRICS[metric].label}, 14 jours</h3>
+              <MetricChart
+                metric={metric}
+                from={addDays(report.date, -13)}
+                to={report.date}
+                height={150}
+              />
+            </div>
+          ))}
+        </div>
       )}
       <details className="mt-6 border-t border-line pt-4">
         <summary className="text-sm font-semibold pointer-coarse:-my-2 pointer-coarse:py-3">

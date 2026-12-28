@@ -90,33 +90,33 @@ function GoalCard({ goal, format }: { goal: Goal; format: Formatter }) {
       </p>
       <ProgressBar value={status.progress} label={`Progression : ${goalTitle(goal)}`} />
       {projection && <p className="mt-3 text-sm">{projection}</p>}
-      <MoreDetails title="Voir l’évolution">
-        <div className="mb-4">
-          <TimeChart
-            description={`Historique de l’objectif ${goalTitle(goal)}`}
-            rows={status.history.map((point) => ({
-              label: rowLabel(point.date, aggregation),
-              tick:
-                aggregation === 'month'
-                  ? formatDay.monthShort(point.date)
-                  : formatDay.short(point.date),
-              values: { value: point.value },
-            }))}
-            series={[
-              {
-                key: 'value',
-                label: goalTitle(goal),
-                color: SERIES_COLORS[0],
-                type: goal.cadence === 'trend' || goal.cadence === 'daily' ? 'line' : 'bar',
-              },
-            ]}
-            format={(value) => format.text(quantity, value)}
-            formatTick={(value) => format.quantity(quantity, value).value}
-            tickUnit={tickUnit(quantity)}
-            reference={{ value: goal.target, label: 'Cible' }}
-            height={180}
-          />
-        </div>
+      <div className="mt-4">
+        <TimeChart
+          description={`Historique de l’objectif ${goalTitle(goal)}`}
+          rows={status.history.map((point) => ({
+            label: rowLabel(point.date, aggregation),
+            tick:
+              aggregation === 'month'
+                ? formatDay.monthShort(point.date)
+                : formatDay.short(point.date),
+            values: { value: point.value },
+          }))}
+          series={[
+            {
+              key: 'value',
+              label: goalTitle(goal),
+              color: SERIES_COLORS[0],
+              type: goal.cadence === 'trend' || goal.cadence === 'daily' ? 'line' : 'bar',
+            },
+          ]}
+          format={(value) => format.text(quantity, value)}
+          formatTick={(value) => format.quantity(quantity, value).value}
+          tickUnit={tickUnit(quantity)}
+          reference={{ value: goal.target, label: 'Cible' }}
+          height={180}
+        />
+      </div>
+      <MoreDetails title="Départ et échéance">
         <DataList
           items={[
             ...(goal.startValue === null

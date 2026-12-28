@@ -7,8 +7,9 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 
 ## Principes
 
-- **L'essentiel d'abord** : une réponse, quatre chiffres au plus, puis le détail dans des sections
-  repliées (`Disclosure`, `MoreDetails`). Une mesure n'apparaît qu'une fois par page.
+- **La valeur, puis sa courbe** : chaque mesure importante montre son chiffre, l'écart à l'habitude et son
+  évolution (`MetricTrend`), sans rien à déplier. Les tableaux et la méthode restent dans des sections
+  repliées (`Disclosure`, `MoreDetails`). Un indicateur jamais mesuré est nommé, sans graphique vide.
 - La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
 - L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
   couleur seule : toujours un mot ou une icône.

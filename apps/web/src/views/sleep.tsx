@@ -12,12 +12,11 @@ import {
   Metric,
   MoreDetails,
   SegmentBar,
-  TimeChart,
-  type ChartRow,
 } from '@health/ui';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
 import { PageHeader } from '@/components/page-header';
 import { usePeriod } from '@/components/period-picker';
+import { SleepStagesChart } from '@/components/sleep-stages-chart';
 import { Trends } from '@/components/trends';
 import { useHealth } from '@/data/provider';
 import { formatDay, formatMinutes, formatNumber, SOURCE_LABELS } from '@/lib/format';
@@ -128,16 +127,6 @@ export function SleepView() {
     nights.map((item) => minutesOfDay(item.startAt, timeZone)),
   );
   const recent = nights.slice(-14);
-  const rows: ChartRow[] = recent.map((item) => ({
-    label: formatDay.long(item.date),
-    tick: formatDay.short(item.date),
-    values: {
-      deep: item.minutes.deep / 60,
-      light: item.minutes.light / 60,
-      rem: item.minutes.rem / 60,
-      asleep: item.minutes.asleep / 60,
-    },
-  }));
   return (
     <>
       <PageHeader title="Sommeil" photo="sleep">
@@ -153,30 +142,10 @@ export function SleepView() {
         </Card>
       )}
 
-      <Trends
-        period={period}
-        metrics={['sleepDuration', 'sleepScore']}
-        description="Durée, score, phases et régularité du coucher"
-      >
+      <Trends period={period} metrics={['sleepDuration', 'sleepScore', 'nightHeartRate']}>
         <Card>
           <CardHeader title="Phases, 14 dernières nuits mesurées" />
-          <TimeChart
-            description="Durée des phases de sommeil des 14 dernières nuits de la période"
-            rows={rows}
-            series={(['deep', 'light', 'rem', 'asleep'] as const)
-              .filter(
-                (stage) => stage !== 'asleep' || recent.some((item) => item.minutes.asleep > 0),
-              )
-              .map((stage) => ({
-                key: stage,
-                label: STAGES[stage].label,
-                color: STAGES[stage].color,
-                type: 'stacked-bar' as const,
-              }))}
-            format={(value) => format.text('hours', value)}
-            formatTick={(value) => `${formatNumber(value)} h`}
-            tickUnit="hours"
-          />
+          <SleepStagesChart nights={recent} />
         </Card>
         <Card>
           <CardHeader title="Régularité du coucher" description="Calculée par l’application" />

@@ -307,20 +307,15 @@ export function BodyView() {
           </Card>
         </div>
       </div>
-      <Disclosure
-        title="Graisse et muscle"
-        description="Évolution sur la période et limites de la balance"
-      >
-        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
-          <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
-          <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
-        </div>
-        <Notice title="Limites de l’impédancemétrie">
-          La balance mesure une résistance électrique et en déduit la composition par une formule
-          propre au fabricant. Comparez seulement des pesées du même appareil, dans les mêmes
-          conditions.
-        </Notice>
-      </Disclosure>
+      <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
+        <MetricCard metric="bodyFat" from={period.from} to={period.to} isSmoothed />
+        <MetricCard metric="muscleMass" from={period.from} to={period.to} isSmoothed />
+      </div>
+      <Notice title="Limites de l’impédancemétrie">
+        La balance mesure une résistance électrique et en déduit la composition par une formule
+        propre au fabricant. Comparez seulement des pesées du même appareil, dans les mêmes
+        conditions.
+      </Notice>
       <Disclosure title="Mensurations" description="Tour de taille, poitrine, bras et cuisse">
         <Card>
           <CardHeader

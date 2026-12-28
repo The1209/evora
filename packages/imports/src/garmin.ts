@@ -1,13 +1,5 @@
 import type { Collector } from './collector';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const read = (value: unknown, ...path: string[]) =>
-  path.reduce<unknown>((item, key) => (isRecord(item) ? item[key] : undefined), value);
-const number = (value: unknown) =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
-const list = (value: unknown) => (Array.isArray(value) ? value : []);
-const minutes = (value: unknown) => Math.round((number(value) ?? 0) / 60);
+import { list, minutes, number, read, toInstant } from './json';
 
 /** `2024-05-01`, ou `May 1, 2024 12:00:00 AM` dans les exports anciens. */
 function toDay(value: unknown): string | null {
@@ -15,17 +7,6 @@ function toDay(value: unknown): string | null {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
   const time = Date.parse(`${value} UTC`);
   return Number.isNaN(time) ? null : new Date(time).toISOString().slice(0, 10);
-}
-
-/** Garmin écrit l'heure UTC sans indiquer le fuseau. */
-function toInstant(value: unknown): string | null {
-  const time =
-    typeof value === 'number'
-      ? value
-      : typeof value === 'string'
-        ? Date.parse(/z$/i.test(value) ? value : `${value}Z`)
-        : NaN;
-  return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 
 export const isGarminWellnessFile = (name: string) =>

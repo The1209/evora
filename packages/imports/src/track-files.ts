@@ -11,14 +11,16 @@ const sourceOf = (author: string): SourceId =>
 export function sportFromLabel(label: string): Sport {
   const text = label.toLowerCase();
   const rules: [RegExp, Sport][] = [
+    // « Motorcycle » ou « water skiing » ne sont ni du vélo ni du ski.
+    [/motor|jet.?ski|water.?ski|roller.?ski/, 'other'],
     [/trail/, 'trail'],
     [/run|course/, 'run'],
-    [/bik|cycl|ride|vélo|velo/, 'ride'],
+    [/bik|cycl|ride|spinning|vélo|velo/, 'ride'],
     [/hik|randonn/, 'hike'],
     [/walk|marche/, 'walk'],
     [/swim|natation/, 'swim'],
     [/ski|snowboard/, 'ski'],
-    [/strength|muscu/, 'strength'],
+    [/strength|muscu|weight/, 'strength'],
     [/soccer|football|basketball|handball|rugby|volleyball|hockey/, 'team'],
   ];
   return rules.find(([pattern]) => pattern.test(text))?.[1] ?? 'other';

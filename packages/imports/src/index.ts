@@ -7,7 +7,9 @@ import { isGarminWellnessFile, readGarminWellness } from './garmin';
 import { readScaleCsv } from './scale-csv';
 import { readTrackFile } from './track-files';
 
-export { SPORT_TITLES } from './collector';
+export { Collector, instantKey, SPORT_TITLES } from './collector';
+export * from './json';
+export { sportFromLabel } from './track-files';
 
 /** Extensions proposées par le sélecteur de fichiers. */
 export const ACCEPTED_FILES = '.zip,.gz,.xml,.fit,.gpx,.tcx,.csv,.json';

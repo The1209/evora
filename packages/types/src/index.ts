@@ -8,7 +8,24 @@ export type DayKey = string;
 export type Instant = string;
 
 /** `file` : fichier dont l'appareil d'origine est inconnu. */
-export type SourceId = 'garmin' | 'renpho' | 'strava' | 'apple-health' | 'file' | 'manual';
+export type SourceId =
+  | 'garmin'
+  | 'renpho'
+  | 'strava'
+  | 'apple-health'
+  | 'google-health'
+  | 'whoop'
+  | 'oura'
+  | 'withings'
+  | 'polar'
+  | 'file'
+  | 'manual';
+
+/** Sources synchronisées par leur API officielle. */
+export type SyncedSource = Extract<
+  SourceId,
+  'garmin' | 'google-health' | 'strava' | 'whoop' | 'oura' | 'withings' | 'polar'
+>;
 
 export interface Profile {
   firstName: string;
@@ -169,8 +186,10 @@ export interface BloodPressure {
 /** Source ayant fourni des mesures, déduite des imports. */
 export interface SourceConnection {
   source: SourceId;
+  /** Dernier import ou dernière synchronisation. */
   lastImportAt: Instant;
-  fileName: string;
+  /** Absent si les mesures viennent d'une synchronisation. */
+  fileName: string | null;
 }
 
 export type MetricId =

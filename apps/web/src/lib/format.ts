@@ -179,6 +179,11 @@ export const SOURCE_LABELS: Record<SourceId, string> = {
   renpho: 'RENPHO',
   strava: 'Strava',
   'apple-health': 'Apple Santé',
+  'google-health': 'Google Health',
+  whoop: 'WHOOP',
+  oura: 'Oura',
+  withings: 'Withings',
+  polar: 'Polar',
   file: 'Fichiers importés',
   manual: 'Saisie manuelle',
 };

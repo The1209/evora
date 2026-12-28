@@ -16,7 +16,18 @@ import { addDays, dayKeyInTimeZone, eachDay } from './dates';
 import { sum } from './stats';
 
 /** Ordre de préférence quand plusieurs sources mesurent la même chose. */
-export const SOURCE_PRIORITY: SourceId[] = ['garmin', 'apple-health', 'renpho', 'strava', 'file'];
+export const SOURCE_PRIORITY: SourceId[] = [
+  'garmin',
+  'whoop',
+  'oura',
+  'polar',
+  'withings',
+  'apple-health',
+  'google-health',
+  'renpho',
+  'strava',
+  'file',
+];
 
 const rank = (source: SourceId) => {
   const index = SOURCE_PRIORITY.indexOf(source);

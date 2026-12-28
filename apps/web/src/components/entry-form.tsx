@@ -21,7 +21,7 @@ export function EntryForm({
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const spec = KINDS[entry.kind];
-  const hasFixedTitle = ['answer', 'vision', 'indicator'].includes(entry.kind);
+  const hasFixedTitle = ['answer', 'vision', 'indicator', 'memory'].includes(entry.kind);
   const hasTheme = ['journal', 'situation', 'decision', 'dialogue'].includes(entry.kind);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {

@@ -103,6 +103,24 @@ export function SettingsView() {
         </Card>
 
         <Card>
+          <CardHeader title="Votre IA" description="Le modèle que vous hébergez" />
+          <div className="divide-y divide-line">
+            <Switch
+              label="Récapitulatif automatique"
+              description="Rédigé à l’ouverture du tableau de bord : le matin, dans la journée et le soir."
+              checked={settings.isBriefingAutomatic}
+              onChange={(isBriefingAutomatic) => updateSettings(() => ({ isBriefingAutomatic }))}
+            />
+            <Switch
+              label="Retenir ce que je lui dis"
+              description="Les phrases importantes de vos échanges sont gardées dans Ma mémoire."
+              checked={settings.isMemoryActive}
+              onChange={(isMemoryActive) => updateSettings(() => ({ isMemoryActive }))}
+            />
+          </div>
+        </Card>
+
+        <Card>
           <div id="notifications" className="scroll-mt-6">
             <CardHeader title="Notifications" description="Affichées dans l’application" />
           </div>

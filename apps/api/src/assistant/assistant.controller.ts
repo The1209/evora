@@ -5,10 +5,13 @@ import { Validate } from '../auth/schemas.js';
 import { readSessionToken } from '../auth/session-cookie.js';
 import { AssistantService } from './assistant.service.js';
 import {
+  briefingSchema,
   explainSchema,
   planSchema,
   readSchema,
   reflectSchema,
+  rememberSchema,
+  type BriefingRequest,
   type ExplainInput,
   type PlanInput,
   type ReadInput,
@@ -44,6 +47,24 @@ export class AssistantController {
   @HttpCode(200)
   async explain(@Req() request: Request, @Body(new Validate(explainSchema)) input: ExplainInput) {
     return this.assistant.explain(await this.userId(request), input);
+  }
+
+  @Post('briefing')
+  @HttpCode(200)
+  async briefing(
+    @Req() request: Request,
+    @Body(new Validate(briefingSchema)) input: BriefingRequest,
+  ) {
+    return this.assistant.briefing(await this.userId(request), input);
+  }
+
+  @Post('remember')
+  @HttpCode(200)
+  async remember(
+    @Req() request: Request,
+    @Body(new Validate(rememberSchema)) { entryId }: { entryId: string },
+  ) {
+    return this.assistant.remember(await this.userId(request), entryId);
   }
 
   @Post('reflect')

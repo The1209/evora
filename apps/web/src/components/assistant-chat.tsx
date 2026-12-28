@@ -2,8 +2,10 @@
 
 import { APPROACHES, type Approach, type PersonalEntry } from '@health/evolution';
 import { Button, Card, CardHeader, Notice, Switch, TextArea } from '@health/ui';
+import Link from 'next/link';
 import { useState } from 'react';
-import { askAssistant, type AssistantState } from '@/data/assistant';
+import { askAssistant, rememberFrom, type AssistantState } from '@/data/assistant';
+import { useHealth } from '@/data/provider';
 import { useAssistant, useSaveEntry } from './use-journal';
 
 export function AssistantUnavailable({ state }: { state: AssistantState }) {
@@ -25,18 +27,24 @@ export function AssistantChat({ entry }: { entry: PersonalEntry }) {
   const [pending, setPending] = useState<Approach | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [help, setHelp] = useState<string | null>(null);
+  const [remembered, setRemembered] = useState<string[]>([]);
+  const { health, settings } = useHealth();
   const isReady = state !== 'loading' && state.status === 'ready';
 
   const ask = async (approach: Approach) => {
     setPending(approach);
     setError(null);
     setHelp(null);
+    setRemembered([]);
     const { data, error: failure } = await askAssistant(entry, approach, message.trim());
     setPending(null);
     setError(failure);
     if (data) {
       setHelp(data.help);
       setMessage('');
+      if (settings.isMemoryActive && !data.help) {
+        setRemembered(await rememberFrom(entry, health.today));
+      }
     }
   };
 
@@ -95,6 +103,18 @@ export function AssistantChat({ entry }: { entry: PersonalEntry }) {
           <div role="status" className="mt-3 text-sm text-muted">
             {pending && 'L’assistant relit votre texte. Cela prend quelques secondes.'}
           </div>
+          {remembered.length > 0 && (
+            <Notice title="Retenu pour vos prochains échanges">
+              <ul className="space-y-1">
+                {remembered.map((text) => (
+                  <li key={text}>« {text} »</li>
+                ))}
+              </ul>
+              <Link href="/assistant" className="mt-2 block font-semibold hover:underline">
+                Voir ou effacer mes souvenirs
+              </Link>
+            </Notice>
+          )}
           {error && <Notice tone="caution">{error}</Notice>}
           {help && (
             <Notice tone="danger" title="Vous n’êtes pas seul face à cela">

@@ -22,7 +22,8 @@ export type EntryKind =
   | 'experience'
   | 'card'
   | 'indicator'
-  | 'dialogue';
+  | 'dialogue'
+  | 'memory';
 
 export interface EntryNote {
   id: string;
@@ -195,6 +196,15 @@ export const KINDS: Record<EntryKind, KindSpec> = {
     fields: [],
     notesLabel: 'Échange',
     closedLabel: 'Clos',
+  },
+  memory: {
+    label: 'Souvenir',
+    plural: 'Souvenirs de l’IA',
+    titleLabel: 'Sujet',
+    textLabel: 'Ce que l’IA doit retenir',
+    fields: [field('about', 'Sujet')],
+    notesLabel: 'Compléments',
+    closedLabel: 'Dépassé',
   },
 };
 

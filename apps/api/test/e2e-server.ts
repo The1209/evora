@@ -6,7 +6,7 @@ import { apiPort, loadConfig } from '../src/config.js';
 
 /** Modèle simulé : il suit le schéma demandé, avec des phrases identifiables comme fictives. */
 function fakeAnswer(schema: Record<string, unknown>, name = ''): unknown {
-  if (Array.isArray(schema.enum)) return schema.enum[0];
+  if (Array.isArray(schema.enum)) return schema.enum[schema.enum[0] === 'rien' ? 1 : 0];
   if (schema.type === 'object') {
     return Object.fromEntries(
       Object.entries(schema.properties as Record<string, Record<string, unknown>>).map(

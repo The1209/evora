@@ -1,12 +1,16 @@
+import { MEMORY_TOPICS, type MemoryTopic } from '@health/evolution';
+import type { DayKey } from '@health/types';
 import type {
   Approach,
+  Briefing,
   Choice,
   CoachAdvice,
   CoachSituation,
+  Moment,
   PersonalEntry,
 } from '@health/evolution';
 import { callApi } from './api';
-import { newNote, saveEntry } from './journal';
+import { newEntry, newNote, saveEntry } from './journal';
 
 export interface AssistantStatus {
   /** `missing` : le serveur répond mais le modèle n'y est pas installé. */
@@ -75,6 +79,38 @@ export async function runCoach(
   return advice.isOk
     ? { data: advice.data, error: null }
     : { data: null, error: messageOf(advice.code) };
+}
+
+/** Récapitulatif rédigé, ou `null` si le modèle n'est pas joignable. */
+export async function writeBriefing(moment: Moment, facts: string[]) {
+  const result = await callApi<Pick<Briefing, 'text' | 'model'>>('POST', 'assistant/briefing', {
+    moment,
+    facts,
+  });
+  return result.isOk ? result.data : null;
+}
+
+/**
+ * Garde les phrases importantes d'un échange sous forme de souvenirs, relisibles et effaçables. Rend celles
+ * qui viennent d'être retenues ; un échec ne gêne pas l'échange.
+ */
+export async function rememberFrom(entry: PersonalEntry, today: DayKey): Promise<string[]> {
+  const result = await callApi<{ memories: { text: string; about: MemoryTopic }[] }>(
+    'POST',
+    'assistant/remember',
+    { entryId: entry.id },
+  );
+  if (!result.isOk) return [];
+  const kept: string[] = [];
+  for (const { text, about } of result.data.memories) {
+    const memory = newEntry('memory', entry.theme, today, {
+      text,
+      fields: { about: MEMORY_TOPICS[about], from: entry.id },
+      isShared: true,
+    });
+    if ((await saveEntry(memory)) === 'saved') kept.push(text);
+  }
+  return kept;
 }
 
 /** Demande une réponse sur un écrit partagé et l'ajoute à sa suite, avec le message éventuel. */

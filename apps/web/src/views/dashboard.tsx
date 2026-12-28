@@ -1,20 +1,11 @@
 'use client';
 
-import { estimateRecovery } from '@health/analytics';
-import {
-  describeSession,
-  dueEntries,
-  entryTitle,
-  FORMS,
-  newestFirst,
-  planByRules,
-  readForm,
-  type PersonalEntry,
-} from '@health/evolution';
-import { buttonClass, Card, CardHeader, DataList, EmptyState } from '@health/ui';
+import { dueEntries, entryTitle, newestFirst, type PersonalEntry } from '@health/evolution';
+import { buttonClass, Card, CardHeader, EmptyState } from '@health/ui';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BriefingCard } from '@/components/briefing-card';
 import { ConnectCard } from '@/components/connect-card';
 import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
@@ -22,10 +13,8 @@ import { HeaderActions } from '@/components/page-header';
 import { PhotoBanner } from '@/components/photo-banner';
 import { useJournal } from '@/components/use-journal';
 import { useHealth } from '@/data/provider';
-import { buildSituation } from '@/features/coach';
 import { evaluateGoal } from '@/features/goals';
-import { valueOn } from '@/features/metrics';
-import { formatDay, formatMinutes, greeting } from '@/lib/format';
+import { formatDay, greeting } from '@/lib/format';
 import { FeelingCard, QuestionCard } from './journal';
 
 const ACTIONS = [
@@ -38,39 +27,6 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
     <Link href={href} className="shrink-0 text-sm font-semibold text-forest hover:underline">
       {children}
     </Link>
-  );
-}
-
-function BodyCard() {
-  const { health, entries, settings, format } = useHealth();
-  const { today } = health;
-  const sleep = valueOn(health, 'sleepDuration', today);
-  const recovery = estimateRecovery(health.days, health.nights, today);
-  const sport = settings.sport;
-  let headline = 'Ajoutez vos sports pour recevoir des séances adaptées';
-  let session: string | null = null;
-  if (sport) {
-    const { situation } = buildSituation(health, entries, settings, sport);
-    headline = FORMS[readForm(situation).form];
-    const advice = entries.coachAdvice.find(({ date }) => date === today);
-    const next = describeSession((advice?.days ?? planByRules(situation))[0]!.choice, situation);
-    session = next ? `${next.title}, ${formatMinutes(next.minutes)}` : 'Repos';
-  }
-  return (
-    <Card>
-      <CardHeader title="Mon corps" action={<MoreLink href="/forme">Ma forme</MoreLink>} />
-      <p className="mb-4 text-lg font-semibold">{headline}</p>
-      <DataList
-        items={[
-          { label: 'Récupération', value: recovery ? `${recovery.score} / 100` : 'Non mesurée' },
-          { label: 'Sommeil', value: sleep === null ? 'Non mesuré' : format.text('hours', sleep) },
-          ...(session ? [{ label: 'Séance conseillée', value: session }] : []),
-        ]}
-      />
-      <Link href="/coach" className={buttonClass({ variant: 'secondary', size: 'sm' }, 'mt-4')}>
-        {sport ? 'Voir mes prochains jours' : 'Indiquer mes sports'}
-      </Link>
-    </Card>
   );
 }
 
@@ -168,10 +124,9 @@ export function DashboardView() {
         </Card>
       )}
 
-      {!health.connections.length && <ConnectCard />}
+      {health.connections.length ? <BriefingCard /> : <ConnectCard />}
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <BodyCard />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <FeelingCard />
         <QuestionCard />
       </div>

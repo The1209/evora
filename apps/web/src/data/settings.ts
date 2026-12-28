@@ -64,6 +64,10 @@ export interface Settings {
   isSidebarCollapsed: boolean;
   notifications: Record<NotificationKind, boolean>;
   analysis: Record<DataCategory, boolean>;
+  /** L'IA rédige le récapitulatif dès l'ouverture de l'accueil. */
+  isBriefingAutomatic: boolean;
+  /** L'IA retient les points importants des échanges. */
+  isMemoryActive: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -81,6 +85,8 @@ export const DEFAULT_SETTINGS: Settings = {
   isSidebarCollapsed: false,
   notifications: { report: true, activity: true, goal: true, trend: true },
   analysis: { sleep: true, activity: true, nutrition: true, body: true, medical: true },
+  isBriefingAutomatic: true,
+  isMemoryActive: true,
 };
 
 const FIRST_WIDGETS = 'report,activity,sleep,nutrition,hydration,body,evolution,load,heart,goals';

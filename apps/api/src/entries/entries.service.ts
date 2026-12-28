@@ -41,8 +41,11 @@ export class EntriesService {
     });
   }
 
+  /** Les souvenirs tirés d'un écrit disparaissent avec lui. */
   async delete(userId: string, id: string) {
-    await this.prisma.personalEntry.deleteMany({ where: { userId, id } });
+    await this.prisma.personalEntry.deleteMany({
+      where: { userId, OR: [{ id }, { data: { path: ['fields', 'from'], equals: id } }] },
+    });
   }
 
   async deleteAll(userId: string) {

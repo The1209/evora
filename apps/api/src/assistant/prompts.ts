@@ -8,6 +8,7 @@ import {
   FORMS,
   isAcceptable,
   LIMITS_TEXT,
+  MEMORY_TOPICS,
   PLAN_DAYS,
   planByRules,
   readForm,
@@ -18,13 +19,15 @@ import {
   type Bias,
   type CoachSituation,
   type ConceptId,
+  type MemoryTopic,
+  type Moment,
   type PersonalEntry,
   type PlannedDay,
 } from '@health/evolution';
 import { z } from 'zod';
 
 /** À incrémenter à chaque changement de consigne, pour relier une réponse à sa version. */
-export const PROMPT_VERSION = 'fr-3';
+export const PROMPT_VERSION = 'fr-4';
 
 const RULES = `Tu réponds en français simple, en vouvoyant, sans flatterie.
 Tu n'es ni médecin ni psychologue : jamais de diagnostic, de médicament ni de nom de trouble.
@@ -125,6 +128,21 @@ Pour chaque séance, explique en une phrase, avec « vous », pourquoi elle conv
     ) as z.ZodType<Record<string, string>>,
   };
 }
+
+const MOMENT_TASKS: Record<Moment, string> = {
+  morning: 'C’est le matin. Raconte la nuit et la forme du jour.',
+  day: 'La journée est en cours. Raconte ce qui est déjà fait.',
+  evening: 'C’est le soir. Raconte la journée écoulée.',
+};
+
+/** Récapitulatif : relier des constats sûrs, sans rien y ajouter. */
+export const briefingPrompt = (moment: Moment, facts: string[]) => ({
+  system: `Tu écris le récapitulatif quotidien d'une application de santé, comme un proche attentif. ${RULES}`,
+  user: `${block(facts.map((fact) => `- ${fact}`).join('\n'))}
+${MOMENT_TASKS[moment]}
+Écris deux à quatre phrases courtes et liées, avec « vous ». Reprends tous ces constats, dans l'ordre, sans en changer le sens. N'en ajoute aucun, n'écris aucun chiffre et ne donne pas de conseil.`,
+  schema: z.object({ texte: z.string().min(20).max(700) }),
+});
 
 const keysOf = <T extends string>(record: Record<T, unknown>) =>
   z.enum(Object.keys(record) as [T, ...T[]]);
@@ -298,6 +316,25 @@ ${Object.entries(CONCEPTS)
       });
   }
 }
+
+const NOT_KEPT = 'rien';
+
+/** Trie les phrases d'un échange : le modèle désigne ce qui compte, il ne le reformule pas. */
+export const rememberPrompt = (own: string[]) => ({
+  system: `Tu tries les phrases d'une personne pour t'en souvenir plus tard. ${RULES}`,
+  user: `${block(numbered('p', own))}
+Pour chaque phrase, choisis ce qu'elle apprend de durable sur la personne :
+objectif = ce qu'elle veut faire ou devenir ; valeur = ce qui compte pour elle ; peur = une peur ou un doute qui dure ; besoin = un besoin ou une préférence ; relation = un lien avec quelqu'un ; decision = un choix qu'elle a fait ; ${NOT_KEPT} = question, banalité ou détail du moment.
+Dans le doute, choisis ${NOT_KEPT}.`,
+  schema: z.object(
+    Object.fromEntries(
+      own.map((_, index) => [
+        `p${index + 1}`,
+        z.enum([NOT_KEPT, ...(Object.keys(MEMORY_TOPICS) as MemoryTopic[])]),
+      ]),
+    ),
+  ) as z.ZodType<Record<string, MemoryTopic | typeof NOT_KEPT>>,
+});
 
 const recentThread = (entry: PersonalEntry) =>
   entry.notes

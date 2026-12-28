@@ -100,7 +100,8 @@ export async function saveEntry(entry: PersonalEntry): Promise<SaveResult> {
 
 export async function deleteEntry(id: string): Promise<boolean> {
   const { isOk } = await callApi('POST', `entries/${id}/delete`);
-  if (isOk) set(stored.filter(({ entry }) => entry.id !== id));
+  // Les souvenirs tirés de cet écrit disparaissent avec lui.
+  if (isOk) set(stored.filter(({ entry }) => entry.id !== id && entry.fields.from !== id));
   return isOk;
 }
 

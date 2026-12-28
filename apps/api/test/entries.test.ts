@@ -189,6 +189,101 @@ describe('assistant de réflexion', () => {
   });
 });
 
+describe('mémoire des échanges', () => {
+  const remember = (entryId: string, cookie: string) =>
+    request('POST', 'assistant/remember', { entryId }, cookie);
+  const talk = entry({
+    kind: 'dialogue',
+    title: '',
+    text: 'Je veux ouvrir un restaurant. Il pleut dehors.',
+  });
+
+  it('retient mot pour mot ce que le modèle désigne, une seule fois', async () => {
+    const { cookie } = await register();
+    const sent = simulateModel({ p1: 'objectif', p2: 'rien' });
+    await save(talk, cookie);
+    const { memories } = (await remember(talk.id, cookie)).body;
+    expect(memories).toEqual([{ text: 'Je veux ouvrir un restaurant.', about: 'objectif' }]);
+    const memory = entry({
+      kind: 'memory',
+      title: '',
+      text: memories[0].text,
+      date: '2026-12-01',
+      fields: { from: talk.id },
+    });
+    await save(memory, cookie);
+    await remember(talk.id, cookie);
+    expect(sent.at(-1)!.user).not.toContain('restaurant');
+
+    const later = entry({ text: 'Mon restaurant me fait encore envie.' });
+    await save(later, cookie);
+    simulateModel({ questions: ['Qu’est-ce qui vous retient ?'] });
+    const answer = await request(
+      'POST',
+      'assistant/reflect',
+      { entryId: later.id, approach: 'introspection', message: '' },
+      cookie,
+    );
+    expect(answer.body.text).toContain('Le 1 décembre 2026 : « Je veux ouvrir un restaurant. »');
+
+    await request('POST', `entries/${talk.id}/delete`, {}, cookie);
+    expect((await list(cookie)).map((item: { entry: PersonalEntry }) => item.entry.id)).toEqual([
+      later.id,
+    ]);
+  });
+
+  it('ne retient rien d’un écrit privé ni d’un moment de détresse', async () => {
+    const { cookie } = await register();
+    const sent = simulateModel({});
+    const [secret, distress] = [
+      { ...talk, isShared: false },
+      entry({ text: 'J’ai envie de mourir.' }),
+    ];
+    await save(secret, cookie);
+    await save(distress, cookie);
+    expect((await remember(secret.id, cookie)).status).toBe(404);
+    expect((await remember(distress.id, cookie)).body).toEqual({ memories: [] });
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe('récapitulatif', () => {
+  const facts = [
+    'Vous avez moins dormi que d’habitude.',
+    'Votre récupération est moyenne.',
+    'Hier, vous avez fait une séance de natation.',
+  ];
+  const brief = (cookie: string, body: object = { moment: 'morning', facts }) =>
+    request('POST', 'assistant/briefing', body, cookie);
+
+  it('garde un texte fidèle', async () => {
+    const { cookie } = await register();
+    const texte = 'Vous avez moins dormi que d’habitude, après une séance de natation.';
+    simulateModel({ texte });
+    expect((await brief(cookie)).body).toEqual({ model: 'modele-de-test', text: texte });
+  });
+
+  it('écarte une invention, un contresens, un chiffre ou un diagnostic après un second essai', async () => {
+    const { cookie } = await register();
+    for (const texte of [
+      'Vous avez moins dormi et bu beaucoup d’alcool hier soir.',
+      'Vous avez bien dormi, votre récupération est moyenne.',
+      'Vous avez moins dormi, 5 heures seulement.',
+      'Vous avez moins dormi, prenez un médicament.',
+    ]) {
+      const sent = simulateModel({ texte });
+      expect((await brief(cookie)).body).toEqual({ model: null, text: facts.join(' ') });
+      expect(sent).toHaveLength(2);
+    }
+  });
+
+  it('refuse une requête hors format', async () => {
+    const { cookie } = await register();
+    expect((await brief(cookie, { moment: 'night', facts })).status).toBe(400);
+    expect((await brief(cookie, { moment: 'day', facts: ['Seul constat.'] })).status).toBe(400);
+  });
+});
+
 describe('coach', () => {
   const situation = {
     today: '2026-12-28',

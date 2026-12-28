@@ -37,7 +37,7 @@ export function EntryRow({
           {[
             showsKind ? spec.label : null,
             formatDay.medium(entry.date),
-            THEMES[entry.theme],
+            entry.fields.about ?? THEMES[entry.theme],
             entry.notes.length
               ? `${entry.notes.length} ${entry.notes.length > 1 ? 'ajouts' : 'ajout'}`
               : null,

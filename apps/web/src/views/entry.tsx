@@ -99,6 +99,7 @@ const OPEN_LABELS: Partial<Record<PersonalEntry['kind'], string>> = {
   experience: 'Expérience vécue',
   capacity: 'Mettre en pause',
   card: 'Archiver la fiche',
+  memory: 'Ce n’est plus vrai',
 };
 
 export function EntryView({ id }: { id: string }) {
@@ -199,7 +200,10 @@ export function EntryView({ id }: { id: string }) {
         isOpen={isDeleting}
         onClose={() => setIsDeleting(false)}
       >
-        <p className="text-sm">Il disparaîtra avec ses ajouts. Cette action est irréversible.</p>
+        <p className="text-sm">
+          Il disparaîtra avec ses ajouts et les souvenirs que l’IA en a tirés. Cette action est
+          irréversible.
+        </p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>
             Annuler

@@ -9,9 +9,11 @@ import {
   isInDanger,
   matchesSearch,
   newestFirst,
+  notYetRemembered,
   questionOfTheDay,
   QUESTIONS,
   REASONING,
+  recallMemories,
   reviewCard,
   selectMemory,
   versionsOf,
@@ -76,6 +78,25 @@ describe('mémoire', () => {
     expect(described).toContain('Ajout du 2026-12-10 : Mieux');
     expect(described).not.toContain('Hypothèse');
     expect(describeEntry(trip, 10)).toHaveLength(11);
+  });
+
+  it('ressort un souvenir proche, sauf dépassé ou dont l’échange n’est plus partagé', () => {
+    const source = entry({ kind: 'dialogue', text: 'Mon projet de restaurant', isShared: true });
+    const memory = entry({
+      kind: 'memory',
+      text: 'Je veux ouvrir un restaurant',
+      isShared: true,
+      fields: { from: source.id },
+    });
+    const about = 'Faut-il garder mes projets de restaurants ?';
+    expect(recallMemories([source, memory], about, 'autre')).toEqual([memory]);
+    expect(recallMemories([source, memory], 'La météo du jour', 'autre')).toEqual([]);
+    expect(recallMemories([source, memory], about, source.id)).toEqual([]);
+    expect(recallMemories([source, { ...memory, isOpen: false }], about, 'autre')).toEqual([]);
+    expect(recallMemories([{ ...source, isShared: false }, memory], about, 'autre')).toEqual([]);
+    expect(notYetRemembered([memory], ['je veux ouvrir un RESTAURANT', 'Autre', 'Autre'])).toEqual([
+      'Autre',
+    ]);
   });
 
   it('cherche sans accents ni casse, ajouts compris', () => {

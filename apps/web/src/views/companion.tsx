@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AssistantUnavailable } from '@/components/assistant-chat';
 import { EntryForm } from '@/components/entry-form';
-import { entryHref, EntryList } from '@/components/entry-list';
+import { entryHref, EntryList, NewEntryButton } from '@/components/entry-list';
 import { PageHeader } from '@/components/page-header';
 import { useAssistant, useJournal, useSaveEntry } from '@/components/use-journal';
 import { askAssistant } from '@/data/assistant';
@@ -14,7 +14,7 @@ import { newEntry } from '@/data/journal';
 import { useHealth } from '@/data/provider';
 
 export function CompanionView() {
-  const { health } = useHealth();
+  const { health, settings } = useHealth();
   const router = useRouter();
   const state = useAssistant();
   const save = useSaveEntry();
@@ -24,7 +24,10 @@ export function CompanionView() {
   // Un échange s'adresse à l'assistant : il lui est donc partagé dès le départ.
   const [draft] = useState(() => newEntry('dialogue', 'self', health.today, { isShared: true }));
   const dialogues = entries.filter(({ kind }) => kind === 'dialogue');
-  const shared = entries.filter(({ kind, isShared }) => isShared && kind !== 'dialogue').length;
+  const memories = entries.filter(({ kind }) => kind === 'memory');
+  const shared = entries.filter(
+    ({ kind, isShared }) => isShared && kind !== 'dialogue' && kind !== 'memory',
+  ).length;
   const isReady = state !== 'loading' && state.status === 'ready';
 
   const askHistory = async (question: string) => {
@@ -88,6 +91,33 @@ export function CompanionView() {
           {error && <Notice tone="caution">{error}</Notice>}
         </Card>
       </div>
+      <Card>
+        <CardHeader
+          title="Ce que l’IA retient de vous"
+          description={
+            settings.isMemoryActive
+              ? 'Vos propres phrases, qu’elle ressort quand un sujet revient. Corrigez ou effacez ce que vous voulez.'
+              : 'La mémoire automatique est coupée dans les paramètres. Vous pouvez encore ajouter un souvenir.'
+          }
+          action={
+            <NewEntryButton
+              label="Ajouter"
+              title="Un souvenir pour l’IA"
+              variant="secondary"
+              size="sm"
+              create={() => newEntry('memory', 'self', health.today, { isShared: true })}
+            />
+          }
+        />
+        {memories.length ? (
+          <EntryList entries={memories} />
+        ) : (
+          <EmptyState title="Rien de retenu pour le moment">
+            Après une réponse, l’IA garde ici les objectifs, valeurs, peurs ou décisions que vous
+            avez exprimés.
+          </EmptyState>
+        )}
+      </Card>
       <Card>
         <CardHeader title="Échanges précédents" />
         {dialogues.length ? (

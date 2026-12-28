@@ -1,4 +1,5 @@
 export * from './approaches';
+export * from './briefing';
 export * from './capacities';
 export * from './coach';
 export * from './concepts';

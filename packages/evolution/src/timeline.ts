@@ -58,7 +58,10 @@ export function evolutionReport(
   const isWithin = (day: DayKey) => day >= from && day <= to;
   const written = entries.filter((entry) => isWithin(entry.date));
   const counts: EvolutionReport['counts'] = {};
-  for (const { kind } of written) counts[kind] = (counts[kind] ?? 0) + 1;
+  for (const { kind } of written) {
+    // Un souvenir répète une phrase déjà comptée avec son échange.
+    if (kind !== 'memory') counts[kind] = (counts[kind] ?? 0) + 1;
+  }
   return {
     counts,
     lessons: written.flatMap((entry) =>

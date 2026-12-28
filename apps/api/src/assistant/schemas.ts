@@ -1,11 +1,14 @@
 import {
   APPROACHES,
+  BRIEFING_MIN,
+  MOMENTS,
   SPORT_GOALS,
   SPORT_LEVELS,
   SPORTS,
   type Approach,
   type Choice,
   type CoachSport,
+  type Moment,
   type SportGoal,
   type SportLevel,
 } from '@health/evolution';
@@ -82,6 +85,15 @@ export const reflectSchema = z.object({
   message: z.string().trim().max(4000),
 });
 
+/** Des constats déjà rédigés, sans chiffre : le modèle les relie, il ne les calcule pas. */
+export const briefingSchema = z.strictObject({
+  moment: keysOf<Moment>(MOMENTS),
+  facts: z.array(z.string().min(3).max(300)).min(BRIEFING_MIN).max(15),
+});
+
+export const rememberSchema = z.strictObject({ entryId: z.uuid() });
+
+export type BriefingRequest = z.infer<typeof briefingSchema>;
 export type ReadInput = z.infer<typeof readSchema>;
 export type PlanInput = z.infer<typeof planSchema>;
 export type ExplainInput = z.infer<typeof explainSchema>;

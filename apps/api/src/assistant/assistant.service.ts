@@ -12,10 +12,13 @@ import {
   HELP_MESSAGE,
   isAcceptable,
   hasNumber,
+  isFaithful,
   isInDanger,
+  notYetRemembered,
   PLAN_DAYS,
   planByRules,
   readForm,
+  recallMemories,
   selectMemory,
   type Choice,
   type CoachAdvice,
@@ -27,6 +30,7 @@ import { EntriesService } from '../entries/entries.service.js';
 import { API_CONFIG } from '../prisma.service.js';
 import { askModel, installedModels, ModelError } from './model.js';
 import {
+  briefingPrompt,
   explainPrompt,
   ownWords,
   pastSentences,
@@ -34,10 +38,22 @@ import {
   PREPARED,
   readPrompt,
   reflectPrompt,
+  rememberPrompt,
   splitSentences,
   type Section,
 } from './prompts.js';
-import type { ExplainInput, PlanInput, ReadInput, ReflectInput } from './schemas.js';
+import type {
+  BriefingRequest,
+  ExplainInput,
+  PlanInput,
+  ReadInput,
+  ReflectInput,
+} from './schemas.js';
+
+const formatDate = (day: string) =>
+  new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${day}T12:00:00Z`),
+  );
 
 /** L'IA propose ; des règles vérifient chaque réponse avant qu'elle atteigne l'écran. */
 @Injectable()
@@ -99,6 +115,35 @@ export class AssistantService {
     };
   }
 
+  /** Récapitulatif du moment. Un texte infidèle est redemandé une fois, puis remplacé par les règles. */
+  async briefing(userId: string, { moment, facts }: BriefingRequest) {
+    const { model } = this.config.assistant ?? {};
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const text = (await this.ask(userId, briefingPrompt(moment, facts))).texte.trim();
+      if (isAcceptable(text) && !hasNumber(text) && isFaithful(text, facts)) return { model, text };
+    }
+    return { model: null, text: facts.join(' ') };
+  }
+
+  /** Phrases importantes d'un écrit partagé, mot pour mot. Le navigateur les enregistre dans la mémoire. */
+  async remember(userId: string, entryId: string) {
+    const entries = (await this.entries.list(userId)).map(({ entry }) => entry);
+    const entry = entries.find(({ id }) => id === entryId);
+    if (!entry?.isShared) throw new NotFoundException({ code: 'not_shared' });
+    const own = ownWords(entry);
+    const sentences = notYetRemembered(entries, splitSentences(own, 40).slice(-14)).filter(
+      (sentence) => !sentence.endsWith('?'),
+    );
+    if (isInDanger(own) || !sentences.length) return { memories: [] };
+    const topics = await this.ask(`${userId}:memory`, rememberPrompt(sentences));
+    return {
+      memories: sentences.flatMap((text, index) => {
+        const about = topics[`p${index + 1}`]!;
+        return about === 'rien' ? [] : [{ text, about }];
+      }),
+    };
+  }
+
   async reflect(userId: string, { entryId, approach, message }: ReflectInput) {
     const entries = (await this.entries.list(userId)).map(({ entry }) => entry);
     const entry = entries.find(({ id }) => id === entryId);
@@ -122,7 +167,16 @@ export class AssistantService {
     for (let attempt = 0; attempt < 2 && !sections.length; attempt += 1) {
       sections = render(await this.ask(userId, prompt)).filter(({ items }) => items.length);
     }
-    const text = (sections.length ? sections : [PREPARED])
+    // Le rappel vient des règles : un souvenir proche est toujours cité, daté et mot pour mot.
+    const recalled = approach === 'evolution' ? [] : recallMemories(entries, own, entry.id);
+    const recall = {
+      title: 'À rapprocher de ce que vous m’avez dit',
+      items: recalled.map(({ date, text }) => `Le ${formatDate(date)} : « ${text} »`),
+    };
+    const text = [
+      ...(sections.length ? sections : [PREPARED]),
+      ...(recalled.length ? [recall] : []),
+    ]
       .map(({ title, items }) => `${title}\n${items.map((item) => `- ${item}`).join('\n')}`)
       .join('\n\n');
     return { text, isHelp: false, readIds: memory.map(({ id }) => id) };

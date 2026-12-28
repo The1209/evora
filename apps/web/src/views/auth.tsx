@@ -6,7 +6,6 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { NEW_PASSWORD_ERROR, NEW_PASSWORD_HINT, PasswordField } from '@/components/password-field';
 import {
   login,
-  openDemo,
   register,
   type AccountError,
   type AccountField,
@@ -56,11 +55,6 @@ function AuthForm({
         </Button>
       </form>
       <div className="mt-6 text-sm">{footer}</div>
-      <div className="mt-6 border-t border-line pt-6">
-        <Button variant="secondary" className="w-full" onClick={openDemo}>
-          Voir la démonstration sans compte
-        </Button>
-      </div>
     </>
   );
 }

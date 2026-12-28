@@ -70,27 +70,27 @@ describe('toCsv', () => {
 });
 
 describe('état enregistré', () => {
-  it.each([null, '', '{', '[]', '"texte"', 'null'])('repart de zéro si illisible : %s', (raw) => {
-    expect(parseState(raw)).toEqual(INITIAL_STATE);
+  it.each([null, undefined, [], 'texte', 3])('repart de zéro si illisible : %s', (stored) => {
+    expect(parseState(stored)).toEqual(INITIAL_STATE);
   });
 
   it('garde les champs valides et remplace les autres', () => {
-    const state = parseState(
-      JSON.stringify({
-        settings: {
-          units: 'imperial',
-          keyMetrics: 'x',
-          widgets: [{ id: 'goals', isVisible: false, isWide: true }, { id: 'inconnu' }, null],
-          notifications: { report: false },
-        },
-        entries: { meals: {}, water: [{ id: 'user-1', date: '2026-01-01', ml: 250 }] },
-      }),
-    );
+    const state = parseState({
+      settings: {
+        profile: { birthDate: '1991-04-18', sex: 'male', heightCm: '181' },
+        units: 'imperial',
+        keyMetrics: 'x',
+        widgets: [{ id: 'goals', isVisible: false, isWide: true }, { id: 'inconnu' }, null],
+        notifications: { report: false },
+      },
+      entries: { meals: {}, water: [{ id: 'user-1', date: '2026-01-01', ml: 250 }] },
+    });
+    expect(state.settings.profile).toBeNull();
     expect(state.settings.units).toBe('imperial');
     expect(state.settings.keyMetrics).toEqual(DEFAULT_SETTINGS.keyMetrics);
     expect(state.settings.widgets[0]).toMatchObject({ id: 'goals', isVisible: false });
     expect(state.settings.widgets).toHaveLength(DEFAULT_SETTINGS.widgets.length);
-    expect(state.settings.notifications).toMatchObject({ report: false, sync: true });
+    expect(state.settings.notifications).toMatchObject({ report: false, goal: true });
     expect(state.entries.meals).toEqual([]);
     expect(state.entries.water).toHaveLength(1);
   });

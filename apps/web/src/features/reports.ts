@@ -39,6 +39,12 @@ export interface DayReport {
   missing: string[];
 }
 
+/** Sans habitude établie, « rien à signaler » serait trompeur. */
+export const hasComparison = (report: DayReport) =>
+  report.facts.some((fact) => fact.status !== 'unknown');
+export const NO_COMPARISON =
+  'Pas assez de mesures pour comparer : il faut au moins 14 jours d’historique.';
+
 export function describeFact(health: Health, metric: MetricId, date: DayKey): ReportFact {
   const value = valueOn(health, metric, date);
   const reference = baseline(health, metric, date);
@@ -118,7 +124,7 @@ export function morningReport(health: Health, date: DayKey, format: Formatter): 
     date,
     headline: recovery
       ? RECOVERY_TEXT[recovery.level].headline
-      : 'Récupération non estimable aujourd’hui',
+      : 'Récupération non estimable ce jour',
     facts,
     positives,
     cautions,

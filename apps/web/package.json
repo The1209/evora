@@ -13,7 +13,7 @@
     "@fontsource-variable/hanken-grotesk": "6.0.1",
     "@health/analytics": "workspace:*",
     "@health/connectors": "workspace:*",
-    "@health/demo-data": "workspace:*",
+    "@health/imports": "workspace:*",
     "@health/types": "workspace:*",
     "@health/ui": "workspace:*",
     "lucide-react": "1.96.0",
@@ -22,6 +22,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@health/test-data": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

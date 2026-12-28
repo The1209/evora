@@ -44,11 +44,11 @@ function Calendar() {
       key: monday,
       month: firstOfMonth ? formatDay.monthShort(firstOfMonth).slice(0, 4) : null,
       days: days.map((day) => {
-        const load = loads.get(day) ?? 0;
+        const load = loads.get(day) ?? null;
         return {
           key: day,
-          label: `${formatDay.long(day)} : ${load ? `charge ${load}` : 'repos'}`,
-          level: day > today ? null : load === 0 ? 0 : Math.min(5, 1 + Math.floor(load / 60)),
+          label: `${formatDay.long(day)} : ${load === null ? 'non mesuré' : load ? `charge ${load}` : 'repos'}`,
+          level: day > today ? null : !load ? 0 : Math.min(5, 1 + Math.floor(load / 60)),
         };
       }),
     };

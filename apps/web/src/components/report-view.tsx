@@ -2,8 +2,13 @@
 
 import { Card, CardHeader, DataTable, Notice } from '@health/ui';
 import { useHealth } from '@/data/provider';
-import { METRICS } from '@/features/metrics';
-import { REPORT_RULES_VERSION, type DayReport } from '@/features/reports';
+import { METRICS, metricSource } from '@/features/metrics';
+import {
+  REPORT_RULES_VERSION,
+  type DayReport,
+  hasComparison,
+  NO_COMPARISON,
+} from '@/features/reports';
 import { formatDay } from '@/lib/format';
 
 const STATUS_TEXT = {
@@ -32,7 +37,8 @@ function TextList({ title, items, empty }: { title: string; items: string[]; emp
 }
 
 export function ReportView({ report, title }: { report: DayReport; title: string }) {
-  const { format } = useHealth();
+  const { health, format } = useHealth();
+  const canCompare = hasComparison(report);
   return (
     <Card>
       <CardHeader title={title} description={formatDay.long(report.date)} />
@@ -43,12 +49,12 @@ export function ReportView({ report, title }: { report: DayReport; title: string
         <TextList
           title="Points positifs"
           items={report.positives}
-          empty="Rien de notable par rapport à vos habitudes."
+          empty={canCompare ? 'Rien de notable par rapport à vos habitudes.' : NO_COMPARISON}
         />
         <TextList
           title="Points de vigilance"
           items={report.cautions}
-          empty="Aucun point de vigilance détecté."
+          empty={canCompare ? 'Aucun point de vigilance détecté.' : NO_COMPARISON}
         />
         <TextList title="Conseils" items={report.advice} empty="Aucun conseil particulier." />
       </div>
@@ -85,7 +91,11 @@ export function ReportView({ report, title }: { report: DayReport; title: string
                     : 'Non établie',
               },
               { key: 'status', header: 'Lecture', cell: (fact) => STATUS_TEXT[fact.status] },
-              { key: 'source', header: 'Source', cell: (fact) => METRICS[fact.metric].source },
+              {
+                key: 'source',
+                header: 'Source',
+                cell: (fact) => metricSource(health, fact.metric),
+              },
             ]}
           />
           <p className="mt-3 text-xs text-muted">

@@ -24,11 +24,10 @@ import {
 import { Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/page-header';
-import { isUserEntry } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { formatDay, formatNumber } from '@/lib/format';
-import { parseNumber } from '@/lib/parse';
+import { parseNumber, searchable } from '@/lib/parse';
 
 const CARE_LABELS: Record<CareItem['kind'], string> = {
   treatment: 'Traitement',
@@ -49,32 +48,119 @@ function isOutside(result: LabResult) {
 function referenceText({ referenceLow: low, referenceHigh: high, unit }: LabResult) {
   if (low !== null && high !== null)
     return `${formatNumber(low, low % 1 ? 1 : 0)} à ${formatNumber(high, high % 1 ? 1 : 0)} ${unit}`;
+  if (low === null && high === null) return 'non indiquée';
   return high !== null
     ? `Moins de ${formatNumber(high, 1)} ${unit}`
     : `Plus de ${formatNumber(low!, 1)} ${unit}`;
 }
 
+function LabForm({ onClose }: { onClose: () => void }) {
+  const { health } = useHealth();
+  const toast = useToast();
+  const [errors, setErrors] = useState<{ label?: string; value?: string; reference?: string }>({});
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const read = (key: string) => String(form.get(key) ?? '').trim();
+    const label = read('label');
+    const value = parseNumber(read('value'));
+    const [low, high] = [read('low'), read('high')].map((text) =>
+      text ? parseNumber(text) : null,
+    ) as [number | null, number | null];
+    const isReferenceInvalid =
+      (read('low') && low === null) ||
+      (read('high') && high === null) ||
+      (low !== null && high !== null && low > high);
+    const next = {
+      label: label ? undefined : 'Indiquez le nom de l’analyse.',
+      value: value === null || value < 0 ? 'Indiquez un nombre positif.' : undefined,
+      reference: isReferenceInvalid ? 'Vérifiez les bornes de l’intervalle.' : undefined,
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) return;
+    const result: LabResult = {
+      id: createId(),
+      marker: searchable(label),
+      label,
+      value: value!,
+      unit: read('unit'),
+      referenceLow: low,
+      referenceHigh: high,
+      date: read('date') || health.today,
+      laboratory: read('laboratory'),
+    };
+    updateEntries((current) => ({ labResults: [...current.labResults, result] }));
+    toast('Résultat enregistré');
+    onClose();
+  };
+  return (
+    <form onSubmit={submit} className="space-y-4" noValidate>
+      <TextField
+        label="Analyse"
+        name="label"
+        maxLength={80}
+        error={errors.label}
+        hint="Comme sur le compte rendu : Ferritine, Glycémie à jeun…"
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <TextField label="Valeur" name="value" inputMode="decimal" error={errors.value} />
+        <TextField label="Unité" name="unit" maxLength={20} hint="µg/L, g/L…" />
+        <TextField label="Référence basse" name="low" inputMode="decimal" />
+        <TextField label="Référence haute" name="high" inputMode="decimal" />
+      </div>
+      {errors.reference && <Notice tone="danger">{errors.reference}</Notice>}
+      <div className="grid grid-cols-2 gap-3">
+        <TextField
+          label="Date du prélèvement"
+          name="date"
+          type="date"
+          defaultValue={health.today}
+          max={health.today}
+        />
+        <TextField label="Laboratoire" name="laboratory" maxLength={80} />
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit">Enregistrer</Button>
+      </div>
+    </form>
+  );
+}
+
 function LabsTab() {
   const { health } = useHealth();
-  const [selected, setSelected] = useState(health.labResults[0]?.marker);
-  const latestDate = health.labResults
-    .map((result) => result.date)
-    .sort()
-    .at(-1);
-  const latest = health.labResults.filter((result) => result.date === latestDate);
-  const current = latest.find((result) => result.marker === selected);
+  const toast = useToast();
+  const [selected, setSelected] = useState<string>();
+  const [isAdding, setIsAdding] = useState(false);
+  // Résultats triés par date : le dernier de chaque marqueur l'emporte.
+  const latest = [
+    ...new Map(health.labResults.map((result) => [result.marker, result])).values(),
+  ].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+  const current = latest.find((result) => result.marker === selected) ?? latest[0];
+  const addButton = (
+    <Button size="sm" onClick={() => setIsAdding(true)}>
+      <Plus className="size-4" aria-hidden />
+      Ajouter
+    </Button>
+  );
+  const dialog = (
+    <Dialog title="Ajouter un résultat" isOpen={isAdding} onClose={() => setIsAdding(false)}>
+      <LabForm onClose={() => setIsAdding(false)} />
+    </Dialog>
+  );
   if (!current) {
     return (
       <Card>
-        <EmptyState title="Aucune analyse">
-          L’import de comptes rendus arrivera en version 0.4.
+        <EmptyState title="Aucune analyse" action={addButton}>
+          Recopiez les résultats de votre compte rendu. La lecture automatique des PDF viendra plus
+          tard.
         </EmptyState>
+        {dialog}
       </Card>
     );
   }
   // Seuls des résultats de même unité sont comparables.
   const history = health.labResults
-    .filter((result) => result.marker === selected && result.unit === current.unit)
+    .filter((result) => result.marker === current.marker && result.unit === current.unit)
     .sort((a, b) => a.date.localeCompare(b.date));
   const bound =
     current.referenceHigh !== null &&
@@ -86,18 +172,20 @@ function LabsTab() {
       <Card>
         <CardHeader
           title="Derniers résultats"
-          description={`Prélèvement du ${formatDay.medium(current.date)}, ${current.laboratory.toLowerCase()}`}
+          description="Le plus récent de chaque analyse"
+          action={addButton}
         />
+        {dialog}
         <ul className="-mx-2">
           {latest.map((result) => (
             <li key={result.marker}>
               <button
                 type="button"
-                aria-pressed={result.marker === selected}
+                aria-pressed={result.marker === current.marker}
                 onClick={() => setSelected(result.marker)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-control px-2 py-2.5 text-left text-sm hover:bg-canvas',
-                  result.marker === selected && 'bg-sage-soft',
+                  result.marker === current.marker && 'bg-sage-soft',
                 )}
               >
                 <span className="min-w-0 flex-1">
@@ -114,13 +202,30 @@ function LabsTab() {
         </ul>
       </Card>
       <Card>
-        <CardHeader title={current.label} description={current.category} />
+        <CardHeader
+          title={current.label}
+          description={[formatDay.medium(current.date), current.laboratory]
+            .filter(Boolean)
+            .join(', ')}
+          action={
+            <IconButton
+              label={`Supprimer : ${current.label} du ${formatDay.medium(current.date)}`}
+              onClick={() => {
+                updateEntries((entries) => ({
+                  labResults: entries.labResults.filter((item) => item.id !== current.id),
+                }));
+                toast('Résultat supprimé');
+              }}
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </IconButton>
+          }
+        />
         <Metric
           value={formatNumber(current.value, digits(current))}
           unit={current.unit}
           size="lg"
         />
-        <p className="mt-3 text-sm">{current.explanation}</p>
         <div className="mt-5">
           <TimeChart
             description={`Historique : ${current.label}`}
@@ -144,14 +249,7 @@ function LabsTab() {
         </div>
         <div className="mt-4">
           <DataList
-            items={[
-              { label: 'Intervalle du laboratoire', value: referenceText(current) },
-              {
-                label: 'Document source',
-                value: current.documentName,
-                hint: 'Fictif, non consultable',
-              },
-            ]}
+            items={[{ label: 'Intervalle du laboratoire', value: referenceText(current) }]}
           />
         </div>
       </Card>
@@ -311,18 +409,16 @@ function JournalTab() {
                 {symptom.notes && <p className="mt-1">{symptom.notes}</p>}
               </div>
               <span className="whitespace-nowrap">Intensité {symptom.intensity} sur 5</span>
-              {isUserEntry(symptom) && (
-                <IconButton
-                  label={`Supprimer : ${symptom.type}`}
-                  onClick={() =>
-                    updateEntries((current) => ({
-                      symptoms: current.symptoms.filter((item) => item.id !== symptom.id),
-                    }))
-                  }
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </IconButton>
-              )}
+              <IconButton
+                label={`Supprimer : ${symptom.type}`}
+                onClick={() =>
+                  updateEntries((current) => ({
+                    symptoms: current.symptoms.filter((item) => item.id !== symptom.id),
+                  }))
+                }
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </IconButton>
             </li>
           ))}
         </ul>
@@ -361,18 +457,16 @@ function CareTab() {
                 </p>
               </div>
               <Badge>{CARE_LABELS[item.kind]}</Badge>
-              {isUserEntry(item) && (
-                <IconButton
-                  label={`Supprimer : ${item.title}`}
-                  onClick={() =>
-                    updateEntries((current) => ({
-                      care: current.care.filter((entry) => entry.id !== item.id),
-                    }))
-                  }
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </IconButton>
-              )}
+              <IconButton
+                label={`Supprimer : ${item.title}`}
+                onClick={() =>
+                  updateEntries((current) => ({
+                    care: current.care.filter((entry) => entry.id !== item.id),
+                  }))
+                }
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </IconButton>
             </li>
           ))}
         </ul>
@@ -386,32 +480,113 @@ function CareTab() {
   );
 }
 
+function PressureForm({ onClose }: { onClose: () => void }) {
+  const { health } = useHealth();
+  const toast = useToast();
+  const [error, setError] = useState<string>();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const systolic = parseNumber(String(form.get('systolic')));
+    const diastolic = parseNumber(String(form.get('diastolic')));
+    if (!systolic || !diastolic || systolic > 300 || diastolic < 20 || diastolic >= systolic) {
+      setError(
+        'Indiquez les deux valeurs en mmHg, la plus haute en premier : 120 et 80, pas 12/8.',
+      );
+      return;
+    }
+    const measure = {
+      id: createId(),
+      date: String(form.get('date')) || health.today,
+      systolic,
+      diastolic,
+    };
+    updateEntries((current) => ({ bloodPressure: [...current.bloodPressure, measure] }));
+    toast('Tension enregistrée');
+    onClose();
+  };
+  return (
+    <form onSubmit={submit} className="space-y-4" noValidate>
+      <TextField
+        label="Date"
+        name="date"
+        type="date"
+        defaultValue={health.today}
+        max={health.today}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <TextField label="Systolique (mmHg)" name="systolic" inputMode="numeric" />
+        <TextField label="Diastolique (mmHg)" name="diastolic" inputMode="numeric" />
+      </div>
+      {error && <Notice tone="danger">{error}</Notice>}
+      <div className="flex justify-end">
+        <Button type="submit">Enregistrer</Button>
+      </div>
+    </form>
+  );
+}
+
 function PressureTab() {
   const { health } = useHealth();
+  const [isAdding, setIsAdding] = useState(false);
+  const add = (
+    <Button size="sm" onClick={() => setIsAdding(true)}>
+      <Plus className="size-4" aria-hidden />
+      Ajouter
+    </Button>
+  );
   return (
     <Card>
-      <CardHeader
-        title="Tension artérielle"
-        description="Une mesure par semaine, 6 derniers mois"
-      />
-      <TimeChart
-        description="Tension artérielle systolique et diastolique"
-        rows={health.bloodPressure.map((item) => ({
-          label: formatDay.medium(item.date),
-          tick: formatDay.short(item.date),
-          values: { systolic: item.systolic, diastolic: item.diastolic },
-        }))}
-        series={[
-          { key: 'systolic', label: 'Systolique', color: SERIES_COLORS[0], type: 'line' },
-          { key: 'diastolic', label: 'Diastolique', color: SERIES_COLORS[1], type: 'line' },
-        ]}
-        format={(value) => `${formatNumber(value)} mmHg`}
-        formatTick={(value) => formatNumber(value)}
-        height={280}
-      />
-      <p className="mt-4 text-sm text-muted">
-        Aucune température enregistrée. La saisie de ces mesures arrivera en version 0.4.
-      </p>
+      {health.bloodPressure.length ? (
+        <>
+          <CardHeader title="Tension artérielle" action={add} />
+          <TimeChart
+            description="Tension artérielle systolique et diastolique"
+            rows={health.bloodPressure.map((item) => ({
+              label: formatDay.medium(item.date),
+              tick: formatDay.short(item.date),
+              values: { systolic: item.systolic, diastolic: item.diastolic },
+            }))}
+            series={[
+              { key: 'systolic', label: 'Systolique', color: SERIES_COLORS[0], type: 'line' },
+              { key: 'diastolic', label: 'Diastolique', color: SERIES_COLORS[1], type: 'line' },
+            ]}
+            format={(value) => `${formatNumber(value)} mmHg`}
+            formatTick={(value) => formatNumber(value)}
+            height={280}
+          />
+          <ul className="mt-5 divide-y divide-line text-sm">
+            {health.bloodPressure
+              .slice(-5)
+              .reverse()
+              .map((item) => (
+                <li key={item.id} className="flex items-center gap-3 py-1.5">
+                  <span className="flex-1">{formatDay.medium(item.date)}</span>
+                  <span className="font-semibold tabular-nums">
+                    {item.systolic} / {item.diastolic} mmHg
+                  </span>
+                  <IconButton
+                    label={`Supprimer la tension du ${formatDay.medium(item.date)}`}
+                    onClick={() =>
+                      updateEntries((current) => ({
+                        bloodPressure: current.bloodPressure.filter(({ id }) => id !== item.id),
+                      }))
+                    }
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </IconButton>
+                </li>
+              ))}
+          </ul>
+        </>
+      ) : (
+        <EmptyState title="Aucune tension enregistrée" action={add}>
+          Notez les deux valeurs affichées par votre tensiomètre.
+        </EmptyState>
+      )}
+      <Dialog title="Ajouter une tension" isOpen={isAdding} onClose={() => setIsAdding(false)}>
+        <PressureForm onClose={() => setIsAdding(false)} />
+      </Dialog>
     </Card>
   );
 }
@@ -433,10 +608,6 @@ export function MedicalView() {
       >
         <SegmentedControl label="Rubrique" value={tab} options={[...TABS]} onChange={setTab} />
       </PageHeader>
-      <Notice tone="caution" title="N’enregistrez pas de vraies données médicales pour l’instant">
-        Cette version n’a ni compte ni chiffrement. L’import de documents reste fermé jusqu’à la
-        mise en place d’un stockage sécurisé.
-      </Notice>
       {tab === 'labs' && <LabsTab />}
       {tab === 'journal' && <JournalTab />}
       {tab === 'care' && <CareTab />}

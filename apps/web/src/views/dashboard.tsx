@@ -25,13 +25,13 @@ import { MetricChart } from '@/components/metric-chart';
 import { MetricTile } from '@/components/metric-tile';
 import { HeaderActions } from '@/components/page-header';
 import { PhotoBanner } from '@/components/photo-banner';
-import { WaterButtons } from '@/components/water-buttons';
+import { WaterButtons } from '@/components/quick-add';
 import { useHealth } from '@/data/provider';
 import type { WidgetId } from '@/data/settings';
 import { evaluateGoal } from '@/features/goals';
 import { valueOn } from '@/features/metrics';
-import { morningReport } from '@/features/reports';
-import { formatDay, formatMinutes, formatNumber, greeting } from '@/lib/format';
+import { hasComparison, morningReport, NO_COMPARISON } from '@/features/reports';
+import { formatDay, formatMinutes, formatNumber, greeting, SOURCE_LABELS } from '@/lib/format';
 import { sleepSegments } from '@/lib/sleep';
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
@@ -125,7 +125,11 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
                   ? report.cautions
                   : report.positives.length
                     ? report.positives
-                    : ['Vos mesures sont conformes à vos habitudes.']
+                    : [
+                        hasComparison(report)
+                          ? 'Vos mesures sont conformes à vos habitudes.'
+                          : NO_COMPARISON,
+                      ]
                 ).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -155,7 +159,11 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
             ]}
           />
           <p className="mt-4 text-sm text-muted">
-            {activities.length ? 'Séance du jour' : 'Aucune séance ce jour. Dernière séance :'}
+            {activities.length
+              ? 'Séance du jour'
+              : latest
+                ? 'Aucune séance ce jour. Dernière séance :'
+                : 'Aucune séance enregistrée.'}
           </p>
           {(activities.length ? activities : latest ? [latest] : []).map((activity) => (
             <ActivityRow key={activity.id} activity={activity} format={format} />
@@ -182,7 +190,7 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
               <SegmentBar segments={sleepSegments(night)} />
             </>
           ) : (
-            <EmptyState title="Nuit non mesurée">La montre n’a transmis aucune donnée.</EmptyState>
+            <EmptyState title="Nuit non mesurée">Aucune source n’a fourni cette nuit.</EmptyState>
           )}
         </>
       );
@@ -274,7 +282,9 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
                   },
                 ]}
               />
-              <p className="mt-3 text-xs text-muted">RENPHO, {formatDay.medium(latest.date)}</p>
+              <p className="mt-3 text-xs text-muted">
+                {SOURCE_LABELS[latest.source]}, {formatDay.medium(latest.date)}
+              </p>
             </>
           ) : (
             <EmptyState title="Aucune pesée" />
@@ -406,6 +416,22 @@ export function DashboardView() {
           <DateNavigation date={date} />
         </div>
       </PhotoBanner>
+
+      {!health.connections.length && (
+        <Card>
+          <EmptyState
+            title="Importez vos premières mesures"
+            action={
+              <Link href="/sources/ajouter" className={buttonClass()}>
+                Importer mes données
+              </Link>
+            }
+          >
+            Garmin, Apple Santé, RENPHO ou Strava : déposez un export et ce tableau se remplit. Vous
+            pouvez aussi tout saisir à la main.
+          </EmptyState>
+        </Card>
+      )}
 
       <section
         aria-label="Indicateurs principaux"

@@ -17,7 +17,10 @@ export default defineConfig([
   {
     settings: { next: { rootDir: 'apps/web' }, react: { version: '19' } },
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-console': 'error',
       // Règle propre au Pages Router, non utilisé ici.
@@ -26,7 +29,7 @@ export default defineConfig([
   },
   {
     // Les calculs doivent rester purs et indépendants de l'interface.
-    files: ['packages/{types,analytics,connectors,demo-data}/**/*.ts'],
+    files: ['packages/{types,analytics,connectors,test-data,imports}/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

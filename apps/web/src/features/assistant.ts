@@ -12,7 +12,7 @@ import type { Health } from '@/data/health';
 import { DATA_CATEGORIES, type DataCategory, type Settings } from '@/data/settings';
 import { formatDay, formatNumber, WEEKS_PER_MONTH, type Formatter } from '@/lib/format';
 import { findInsights, insightSentence } from './insights';
-import { baseline, comparableSeries, METRICS } from './metrics';
+import { baseline, comparableSeries, METRICS, metricSource } from './metrics';
 import { RECOVERY_TEXT } from './reports';
 
 export interface Answer {
@@ -61,8 +61,8 @@ function compare({ health, format }: Context, metrics: MetricId[], days: number)
   };
 }
 
-const sourcesOf = (metrics: MetricId[]) => [
-  ...new Set(metrics.map((metric) => METRICS[metric].source)),
+const sourcesOf = (health: Health, metrics: MetricId[]) => [
+  ...new Set(metrics.map((metric) => metricSource(health, metric))),
 ];
 
 export const QUESTIONS: AssistantQuestion[] = [
@@ -100,7 +100,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: { metric: 'hrv', days: 42 },
         links: [{ href: '/recuperation', label: 'Voir la récupération' }],
         period,
-        sources: sourcesOf(metrics),
+        sources: sourcesOf(context.health, metrics),
       };
     },
   },
@@ -123,7 +123,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: { metric: 'recovery', days: 28 },
         links: [{ href: '/recuperation', label: 'Voir le détail du calcul' }],
         period: `Nuit du ${formatDay.medium(health.today)}, comparée aux 42 jours précédents`,
-        sources: sourcesOf(['hrv', 'recovery']),
+        sources: sourcesOf(health, ['hrv', 'recovery']),
       };
     },
   },
@@ -178,7 +178,7 @@ export const QUESTIONS: AssistantQuestion[] = [
           label: `${run.title}, ${formatDay.short(run.date)}`,
         })),
         period: `${range(addDays(today, -60), today)}, comparé aux deux mois précédents`,
-        sources: ['Garmin'],
+        sources: sourcesOf(health, ['distance']),
       };
     },
   },
@@ -204,7 +204,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: { metric: 'muscleMass', days: 90 },
         links: [{ href: '/composition', label: 'Voir la composition corporelle' }],
         period: range(from, health.today),
-        sources: ['RENPHO'],
+        sources: sourcesOf(health, ['muscleMass']),
       };
     },
   },
@@ -227,7 +227,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: null,
         links: [{ href: '/bilan?vue=relations', label: 'Voir le détail des relations' }],
         period: range(addDays(health.today, -364), health.today),
-        sources: ['Garmin', 'Saisie manuelle'],
+        sources: sourcesOf(health, ['sleepDuration', 'hrv', 'alcohol']),
       };
     },
   },
@@ -276,7 +276,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: null,
         links: [{ href: '/nutrition', label: 'Ouvrir le journal alimentaire' }],
         period: `Repas saisis le ${formatDay.medium(health.today)}`,
-        sources: ['Saisie manuelle', 'RENPHO'],
+        sources: sourcesOf(health, ['protein', 'weight']),
       };
     },
   },
@@ -297,9 +297,11 @@ export const QUESTIONS: AssistantQuestion[] = [
       );
       return {
         paragraphs: [
-          outside.length
-            ? `Hors de l’intervalle du laboratoire : ${outside.map((result) => result.label).join(', ')}. Un écart isolé ne suffit pas à conclure.`
-            : `Les ${results.length} résultats sont dans les intervalles indiqués par le laboratoire.`,
+          !results.length
+            ? 'Aucune analyse n’est enregistrée. Ajoutez vos résultats dans Santé & Analyses.'
+            : outside.length
+              ? `Hors de l’intervalle du laboratoire : ${outside.map((result) => result.label).join(', ')}. Un écart isolé ne suffit pas à conclure.`
+              : `Aucun des ${results.length} résultats ne sort des intervalles saisis.`,
           'Seul un médecin peut les interpréter avec vos antécédents et vos symptômes.',
         ],
         table: results.map((result) => ({
@@ -310,7 +312,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: null,
         links: [{ href: '/sante', label: 'Voir l’historique des marqueurs' }],
         period: date ? `Prélèvement du ${formatDay.medium(date)}` : 'Aucun prélèvement',
-        sources: ['Laboratoire'],
+        sources: ['Saisie manuelle'],
       };
     },
   },
@@ -339,7 +341,7 @@ export const QUESTIONS: AssistantQuestion[] = [
         chart: { metric: 'weight', days: 180 },
         links: [{ href: '/evolutions', label: 'Explorer les évolutions' }],
         period,
-        sources: sourcesOf(metrics),
+        sources: sourcesOf(context.health, metrics),
       };
     },
   },

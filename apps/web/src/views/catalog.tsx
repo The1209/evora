@@ -13,14 +13,15 @@ import {
   Badge,
   Button,
   Card,
+  cn,
   DataList,
   Dialog,
   EmptyState,
-  Notice,
   SearchField,
   SelectField,
 } from '@health/ui';
 import { useState } from 'react';
+import { ImportCard } from '@/components/import-card';
 import { PageHeader } from '@/components/page-header';
 import { SourceMark } from '@/components/source-status';
 
@@ -35,17 +36,18 @@ export function CatalogView() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ConnectorCategory | 'all'>('all');
   const [selected, setSelected] = useState<ConnectorDefinition | null>(null);
-  const results = searchConnectors(query, category);
+  // Ce qui fonctionne aujourd'hui passe avant ce qui est prévu.
+  const results = searchConnectors(query, category).sort(
+    (a, b) => Number(b.availability === 'available') - Number(a.availability === 'available'),
+  );
   return (
     <>
       <PageHeader
-        title="Ajouter une source"
+        title="Importer des données"
         back={{ href: '/sources', label: 'Sources de données' }}
       />
-      <Notice tone="caution" title="Aucune connexion n’est encore possible">
-        Ce catalogue présente les intégrations envisagées et leurs conditions d’accès. Les premiers
-        imports de fichiers sont prévus en version 0.2.
-      </Notice>
+      <ImportCard />
+      <h2 className="pt-4 text-xl font-semibold tracking-tight">D’où viennent vos données ?</h2>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_260px] sm:items-end">
         <SearchField
           label="Rechercher un service ou une donnée"
@@ -85,13 +87,13 @@ export function CatalogView() {
               <p className="mt-3 text-sm">{connector.description}</p>
               <p className="mt-1 mb-4 text-sm text-muted">{connector.data.join(', ')}</p>
               <Button
-                variant="secondary"
+                variant={connector.guide ? 'primary' : 'secondary'}
                 size="sm"
                 className="mt-auto self-start"
-                aria-label={`Conditions d’accès : ${connector.name}`}
+                aria-label={`${connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'} : ${connector.name}`}
                 onClick={() => setSelected(connector)}
               >
-                Conditions d’accès
+                {connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'}
               </Button>
             </li>
           ))}
@@ -121,13 +123,22 @@ export function CatalogView() {
       >
         {selected && (
           <div className="space-y-4 text-sm">
-            <p>{selected.constraint}</p>
+            {selected.guide && (
+              <ol className="list-decimal space-y-2 pl-5">
+                {selected.guide.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            )}
+            <p className={cn(selected.guide && 'text-muted')}>{selected.constraint}</p>
             {selected.alternative && <p>Autre possibilité : {selected.alternative}</p>}
             <DataList
               items={[
                 { label: 'Statut', value: AVAILABILITY_LABELS[selected.availability] },
                 { label: 'Connexion', value: METHOD_LABELS[selected.method] },
-                { label: 'Version visée', value: selected.targetVersion ?? 'Non planifiée' },
+                ...(selected.guide
+                  ? []
+                  : [{ label: 'Version visée', value: selected.targetVersion ?? 'Non planifiée' }]),
                 {
                   label: 'Conditions recherchées',
                   value: selected.isVerified ? 'Oui, décembre 2026' : 'Pas encore',

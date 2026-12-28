@@ -1,15 +1,17 @@
 'use client';
 
+import { dayKeyInTimeZone } from '@health/analytics';
 import { cn, IconButton, useToast } from '@health/ui';
-import { LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
+import { LogOut, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BRAND } from '@/config/brand';
 import { logout, useAccount } from '@/data/account';
 import { updateSettings, useHealth } from '@/data/provider';
+import { formatDay, SOURCE_LABELS } from '@/lib/format';
 import { BrandMark } from './brand-mark';
 import { isActive, MAIN_NAV, type NavItem } from './navigation';
-import { SourceMark, STATUS_LABELS, StatusDot } from './source-status';
+import { SourceMark } from './source-status';
 
 function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean }) {
   const active = isActive(usePathname(), item.href);
@@ -37,14 +39,6 @@ function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean })
 function AccountAction({ isCollapsed }: { isCollapsed: boolean }) {
   const account = useAccount();
   const toast = useToast();
-  if (!account) {
-    return (
-      <NavLink
-        item={{ href: '/connexion', label: 'Se connecter', icon: LogIn }}
-        isCollapsed={isCollapsed}
-      />
-    );
-  }
   return (
     <button
       type="button"
@@ -125,27 +119,27 @@ export function Sidebar() {
             </Link>
           </div>
           <ul className="space-y-0.5">
-            {health.connections.map((source) => (
-              <li key={source.connectorId}>
+            {health.connections.map(({ source, lastImportAt }) => (
+              <li key={source}>
                 <Link
-                  href={`/sources/${source.connectorId}`}
-                  title={`${source.label} : ${STATUS_LABELS[source.status]}${source.lastSyncAt ? `, ${format.dateTime(source.lastSyncAt)}` : ''}`}
+                  href={`/sources/${source}`}
+                  title={`${SOURCE_LABELS[source]} : importé le ${format.dateTime(lastImportAt)}`}
                   className={cn(
                     'flex items-center gap-2.5 rounded-control px-3 py-1.5 hover:bg-canvas',
                     isCollapsed && 'justify-center px-0',
                   )}
                 >
-                  <SourceMark id={source.connectorId} size="sm" />
+                  <SourceMark id={source} size="sm" />
                   {isCollapsed ? (
                     <span className="sr-only">
-                      {source.label}, {STATUS_LABELS[source.status]}
+                      {SOURCE_LABELS[source]}, importé le {format.dateTime(lastImportAt)}
                     </span>
                   ) : (
                     <span className="min-w-0 flex-1 text-sm">
-                      <span className="block truncate">{source.label}</span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted">
-                        <StatusDot status={source.status} />
-                        {STATUS_LABELS[source.status]}
+                      <span className="block truncate">{SOURCE_LABELS[source]}</span>
+                      <span className="block text-xs text-muted">
+                        Importé le{' '}
+                        {formatDay.short(dayKeyInTimeZone(lastImportAt, health.profile.timeZone))}
                       </span>
                     </span>
                   )}

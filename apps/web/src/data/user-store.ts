@@ -1,9 +1,17 @@
+import { callApi } from './api';
 import { EMPTY_ENTRIES, type UserEntries } from './health';
-import { DEFAULT_SETTINGS, WIDGETS, type Settings, type WidgetId } from './settings';
+import { DEFAULT_SETTINGS, parseProfile, WIDGETS, type Settings, type WidgetId } from './settings';
 
-/** Persistance locale provisoire, en attendant l'enregistrement des saisies par l'API. */
-const DEMO_KEY = 'health-platform:v1';
-let storageKey = DEMO_KEY;
+/** Avant l'enregistrement dans le compte, les saisies vivaient dans le navigateur sous cette clé. */
+const legacyKey = (accountId: string) => `health-platform:v1:${accountId}`;
+const SAVE_DELAY = 150;
+const RETRY_DELAY = 5000;
+
+/** Saisies telles que l'API les conserve. `revision` 0 : rien n'a encore été enregistré. */
+export interface StoredState {
+  revision: number;
+  data: unknown;
+}
 
 export interface UserState {
   entries: UserEntries;
@@ -32,14 +40,8 @@ function restore<T extends object>(defaults: T, stored: unknown): T {
   return result;
 }
 
-export function parseState(raw: string | null): UserState {
-  if (!raw) return INITIAL_STATE;
-  let stored: unknown;
-  try {
-    stored = JSON.parse(raw);
-  } catch {
-    return INITIAL_STATE;
-  }
+/** Relit des saisies enregistrées par cette version ou une plus ancienne. */
+export function parseState(stored: unknown): UserState {
   if (!isRecord(stored)) return INITIAL_STATE;
   const settings = restore(DEFAULT_SETTINGS, stored.settings);
   const known = settings.widgets.filter((widget) => widget?.id in WIDGETS);
@@ -50,6 +52,7 @@ export function parseState(raw: string | null): UserState {
     entries: restore(EMPTY_ENTRIES, stored.entries),
     settings: {
       ...settings,
+      profile: parseProfile(isRecord(stored.settings) ? stored.settings.profile : null),
       widgets: [...known, ...missing],
       notifications: { ...DEFAULT_SETTINGS.notifications, ...settings.notifications },
       analysis: { ...DEFAULT_SETTINGS.analysis, ...settings.analysis },
@@ -57,62 +60,101 @@ export function parseState(raw: string | null): UserState {
   };
 }
 
-let state: UserState | null = null;
-let storageFailed = false;
+type Change = (current: UserState) => UserState;
+
+let state = INITIAL_STATE;
+let revision = 0;
+/** Modifications pas encore confirmées par l'API, rejouées si un autre appareil a écrit entre-temps. */
+let pending: Change[] = [];
+let isSaving = false;
+let hasFailed = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
+function schedule(delay: number) {
+  clearTimeout(timer);
+  timer = setTimeout(() => void save(), delay);
+}
+
+async function save() {
+  if (isSaving || !pending.length) return;
+  isSaving = true;
+  const sent = pending.length;
+  const result = await callApi<{ revision: number }>('PUT', 'data/state', {
+    revision,
+    data: state,
+  });
+  isSaving = false;
+  if (result.isOk) {
+    revision = result.data.revision;
+    pending = pending.slice(sent);
+    hasFailed = false;
+    if (pending.length) schedule(SAVE_DELAY);
+  } else if (result.code === 'conflict') {
+    const latest = (result.body as { state: StoredState }).state;
+    revision = latest.revision;
+    state = pending.reduce((current, change) => change(current), parseState(latest.data));
+    schedule(0);
+  } else {
+    hasFailed = true;
+    schedule(RETRY_DELAY);
+  }
+  notify();
+}
+
 export const userStore = {
-  /** Sépare les saisies : deux comptes d'un même navigateur ne voient jamais celles de l'autre. */
-  open(accountId: string | null) {
-    storageKey = accountId ? `${DEMO_KEY}:${accountId}` : DEMO_KEY;
-    state = null;
+  /** Ouvre les saisies d'un compte, et y transfère celles restées dans ce navigateur. */
+  open(accountId: string, stored: StoredState) {
+    clearTimeout(timer);
+    pending = [];
+    hasFailed = false;
+    revision = stored.revision;
+    state = parseState(stored.data);
+    if (revision === 0) {
+      try {
+        const local = localStorage.getItem(legacyKey(accountId));
+        if (local) {
+          const transferred = parseState(JSON.parse(local));
+          // Effacées du navigateur seulement une fois présentes dans le compte.
+          const forget = userStore.subscribe(() => {
+            if (revision === 0) return;
+            forget();
+            localStorage.removeItem(legacyKey(accountId));
+          });
+          userStore.update(() => transferred);
+        }
+      } catch {
+        // Stockage local refusé ou illisible : il n'y a rien à transférer.
+      }
+    }
     notify();
   },
   subscribe(listener: () => void) {
     listeners.add(listener);
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== storageKey && event.key !== null) return;
-      state = parseState(event.newValue);
-      notify();
-    };
-    window.addEventListener('storage', onStorage);
     return () => {
       listeners.delete(listener);
-      window.removeEventListener('storage', onStorage);
     };
   },
-  getSnapshot(): UserState {
-    if (!state) {
-      try {
-        state = parseState(localStorage.getItem(storageKey));
-      } catch {
-        storageFailed = true;
-        state = INITIAL_STATE;
-      }
-    }
-    return state;
-  },
+  getSnapshot: () => state,
   getServerSnapshot: () => INITIAL_STATE,
-  update(change: (current: UserState) => UserState) {
-    state = change(userStore.getSnapshot());
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      storageFailed = false;
-    } catch {
-      storageFailed = true;
-    }
+  update(change: Change) {
+    state = change(state);
+    pending.push(change);
+    schedule(SAVE_DELAY);
     notify();
   },
-  hasStorageFailed: () => storageFailed,
+  /** Enregistre sans attendre, avant de quitter le compte. */
+  flush: () => save(),
+  /** Vrai si la dernière tentative d'enregistrement a échoué. */
+  hasSaveFailed: () => hasFailed,
+  hasUnsavedChanges: () => pending.length > 0,
+  /** Efface saisies et réglages, mais garde le profil dont dépendent les calculs. */
   clear() {
-    state = INITIAL_STATE;
-    try {
-      localStorage.removeItem(storageKey);
-    } catch {
-      storageFailed = true;
-    }
-    notify();
+    userStore.update((current) => ({
+      ...INITIAL_STATE,
+      settings: { ...INITIAL_STATE.settings, profile: current.settings.profile },
+    }));
   },
 };
 

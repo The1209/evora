@@ -9,8 +9,8 @@ import { buildNotifications } from '@/features/notifications';
 import { formatDay } from '@/lib/format';
 
 export function NotificationsView() {
-  const { health, entries, settings, format } = useHealth();
-  const items = buildNotifications(health, settings, format);
+  const { health, entries, settings } = useHealth();
+  const items = buildNotifications(health, settings);
   const read = new Set(entries.readNotifications);
   const unread = items.filter((item) => !read.has(item.id));
   // Seules les notifications encore affichées sont mémorisées : la liste ne grossit pas sans fin.

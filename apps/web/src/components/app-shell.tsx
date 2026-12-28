@@ -1,10 +1,12 @@
 'use client';
 
-import { Notice, Skeleton, ToastProvider } from '@health/ui';
+import { Card, Notice, Skeleton, ToastProvider } from '@health/ui';
 import type { ReactNode } from 'react';
 import { AccountProvider, useAccount } from '@/data/account';
-import { HealthProvider, useHealth } from '@/data/provider';
+import { HealthProvider, useHealth, useUserState } from '@/data/provider';
+import { BrandMark } from './brand-mark';
 import { MobileNav } from './mobile-nav';
+import { ProfileForm } from './profile-form';
 import { Sidebar } from './sidebar';
 
 function LoadingScreen() {
@@ -25,7 +27,7 @@ function LoadingScreen() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const { health, hasStorageFailed } = useHealth();
+  const { hasSaveFailed } = useHealth();
   return (
     <div className="flex min-h-dvh">
       <a
@@ -36,17 +38,11 @@ function Frame({ children }: { children: ReactNode }) {
       </a>
       <Sidebar />
       <div className="min-w-0 flex-1">
-        {health.isDemo && (
-          <p className="bg-caution-soft px-4 py-2 text-center text-sm text-caution-ink">
-            <strong className="font-semibold">Démonstration.</strong> Toutes les mesures sont
-            fictives. Vos saisies restent dans ce navigateur.
-          </p>
-        )}
         <main id="contenu" className="mx-auto max-w-7xl space-y-6 px-4 pt-6 pb-28 sm:px-8 lg:pb-12">
-          {hasStorageFailed && (
+          {hasSaveFailed && (
             <Notice tone="danger" title="Vos dernières saisies ne sont pas enregistrées">
-              Le navigateur refuse le stockage local. Elles seront perdues à la fermeture de cette
-              page.
+              Le service ne répond pas. Gardez cette page ouverte : un nouvel essai a lieu toutes
+              les cinq secondes.
             </Notice>
           )}
           {children}
@@ -57,10 +53,28 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
-  const account = useAccount();
+function Welcome({ firstName }: { firstName: string }) {
   return (
-    <HealthProvider fallback={<LoadingScreen />} accountName={account?.firstName ?? null}>
+    <main className="mx-auto max-w-lg px-4 py-10 sm:py-16">
+      <BrandMark className="mb-6 size-9 text-forest" />
+      <h1 className="text-3xl font-semibold tracking-tight">Bienvenue {firstName}</h1>
+      <p className="mt-2 mb-7 text-muted">
+        Quelques informations pour vos calculs. Elles restent dans votre compte et se modifient dans
+        les paramètres.
+      </p>
+      <Card>
+        <ProfileForm initial={null} submitLabel="Continuer" />
+      </Card>
+    </main>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  const { firstName } = useAccount();
+  const { profile } = useUserState().settings;
+  if (!profile) return <Welcome firstName={firstName} />;
+  return (
+    <HealthProvider accountName={firstName} profile={profile}>
       <Frame>{children}</Frame>
     </HealthProvider>
   );

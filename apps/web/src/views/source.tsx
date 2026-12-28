@@ -1,94 +1,116 @@
 'use client';
 
-import { CONNECTORS, METHOD_LABELS } from '@health/connectors';
-import { Badge, Button, Card, CardHeader, DataList, EmptyState, Notice } from '@health/ui';
+import {
+  Button,
+  buttonClass,
+  Card,
+  CardHeader,
+  DataList,
+  Dialog,
+  EmptyState,
+  Notice,
+  useToast,
+} from '@health/ui';
+import { Trash2, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
-import { STATUS_LABELS } from '@/components/source-status';
 import { useHealth } from '@/data/provider';
-import { formatNumber } from '@/lib/format';
+import { dataStore, deleteSource } from '@/data/repository';
+import { formatNumber, SOURCE_LABELS } from '@/lib/format';
 
 export function SourceView({ id }: { id: string }) {
   const { health, format } = useHealth();
-  const connection = health.connections.find((item) => item.connectorId === id);
-  const connector = CONNECTORS.find((item) => item.id === id);
+  const toast = useToast();
+  const router = useRouter();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+  const connection = health.connections.find((item) => item.source === id);
   const back = { href: '/sources', label: 'Sources de données' };
-  if (!connection || !connector) {
+  if (!connection) {
     return (
       <>
         <PageHeader title="Source introuvable" back={back} />
         <Card>
-          <EmptyState title="Cette source n’est pas connectée" />
+          <EmptyState title="Aucune donnée importée de cette source" />
         </Card>
       </>
     );
   }
   const { source } = connection;
-  const counts = [
-    {
-      label: 'Séances retenues',
-      value: health.activities.filter((item) => item.source === source).length,
-    },
-    {
-      label: 'Séances écartées comme doublons',
-      value: health.activities.filter((item) => item.duplicateSources.includes(source)).length,
-    },
-    { label: 'Nuits', value: health.nights.filter((item) => item.source === source).length },
-    { label: 'Pesées', value: health.body.filter((item) => item.source === source).length },
-  ].filter((item) => item.value > 0);
+  const label = SOURCE_LABELS[source];
+  const { records } = dataStore.getSnapshot();
+  const count = (kind: string) =>
+    formatNumber(records.filter((item) => item.source === source && item.kind === kind).length);
+  const remove = async () => {
+    setIsPending(true);
+    const isDone = await deleteSource(source);
+    setIsPending(false);
+    if (!isDone) {
+      toast('Le service ne répond pas. Rien n’a été supprimé.');
+      return;
+    }
+    toast(`Données ${label} supprimées`);
+    router.replace('/sources');
+  };
   return (
     <>
-      <PageHeader title={connection.label} description={connector.description} back={back} />
-      <Notice tone="caution" title="Connexion simulée">
-        Les données de cette source sont fictives et aucun compte n’est relié.
-      </Notice>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <PageHeader title={label} back={back} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader
-            title="Synchronisation"
-            action={
-              <Badge tone={connection.status === 'synced' ? 'positive' : 'caution'}>
-                {STATUS_LABELS[connection.status]}
-              </Badge>
-            }
-          />
+          <CardHeader title="Dernier import" />
           <DataList
             items={[
-              {
-                label: 'Dernière synchronisation',
-                value: connection.lastSyncAt ? format.dateTime(connection.lastSyncAt) : 'Jamais',
-              },
-              { label: 'Prochaine synchronisation', value: 'Aucune' },
-              { label: 'Méthode prévue', value: METHOD_LABELS[connector.method] },
-              { label: 'Données', value: connection.categories.join(', ') },
+              { label: 'Date', value: format.dateTime(connection.lastImportAt) },
+              { label: 'Fichier', value: connection.fileName },
             ]}
           />
-          <div className="mt-5 flex flex-wrap gap-2">
-            {['Synchroniser', 'Suspendre', 'Déconnecter'].map((label) => (
-              <Button key={label} variant="secondary" disabled>
-                {label}
-              </Button>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted">
-            Ces actions seront actives avec le moteur de synchronisation (version 0.3).
+          <p className="mt-4 text-sm text-muted">
+            Pour ajouter les jours récents, importez un nouvel export. Les mesures déjà présentes
+            sont mises à jour, sans doublon.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/sources/ajouter" className={buttonClass()}>
+              <Upload className="size-4" aria-hidden />
+              Importer
+            </Link>
+            <Button variant="danger" onClick={() => setIsDeleting(true)}>
+              <Trash2 className="size-4" aria-hidden />
+              Supprimer ces données
+            </Button>
+          </div>
         </Card>
-        <div className="space-y-4">
-          <Card>
-            <CardHeader title="Données fictives rattachées" />
-            <DataList
-              items={counts.map((item) => ({ label: item.label, value: formatNumber(item.value) }))}
-            />
-          </Card>
-          <Card>
-            <CardHeader title="Condition d’accès réelle" />
-            <p className="text-sm">{connector.constraint}</p>
-            {connector.alternative && (
-              <p className="mt-2 text-sm">Autre possibilité : {connector.alternative}</p>
-            )}
-          </Card>
-        </div>
+        <Card>
+          <CardHeader title="Mesures enregistrées" />
+          <DataList
+            items={[
+              { label: 'Séances', value: count('activity') },
+              { label: 'Nuits', value: count('night') },
+              { label: 'Jours de suivi', value: count('daily') },
+              { label: 'Pesées', value: count('body') },
+            ]}
+          />
+        </Card>
       </div>
+      <Dialog
+        title={`Supprimer les données ${label} ?`}
+        isOpen={isDeleting}
+        onClose={() => setIsDeleting(false)}
+      >
+        <Notice tone="caution">
+          Toutes les mesures importées de cette source seront effacées de votre compte. Vos saisies
+          et les autres sources restent. Il faudra réimporter un fichier pour les retrouver.
+        </Notice>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setIsDeleting(false)}>
+            Annuler
+          </Button>
+          <Button variant="danger" disabled={isPending} onClick={() => void remove()}>
+            Supprimer définitivement
+          </Button>
+        </div>
+      </Dialog>
     </>
   );
 }

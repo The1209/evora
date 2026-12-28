@@ -19,14 +19,13 @@ import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
 import { PeriodPicker, usePeriod } from '@/components/period-picker';
 import { useHealth } from '@/data/provider';
-import { getSleepSegments } from '@/data/repository';
-import { formatDay, formatMinutes, formatNumber } from '@/lib/format';
+import { formatDay, formatMinutes, formatNumber, SOURCE_LABELS } from '@/lib/format';
 import { sleepSegments, STAGES } from '@/lib/sleep';
 
 function NightDetail({ night }: { night: SleepNight }) {
   const { health, format } = useHealth();
   const day = health.days.find((item) => item.date === night.date);
-  const segments = getSleepSegments(night).map((segment) => ({
+  const segments = night.segments.map((segment) => ({
     key: String(segment.startMinute),
     level: STAGES[segment.stage].level,
     start: segment.startMinute,
@@ -44,32 +43,41 @@ function NightDetail({ night }: { night: SleepNight }) {
             <h2 className="text-sm text-muted">Nuit du {formatDay.long(night.date)}</h2>
             <Metric value={formatMinutes(sleepMinutes(night))} size="lg" />
           </div>
-          <p className="text-sm text-muted">
-            Score Garmin{' '}
-            <strong className="text-lg font-semibold text-ink">
-              {night.sourceScore ?? 'absent'}
-            </strong>{' '}
-            sur 100
-          </p>
+          {night.sourceScore !== null && (
+            <p className="text-sm text-muted">
+              Score {SOURCE_LABELS[night.source]}{' '}
+              <strong className="text-lg font-semibold text-ink">{night.sourceScore}</strong> sur
+              100
+            </p>
+          )}
         </div>
-        <Hypnogram
-          description={`Phases de sommeil : ${sleepSegments(night)
-            .map((item) => `${item.label} ${item.display}`)
-            .join(', ')}`}
-          segments={segments}
-          levels={['Éveil', 'Paradoxal', 'Léger', 'Profond']}
-          startLabel={format.clock(night.startAt)}
-          endLabel={format.clock(night.endAt)}
-        />
+        {segments.length > 0 ? (
+          <Hypnogram
+            description={`Phases de sommeil : ${sleepSegments(night)
+              .map((item) => `${item.label} ${item.display}`)
+              .join(', ')}`}
+            segments={segments}
+            levels={['Éveil', 'Paradoxal', 'Léger', 'Profond']}
+            startLabel={format.clock(night.startAt)}
+            endLabel={format.clock(night.endAt)}
+          />
+        ) : (
+          <p className="text-sm text-muted">
+            {SOURCE_LABELS[night.source]} fournit les totaux de la nuit, pas son déroulé.
+          </p>
+        )}
         <SegmentBar className="mt-6" segments={sleepSegments(night)} />
       </Card>
       <Card>
-        <CardHeader title="Mesures de la nuit" description="Fournies par la montre" />
+        <CardHeader
+          title="Mesures de la nuit"
+          description={`Source : ${SOURCE_LABELS[night.source]}`}
+        />
         <DataList
           items={[
             { label: 'Coucher', value: format.clock(night.startAt) },
             { label: 'Réveil', value: format.clock(night.endAt) },
-            { label: 'Réveils nocturnes', value: night.awakenings },
+            { label: 'Réveils nocturnes', value: night.awakenings ?? 'Non mesurés' },
             {
               label: 'Fréquence cardiaque',
               value: optional(night.averageHeartRate, (value) => format.text('heartRate', value)),
@@ -88,7 +96,12 @@ function NightDetail({ night }: { night: SleepNight }) {
             },
             {
               label: 'Siestes',
-              value: night.napMinutes ? formatMinutes(night.napMinutes) : 'Aucune',
+              value:
+                night.napMinutes === null
+                  ? 'Non mesurées'
+                  : night.napMinutes
+                    ? formatMinutes(night.napMinutes)
+                    : 'Aucune',
             },
           ]}
         />
@@ -115,6 +128,7 @@ export function SleepView() {
       deep: item.minutes.deep / 60,
       light: item.minutes.light / 60,
       rem: item.minutes.rem / 60,
+      asleep: item.minutes.asleep / 60,
     },
   }));
   return (
@@ -127,8 +141,7 @@ export function SleepView() {
       ) : (
         <Card>
           <EmptyState title="Nuit non mesurée">
-            La montre n’a transmis aucune donnée pour cette nuit. Elle n’est comptée dans aucune
-            moyenne.
+            Aucune source n’a fourni cette nuit. Elle n’est comptée dans aucune moyenne.
           </EmptyState>
         </Card>
       )}
@@ -145,12 +158,16 @@ export function SleepView() {
           <TimeChart
             description="Durée des phases de sommeil des 14 dernières nuits de la période"
             rows={rows}
-            series={(['deep', 'light', 'rem'] as const).map((stage) => ({
-              key: stage,
-              label: STAGES[stage].label,
-              color: STAGES[stage].color,
-              type: 'stacked-bar' as const,
-            }))}
+            series={(['deep', 'light', 'rem', 'asleep'] as const)
+              .filter(
+                (stage) => stage !== 'asleep' || recent.some((item) => item.minutes.asleep > 0),
+              )
+              .map((stage) => ({
+                key: stage,
+                label: STAGES[stage].label,
+                color: STAGES[stage].color,
+                type: 'stacked-bar' as const,
+              }))}
             format={(value) => format.text('hours', value)}
             formatTick={(value) => `${formatNumber(value)} h`}
             tickUnit="hours"

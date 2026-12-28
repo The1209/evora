@@ -1,7 +1,6 @@
 'use client';
 
-import { Button, buttonClass, Card, CardHeader, Dialog, Notice, useToast } from '@health/ui';
-import Link from 'next/link';
+import { Button, Card, CardHeader, Dialog, Notice, useToast } from '@health/ui';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
   changePassword,
@@ -67,21 +66,6 @@ export function AccountCard() {
   const toast = useToast();
   const [dialog, setDialog] = useState<'password' | 'delete' | null>(null);
   const close = () => setDialog(null);
-  if (!account) {
-    return (
-      <Card>
-        <CardHeader title="Compte et sécurité" description="Vous parcourez la démonstration" />
-        <div className="flex flex-wrap gap-2">
-          <Link href="/inscription" className={buttonClass()}>
-            Créer un compte
-          </Link>
-          <Link href="/connexion" className={buttonClass({ variant: 'secondary' })}>
-            Se connecter
-          </Link>
-        </div>
-      </Card>
-    );
-  }
   return (
     <Card>
       <CardHeader title="Compte et sécurité" description={account.email} />
@@ -139,8 +123,8 @@ export function AccountCard() {
         {dialog === 'delete' && (
           <>
             <p className="mb-5 text-sm">
-              Votre compte, et vos saisies enregistrées dans ce navigateur, seront supprimés. Cette
-              action est irréversible.
+              Votre compte, vos mesures importées et vos saisies seront supprimés. Cette action est
+              irréversible.
             </p>
             <AccountForm
               submitLabel="Supprimer définitivement"

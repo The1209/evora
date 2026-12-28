@@ -1,4 +1,3 @@
-import type { SourceConnection } from '@health/types';
 import { cn } from '@health/ui';
 import {
   Braces,
@@ -14,30 +13,12 @@ import {
 import Image from 'next/image';
 import { LOGOS } from '@/config/logos';
 
-export const STATUS_LABELS: Record<SourceConnection['status'], string> = {
-  synced: 'Synchronisé',
-  syncing: 'Synchronisation en cours',
-  error: 'Erreur',
-  expired: 'Autorisation expirée',
-  paused: 'En pause',
-};
-
-export function StatusDot({ status }: { status: SourceConnection['status'] }) {
-  const color = {
-    synced: 'bg-forest',
-    syncing: 'bg-sage',
-    error: 'bg-danger',
-    expired: 'bg-caution',
-    paused: 'bg-control',
-  }[status];
-  return <span aria-hidden className={cn('size-2 shrink-0 rounded-full', color)} />;
-}
-
 /** Sources sans marque : une icône décrit leur nature. */
 const GENERIC_ICONS: Record<string, LucideIcon> = {
   laboratory: FlaskConical,
   'blood-pressure': HeartPulse,
   thermometer: Thermometer,
+  file: Route,
   'sport-files': Route,
   'table-files': FileSpreadsheet,
   'rest-api': Braces,

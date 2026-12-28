@@ -17,6 +17,7 @@ import { PageHeader } from '@/components/page-header';
 import { PeriodPicker, usePeriod } from '@/components/period-picker';
 import type { Feeling } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
+import { metricSource } from '@/features/metrics';
 import { RECOVERY_TEXT } from '@/features/reports';
 import { formatMinutes, formatNumber } from '@/lib/format';
 
@@ -113,7 +114,7 @@ export function RecoveryView() {
         <Card>
           <CardHeader
             title="Votre ressenti"
-            description="Enregistré dans ce navigateur, sans influence sur l’estimation"
+            description="Enregistré dans votre compte, sans influence sur l’estimation"
           />
           <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             {SCALES.map((scale) => (
@@ -139,7 +140,10 @@ export function RecoveryView() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Mesures du jour" description="Fournies par Garmin" />
+          <CardHeader
+            title="Mesures du jour"
+            description={`Source : ${metricSource(health, 'stress')}`}
+          />
           <DataList
             items={[
               {
@@ -150,7 +154,7 @@ export function RecoveryView() {
               { label: 'Body Battery au plus bas', value: day.bodyBatteryMin ?? 'Non mesurée' },
               {
                 label: 'Charge du jour',
-                value: day.trainingLoad,
+                value: day.trainingLoad ?? 'Non mesurée',
                 hint: 'Calculée selon la méthode d’Edwards',
               },
               {

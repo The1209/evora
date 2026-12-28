@@ -4,14 +4,19 @@ import {
   estimateRecovery,
   inRange,
   mean,
+  RECOVERY_WINDOW_DAYS,
   sleepMinutes,
   standardDeviation,
   type Point,
 } from '@health/analytics';
-import type { DailySummary, DayKey, MetricId } from '@health/types';
+import type { DailyRecord, DailySummary, DayKey, MetricId, SourceId } from '@health/types';
 import type { Health } from '@/data/health';
 import type { DataCategory } from '@/data/settings';
-import type { Quantity } from '@/lib/format';
+import { SOURCE_LABELS, type Quantity } from '@/lib/format';
+
+/** Provenance : une mesure quotidienne précise, ou une famille de mesures. */
+type MetricOrigin =
+  Exclude<keyof DailyRecord, 'date'> | 'night' | 'body' | 'activity' | 'manual' | 'estimate';
 
 export interface MetricDefinition {
   id: MetricId;
@@ -23,7 +28,7 @@ export interface MetricDefinition {
   aggregation: 'mean' | 'sum';
   /** Cumulée au fil de la journée : la journée en cours n'est pas comparable. */
   isCumulative: boolean;
-  source: string;
+  origin: MetricOrigin;
   /** Vrai si l'application calcule la valeur, faux si un appareil la fournit. */
   isEstimate: boolean;
   read: (health: Health) => Point[];
@@ -49,8 +54,25 @@ const training =
     for (const activity of health.activities) {
       byDay.set(activity.date, (byDay.get(activity.date) ?? 0) + pick(activityTotals([activity])));
     }
-    return health.days.map(({ date }) => ({ date, value: byDay.get(date) ?? 0 }));
+    const { trainingCoverage: covered } = health;
+    const isRest = (date: DayKey) => covered && date >= covered.from && date <= covered.to;
+    return health.days.map(({ date }) => ({
+      date,
+      value: byDay.get(date) ?? (isRest(date) ? 0 : null),
+    }));
   };
+
+/** Ne transmet que la période utile à chaque jour : le calcul reste rapide sur dix ans d'historique. */
+function recoverySeries(health: Health): Point[] {
+  let firstNight = 0;
+  return health.days.map(({ date }, index) => {
+    const from = addDays(date, -RECOVERY_WINDOW_DAYS);
+    while (health.nights[firstNight] && health.nights[firstNight]!.date < from) firstNight += 1;
+    const days = health.days.slice(Math.max(0, index - RECOVERY_WINDOW_DAYS), index + 1);
+    const nights = health.nights.slice(firstNight, firstNight + RECOVERY_WINDOW_DAYS + 1);
+    return { date, value: estimateRecovery(days, nights, date)?.score ?? null };
+  });
+}
 
 type Options = Partial<
   Pick<MetricDefinition, 'aggregation' | 'isCumulative' | 'isEstimate' | 'direction'>
@@ -61,7 +83,7 @@ function define(
   label: string,
   quantity: Quantity,
   category: DataCategory,
-  source: string,
+  origin: MetricOrigin,
   read: MetricDefinition['read'],
   options: Options = {},
 ): MetricDefinition {
@@ -70,7 +92,7 @@ function define(
     label,
     quantity,
     category,
-    source,
+    origin,
     read,
     direction: 'neutral',
     aggregation: 'mean',
@@ -88,7 +110,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Poids',
     'mass',
     'body',
-    'RENPHO',
+    'body',
     body((item) => item.weightKg),
   ),
   bodyFat: define(
@@ -96,7 +118,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Masse grasse',
     'percent',
     'body',
-    'RENPHO',
+    'body',
     body((item) => item.bodyFatPercent),
   ),
   muscleMass: define(
@@ -104,7 +126,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Masse musculaire',
     'mass',
     'body',
-    'RENPHO',
+    'body',
     body((item) => item.muscleMassKg),
   ),
   sleepDuration: define(
@@ -112,7 +134,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Durée du sommeil',
     'hours',
     'sleep',
-    'Garmin',
+    'night',
     nightly((night) => sleepMinutes(night) / 60),
     { direction: 'up' },
   ),
@@ -121,7 +143,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Score de sommeil',
     'score',
     'sleep',
-    'Garmin',
+    'night',
     nightly((night) => night.sourceScore),
     { direction: 'up' },
   ),
@@ -130,7 +152,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Variabilité cardiaque',
     'milliseconds',
     'sleep',
-    'Garmin',
+    'hrvMs',
     daily((day) => day.hrvMs),
     { direction: 'up' },
   ),
@@ -139,7 +161,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Fréquence cardiaque au repos',
     'heartRate',
     'sleep',
-    'Garmin',
+    'restingHeartRate',
     daily((day) => day.restingHeartRate),
     { direction: 'down' },
   ),
@@ -148,7 +170,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Fréquence cardiaque nocturne',
     'heartRate',
     'sleep',
-    'Garmin',
+    'night',
     nightly((night) => night.averageHeartRate),
     { direction: 'down' },
   ),
@@ -157,29 +179,20 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Stress',
     'score',
     'sleep',
-    'Garmin',
+    'stress',
     daily((day) => day.stress),
     { direction: 'down' },
   ),
-  recovery: define(
-    'recovery',
-    'Récupération',
-    'score',
-    'sleep',
-    "Estimation de l'application",
-    (health) =>
-      health.days.map(({ date }) => ({
-        date,
-        value: estimateRecovery(health.days, health.nights, date)?.score ?? null,
-      })),
-    { direction: 'up', isEstimate: true },
-  ),
+  recovery: define('recovery', 'Récupération', 'score', 'sleep', 'estimate', recoverySeries, {
+    direction: 'up',
+    isEstimate: true,
+  }),
   steps: define(
     'steps',
     'Pas',
     'count',
     'activity',
-    'Garmin',
+    'steps',
     daily((day) => day.steps),
     { direction: 'up', ...CUMULATIVE },
   ),
@@ -188,7 +201,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Dépense énergétique',
     'energy',
     'activity',
-    'Garmin',
+    'activeKcal',
     daily((day) =>
       day.activeKcal === null || day.restingKcal === null ? null : day.activeKcal + day.restingKcal,
     ),
@@ -199,7 +212,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Apport calorique',
     'energy',
     'nutrition',
-    'Saisie manuelle',
+    'manual',
     (health) =>
       health.days.map(({ date }) => ({ date, value: health.intakeByDay.get(date)?.kcal ?? null })),
     CUMULATIVE,
@@ -209,7 +222,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Protéines',
     'grams',
     'nutrition',
-    'Saisie manuelle',
+    'manual',
     (health) =>
       health.days.map(({ date }) => ({
         date,
@@ -222,7 +235,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Hydratation',
     'liters',
     'nutrition',
-    'Saisie manuelle',
+    'manual',
     daily((day) => (day.hydrationMl === null ? null : day.hydrationMl / 1000)),
     CUMULATIVE,
   ),
@@ -231,7 +244,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Alcool',
     'drinks',
     'nutrition',
-    'Saisie manuelle',
+    'manual',
     daily((day) => day.alcoholUnits),
     { direction: 'down', ...CUMULATIVE },
   ),
@@ -240,7 +253,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     "Charge d'entraînement",
     'load',
     'activity',
-    "Calcul d'après Garmin",
+    'activity',
     daily((day) => day.trainingLoad),
     { aggregation: 'sum', isEstimate: true, ...CUMULATIVE },
   ),
@@ -249,7 +262,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Temps de sport',
     'minutes',
     'activity',
-    'Garmin',
+    'activity',
     training((totals) => totals.durationSeconds / 60),
     { aggregation: 'sum', ...CUMULATIVE },
   ),
@@ -258,11 +271,29 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Distance',
     'kilometers',
     'activity',
-    'Garmin',
+    'activity',
     training((totals) => totals.distanceMeters / 1000),
     { aggregation: 'sum', ...CUMULATIVE },
   ),
 };
+
+/** Sources réelles d'un indicateur, déduites des données du compte. */
+export function metricSource(health: Health, id: MetricId): string {
+  const { origin } = METRICS[id];
+  if (origin === 'estimate') return "Estimation de l'application";
+  const items: Record<'night' | 'body' | 'activity', { source: SourceId }[]> = {
+    night: health.nights,
+    body: health.body,
+    activity: health.activities,
+  };
+  const sources: SourceId[] =
+    origin === 'manual'
+      ? ['manual']
+      : origin === 'night' || origin === 'body' || origin === 'activity'
+        ? items[origin].map((item) => item.source)
+        : (health.dailySources[origin] ?? []);
+  return [...new Set(sources)].map((source) => SOURCE_LABELS[source]).join(', ') || 'Aucune source';
+}
 
 export const METRIC_LIST = Object.values(METRICS);
 

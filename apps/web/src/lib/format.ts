@@ -178,6 +178,7 @@ export const SOURCE_LABELS: Record<SourceId, string> = {
   garmin: 'Garmin',
   renpho: 'RENPHO',
   strava: 'Strava',
+  'apple-health': 'Apple Santé',
+  file: 'Fichiers importés',
   manual: 'Saisie manuelle',
-  laboratory: 'Laboratoire',
 };

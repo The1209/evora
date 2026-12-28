@@ -1,7 +1,7 @@
 import { addDays } from '@health/analytics';
 import type { Health } from '@/data/health';
 import type { NotificationKind, Settings } from '@/data/settings';
-import { formatDay, type Formatter } from '@/lib/format';
+import { formatDay } from '@/lib/format';
 import { evaluateGoal, goalTitle } from './goals';
 import { METRICS } from './metrics';
 import { describeFact } from './reports';
@@ -16,12 +16,9 @@ export interface AppNotification {
 }
 
 /** Notifications déduites des données. Aucune valeur médicale n'y figure. */
-export function buildNotifications(
-  health: Health,
-  settings: Settings,
-  format: Formatter,
-): AppNotification[] {
+export function buildNotifications(health: Health, settings: Settings): AppNotification[] {
   const { today } = health;
+  if (!health.connections.length) return [];
   const items: AppNotification[] = [
     {
       id: `report-morning-${today}`,
@@ -40,20 +37,6 @@ export function buildNotifications(
       href: '/bilan?vue=soir',
     },
   ];
-  for (const connection of health.connections) {
-    if (connection.status === 'expired' || connection.status === 'error') {
-      items.push({
-        id: `sync-${connection.connectorId}-${connection.lastSyncAt}`,
-        kind: 'sync',
-        title: `${connection.label} : ${connection.status === 'expired' ? 'autorisation expirée' : 'erreur de synchronisation'}`,
-        detail: connection.lastSyncAt
-          ? `Dernière synchronisation le ${format.dateTime(connection.lastSyncAt)}`
-          : 'Jamais synchronisé',
-        date: today,
-        href: `/sources/${connection.connectorId}`,
-      });
-    }
-  }
   for (const activity of health.activities.filter((item) => item.date >= addDays(today, -4))) {
     items.push({
       id: `activity-${activity.id}`,

@@ -6,6 +6,7 @@ import {
   inRange,
   linearTrend,
   restingMetabolicRate,
+  zonedTimeToInstant,
 } from '@health/analytics';
 import {
   Button,
@@ -30,7 +31,7 @@ import type { Tape } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { comparableSeries } from '@/features/metrics';
-import { formatDay, formatNumber, WEEKS_PER_MONTH } from '@/lib/format';
+import { formatDay, formatNumber, SOURCE_LABELS, WEEKS_PER_MONTH } from '@/lib/format';
 import { parseNumber } from '@/lib/parse';
 
 const TAPES = [
@@ -94,23 +95,103 @@ function TapeForm({ onClose }: { onClose: () => void }) {
   );
 }
 
+function WeighingForm({ onClose }: { onClose: () => void }) {
+  const { health } = useHealth();
+  const toast = useToast();
+  const [errors, setErrors] = useState<{ weight?: string; fat?: string }>({});
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const read = (key: string) => String(form.get(key) ?? '').trim();
+    const weightKg = parseNumber(read('weight'));
+    const bodyFatPercent = read('fat') ? parseNumber(read('fat')) : null;
+    const next = {
+      weight:
+        weightKg === null || weightKg < 20 || weightKg > 400
+          ? 'Indiquez un poids de 20 à 400 kg.'
+          : undefined,
+      fat:
+        read('fat') && (bodyFatPercent === null || bodyFatPercent < 2 || bodyFatPercent > 75)
+          ? 'Indiquez un pourcentage de 2 à 75.'
+          : undefined,
+    };
+    setErrors(next);
+    if (next.weight || next.fat) return;
+    const date = read('date') || health.today;
+    const [hours = 12, minutes = 0] = read('time').split(':').map(Number);
+    const weighing = {
+      id: createId(),
+      date,
+      measuredAt: zonedTimeToInstant(date, hours * 60 + minutes, health.profile.timeZone),
+      source: 'manual' as const,
+      weightKg: weightKg!,
+      bodyFatPercent,
+      muscleMassKg: null,
+      waterPercent: null,
+      boneMassKg: null,
+      visceralFat: null,
+    };
+    updateEntries((current) => ({ weighings: [...current.weighings, weighing] }));
+    toast('Pesée enregistrée');
+    onClose();
+  };
+  return (
+    <form onSubmit={submit} className="space-y-4" noValidate>
+      <div className="grid grid-cols-2 gap-3">
+        <TextField
+          label="Date"
+          name="date"
+          type="date"
+          defaultValue={health.today}
+          max={health.today}
+        />
+        <TextField label="Heure" name="time" type="time" defaultValue="08:00" />
+        <TextField label="Poids (kg)" name="weight" inputMode="decimal" error={errors.weight} />
+        <TextField
+          label="Masse grasse (%)"
+          name="fat"
+          inputMode="decimal"
+          error={errors.fat}
+          hint="Facultatif"
+        />
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit">Enregistrer</Button>
+      </div>
+    </form>
+  );
+}
+
 export function BodyView() {
   const { health, entries, format } = useHealth();
   const toast = useToast();
   const [isAdding, setIsAdding] = useState(false);
+  const [isWeighing, setIsWeighing] = useState(false);
   const period = usePeriod('90');
   const { profile, today } = health;
   const latest = health.body.at(-1);
   const trend = linearTrend(inRange(comparableSeries(health, 'weight'), period.from, period.to));
+  const weighButton = (
+    <Button onClick={() => setIsWeighing(true)}>
+      <Plus className="size-4" aria-hidden />
+      Ajouter une pesée
+    </Button>
+  );
+  const weighDialog = (
+    <Dialog title="Ajouter une pesée" isOpen={isWeighing} onClose={() => setIsWeighing(false)}>
+      <WeighingForm onClose={() => setIsWeighing(false)} />
+    </Dialog>
+  );
   if (!latest) {
     return (
       <>
         <PageHeader title="Composition corporelle" />
         <Card>
-          <EmptyState title="Aucune pesée">
-            Connectez une balance pour suivre votre composition corporelle.
+          <EmptyState title="Aucune pesée" action={weighButton}>
+            Importez l’historique de votre balance, ou notez une première pesée à la main.
           </EmptyState>
         </Card>
+        {weighDialog}
       </>
     );
   }
@@ -122,12 +203,29 @@ export function BodyView() {
     <>
       <PageHeader title="Composition corporelle">
         <PeriodPicker period={period} />
+        {weighButton}
       </PageHeader>
+      {weighDialog}
       <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Card>
           <CardHeader
             title="Dernière pesée"
-            description={`RENPHO, ${format.dateTime(latest.measuredAt)}`}
+            description={`${SOURCE_LABELS[latest.source]}, ${format.dateTime(latest.measuredAt)}`}
+            action={
+              latest.id && (
+                <IconButton
+                  label="Supprimer cette pesée"
+                  onClick={() => {
+                    updateEntries((current) => ({
+                      weighings: current.weighings.filter((item) => item.id !== latest.id),
+                    }));
+                    toast('Pesée supprimée');
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </IconButton>
+              )
+            }
           />
           <p className="mb-5">
             <Metric {...format.quantity('mass', latest.weightKg)} size="lg" />
@@ -265,7 +363,7 @@ export function BodyView() {
           </EmptyState>
         )}
         <p className="mt-4 text-xs text-muted">
-          Les photos de progression attendront un stockage chiffré (version 0.2).
+          Les photos de progression attendront un stockage chiffré.
         </p>
       </Card>
       <Dialog title="Ajouter des mensurations" isOpen={isAdding} onClose={() => setIsAdding(false)}>

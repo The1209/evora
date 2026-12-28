@@ -24,8 +24,7 @@ import { DaySwitcher, useDay } from '@/components/day-switcher';
 import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
 import { PeriodPicker, usePeriod } from '@/components/period-picker';
-import { WaterButtons } from '@/components/water-buttons';
-import { isUserEntry } from '@/data/health';
+import { AlcoholButtons, WaterButtons } from '@/components/quick-add';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { valueOn } from '@/features/metrics';
@@ -142,7 +141,7 @@ function AddMeal({
           ))}
           {results.length === 0 && (
             <li className="py-6 text-center text-sm text-muted">
-              Aucun aliment trouvé dans la liste de démonstration.
+              Aucun aliment trouvé dans la liste.
             </li>
           )}
         </ul>
@@ -150,8 +149,8 @@ function AddMeal({
           Saisir les valeurs à la main
         </Button>
         <p className="text-xs text-muted">
-          Liste de démonstration de {health.foods.length} aliments. Open Food Facts, codes-barres et
-          photos arriveront plus tard.
+          {health.foods.length} aliments courants, valeurs moyennes indicatives. Open Food Facts,
+          codes-barres et photos arriveront plus tard.
         </p>
       </div>
     );
@@ -246,20 +245,18 @@ function MealCard({
               {meal.grams > 0 && <span className="text-muted"> {meal.grams} g</span>}
             </span>
             <span className="tabular-nums">{formatNumber(meal.nutrients.kcal)} kcal</span>
-            {isUserEntry(meal) && (
-              <IconButton
-                label={`Supprimer : ${meal.name}`}
-                className="size-8 text-muted"
-                onClick={() => {
-                  updateEntries((current) => ({
-                    meals: current.meals.filter((item) => item.id !== meal.id),
-                  }));
-                  toast(`${meal.name} supprimé`);
-                }}
-              >
-                <Trash2 className="size-4" aria-hidden />
-              </IconButton>
-            )}
+            <IconButton
+              label={`Supprimer : ${meal.name}`}
+              className="size-8 text-muted"
+              onClick={() => {
+                updateEntries((current) => ({
+                  meals: current.meals.filter((item) => item.id !== meal.id),
+                }));
+                toast(`${meal.name} supprimé`);
+              }}
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </IconButton>
           </li>
         ))}
       </ul>
@@ -369,6 +366,9 @@ export function NutritionView() {
                 },
               ]}
             />
+            <div className="mt-3">
+              <AlcoholButtons date={date} />
+            </div>
           </div>
         </Card>
       </div>

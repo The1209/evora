@@ -23,7 +23,6 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { rowLabel } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
-import { isUserEntry } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import {
@@ -73,11 +72,9 @@ function GoalCard({ goal, format }: { goal: Goal; format: Formatter }) {
             <IconButton
               label={`Supprimer l’objectif : ${goalTitle(goal)}`}
               onClick={() => {
-                updateEntries((current) =>
-                  isUserEntry(goal)
-                    ? { goals: current.goals.filter((item) => item.id !== goal.id) }
-                    : { dismissedGoals: [...current.dismissedGoals, goal.id] },
-                );
+                updateEntries((current) => ({
+                  goals: current.goals.filter((item) => item.id !== goal.id),
+                }));
                 toast('Objectif supprimé');
               }}
             >

@@ -47,6 +47,16 @@ export function TimeChart({
     const values = series.map((item) => row.values[item.key]).filter((value) => value != null);
     return isStacked ? [values.reduce((total, value) => total + value, 0)] : values;
   });
+  if (!measured.length) {
+    return (
+      <p
+        className="flex items-center justify-center text-sm text-muted"
+        style={{ height: Math.min(height, 160) }}
+      >
+        Aucune mesure sur cette période.
+      </p>
+    );
+  }
   const ticks = niceTicks(reference ? [...measured, reference.value] : measured, hasBars, tickUnit);
   const lastStacked = series.findLast((item) => item.type === 'stacked-bar');
   const lastIndex = (key: string) => rows.findLastIndex((row) => row.values[key] != null);

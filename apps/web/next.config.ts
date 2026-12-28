@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
     '@health/ui',
     '@health/analytics',
     '@health/connectors',
-    '@health/demo-data',
+    '@health/imports',
     '@health/types',
   ],
   headers: async () => [

@@ -23,7 +23,7 @@ import { PageHeader } from '@/components/page-header';
 import { ReportView } from '@/components/report-view';
 import { useHealth } from '@/data/provider';
 import { findInsights, insightSentence } from '@/features/insights';
-import { METRICS } from '@/features/metrics';
+import { METRICS, metricSource } from '@/features/metrics';
 import {
   activityReport,
   calendarPeriod,
@@ -164,7 +164,7 @@ function PeriodsTab() {
                         comparison.current,
                         comparison.previous,
                         comparison.coverage,
-                        METRICS[metric].source,
+                        metricSource(health, metric),
                       ]),
                     ),
                     'text/csv',

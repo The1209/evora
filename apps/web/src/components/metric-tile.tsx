@@ -3,7 +3,7 @@
 import type { DayKey, MetricId } from '@health/types';
 import { Metric, PersonalRange } from '@health/ui';
 import { useHealth } from '@/data/provider';
-import { baseline, latestUpTo, METRICS, valueOn } from '@/features/metrics';
+import { baseline, latestUpTo, METRICS, valueOn, metricSource } from '@/features/metrics';
 import { formatDay } from '@/lib/format';
 
 /** Indicateur clé situé dans la plage personnelle habituelle. */
@@ -40,7 +40,7 @@ export function MetricTile({ metric, date }: { metric: MetricId; date: DayKey })
           {usual ? `${isOngoing ? 'habitude' : 'Habitude'} ${usual}` : 'Habitude non établie'}
         </p>
         <p className="text-xs text-muted">
-          {definition.isEstimate ? 'Estimation' : definition.source}
+          {definition.isEstimate ? 'Estimation' : metricSource(health, metric)}
           {measured &&
             value !== null &&
             measured.date !== date &&

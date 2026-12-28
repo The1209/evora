@@ -1,7 +1,7 @@
 'use client';
 
 import { computeSplits, secondsPerKilometer } from '@health/analytics';
-import type { ActivitySample } from '@health/types';
+import type { Activity, ActivitySample } from '@health/types';
 import {
   Badge,
   Card,
@@ -10,11 +10,12 @@ import {
   DataTable,
   EmptyState,
   Metric,
+  Notice,
   SERIES_COLORS,
   TextArea,
   TimeChart,
 } from '@health/ui';
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityRow, RouteTrace, ZoneBar } from '@/components/activity-parts';
 import { PageHeader } from '@/components/page-header';
 import { updateEntries, useHealth } from '@/data/provider';
@@ -58,10 +59,28 @@ function SampleChart({
   );
 }
 
+const NO_SAMPLES: ActivitySample[] = [];
+
+function useSamples(activity: Activity | undefined) {
+  const [state, setState] = useState<{ id: string; samples: ActivitySample[] | null }>();
+  useEffect(() => {
+    if (!activity) return;
+    let isCurrent = true;
+    getActivitySamples(activity)
+      .catch(() => null)
+      .then((samples) => isCurrent && setState({ id: activity.id, samples }));
+    return () => {
+      isCurrent = false;
+    };
+  }, [activity]);
+  const current = state?.id === activity?.id ? state : undefined;
+  return { samples: current?.samples ?? NO_SAMPLES, hasFailed: current?.samples === null };
+}
+
 export function ActivityView({ id }: { id: string }) {
   const { health, entries, format } = useHealth();
   const activity = health.activities.find((item) => item.id === id);
-  const samples = useMemo(() => (activity ? getActivitySamples(activity) : []), [activity]);
+  const { samples, hasFailed } = useSamples(activity);
   if (!activity) {
     return (
       <>
@@ -167,9 +186,14 @@ export function ActivityView({ id }: { id: string }) {
         </Card>
       </div>
 
+      {hasFailed && (
+        <Notice tone="danger" title="Le détail de la séance n’a pas pu être chargé">
+          Rechargez la page pour réessayer.
+        </Notice>
+      )}
       {samples.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-2">
-          {activity.sport !== 'swim' && (
+          {samples.some((sample) => sample.x || sample.y) && (
             <Card>
               <CardHeader
                 title="Tracé"
@@ -181,16 +205,18 @@ export function ActivityView({ id }: { id: string }) {
               />
             </Card>
           )}
-          <SampleChart
-            title="Fréquence cardiaque"
-            samples={samples}
-            pick={(sample) => sample.heartRate}
-            format={(value) => format.text('heartRate', value)}
-            distance={kilometers}
-            type="line"
-            color={SERIES_COLORS[3]}
-          />
-          {activity.elevationGainMeters !== null && (
+          {samples.some((sample) => sample.heartRate !== null) && (
+            <SampleChart
+              title="Fréquence cardiaque"
+              samples={samples}
+              pick={(sample) => sample.heartRate}
+              format={(value) => format.text('heartRate', value)}
+              distance={kilometers}
+              type="line"
+              color={SERIES_COLORS[3]}
+            />
+          )}
+          {samples.some((sample) => sample.altitudeMeters !== null) && (
             <SampleChart
               title="Altitude"
               samples={samples}
@@ -266,7 +292,7 @@ export function ActivityView({ id }: { id: string }) {
           <CardHeader title="Notes et provenance" />
           <TextArea
             label="Notes personnelles"
-            hint="Enregistrées automatiquement dans ce navigateur."
+            hint="Enregistrées automatiquement dans votre compte."
             value={entries.notes[activity.id] ?? ''}
             maxLength={2000}
             onChange={(event) =>

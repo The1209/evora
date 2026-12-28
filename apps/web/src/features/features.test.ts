@@ -1,13 +1,14 @@
-import { addDays } from '@health/analytics';
-import { buildDemoDataset } from '@health/demo-data';
+import { addDays, assembleDataset } from '@health/analytics';
+import { buildTestDataset } from '@health/test-data';
 import { describe, expect, it } from 'vitest';
+import { FOODS } from '@/data/foods';
 import { EMPTY_ENTRIES, mergeHealth, type UserEntries } from '@/data/health';
 import { DEFAULT_SETTINGS } from '@/data/settings';
 import { createFormatter } from '@/lib/format';
 import { answerQuestion, QUESTIONS } from './assistant';
 import { evaluateGoal } from './goals';
 import { findInsights, insightSentence } from './insights';
-import { baseline, comparableSeries, METRIC_LIST, metricSeries } from './metrics';
+import { baseline, comparableSeries, METRIC_LIST, metricSeries, metricSource } from './metrics';
 import { buildNotifications } from './notifications';
 import {
   activityReport,
@@ -18,8 +19,14 @@ import {
 } from './reports';
 
 const TODAY = '2026-12-28';
-const dataset = buildDemoDataset(TODAY);
-const health = mergeHealth(dataset, EMPTY_ENTRIES, null);
+const dataset = buildTestDataset(TODAY, FOODS);
+const health = mergeHealth(dataset, EMPTY_ENTRIES, 'Alex');
+const empty = assembleDataset({
+  records: [],
+  connections: [],
+  profile: dataset.profile,
+  today: TODAY,
+});
 const format = createFormatter('metric', 'Europe/Paris');
 const settings = DEFAULT_SETTINGS;
 const withEntries = (entries: Partial<UserEntries>) =>
@@ -42,12 +49,48 @@ describe('mergeHealth', () => {
     expect(merged.profile.firstName).toBe('Camille');
   });
 
-  it('masque un objectif de démonstration', () => {
+  it('distingue un jour sans alcool d’un jour non renseigné', () => {
+    const merged = mergeHealth(
+      empty,
+      { ...EMPTY_ENTRIES, drinks: [{ id: 'user-1', date: TODAY, units: 0 }] },
+      'Camille',
+    );
+    expect(merged.days.at(-1)!.alcoholUnits).toBe(0);
+    expect(merged.days.at(-2)!.alcoholUnits).toBeNull();
+  });
+});
+
+describe('compte sans aucune donnée', () => {
+  const nothing = mergeHealth(empty, EMPTY_ENTRIES, 'Camille');
+
+  it('ne présente aucune valeur, zéro compris', () => {
+    for (const { id } of METRIC_LIST) {
+      expect(metricSeries(nothing, id).every((point) => point.value === null)).toBe(true);
+      expect(metricSource(nothing, id)).not.toBe('');
+    }
+    expect(buildNotifications(nothing, settings)).toEqual([]);
     expect(
-      withEntries({ dismissedGoals: ['demo-weight'] }).goals.some(
-        (goal) => goal.id === 'demo-weight',
-      ),
+      findInsights(nothing, settings.analysis).some((i) => i.result.status === 'relation'),
     ).toBe(false);
+  });
+
+  it('répond à chaque question sans rien inventer', () => {
+    const yesterday = addDays(TODAY, -1);
+    const texts = [
+      ...QUESTIONS.flatMap((question) => {
+        const { paragraphs, table } = answerQuestion(question, {
+          health: nothing,
+          settings,
+          format,
+        });
+        return [...paragraphs, ...table.flatMap(Object.values)];
+      }),
+      ...Object.values(morningReport(nothing, yesterday, format)).filter(
+        (v) => typeof v === 'string',
+      ),
+      ...eveningReport(nothing, yesterday, format)!.advice,
+    ];
+    expect(texts.join(' ')).not.toMatch(/NaN|undefined|null|Infinity/);
   });
 });
 
@@ -179,7 +222,7 @@ describe('questions', () => {
 });
 
 describe('objectifs', () => {
-  it('évalue chaque objectif de démonstration', () => {
+  it('évalue chaque objectif', () => {
     for (const goal of health.goals) {
       const status = evaluateGoal(health, goal);
       expect(status.progress).toBeGreaterThanOrEqual(0);
@@ -193,13 +236,13 @@ describe('objectifs', () => {
     const withRun = mergeHealth(
       { ...dataset, activities: [run, ...dataset.activities] },
       EMPTY_ENTRIES,
-      null,
+      'Alex',
     );
     // Le 28 décembre 2026 est un lundi : seule cette séance compte.
     expect(
       evaluateGoal(
         withRun,
-        health.goals.find((goal) => goal.id === 'demo-sessions')!,
+        health.goals.find((goal) => goal.id === 'test-sessions')!,
       ).current,
     ).toBe(30);
   });
@@ -207,17 +250,16 @@ describe('objectifs', () => {
 
 describe('notifications', () => {
   it('respecte les catégories choisies', () => {
-    const items = buildNotifications(
-      health,
-      { ...settings, notifications: { ...settings.notifications, sync: false } },
-      format,
-    );
+    const items = buildNotifications(health, {
+      ...settings,
+      notifications: { ...settings.notifications, activity: false },
+    });
     expect(items.length).toBeGreaterThan(0);
-    expect(items.some((item) => item.kind === 'sync')).toBe(false);
+    expect(items.some((item) => item.kind === 'activity')).toBe(false);
   });
 
   it("n'expose aucune valeur de mesure", () => {
-    for (const item of buildNotifications(health, settings, format)) {
+    for (const item of buildNotifications(health, settings)) {
       expect(`${item.title} ${item.detail}`).not.toMatch(/\d\s?(kg|bpm|ms|kcal|%)/);
     }
   });

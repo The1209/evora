@@ -1,11 +1,9 @@
 'use client';
 
-import { ageOn } from '@health/analytics';
 import {
   Button,
   Card,
   CardHeader,
-  DataList,
   Dialog,
   Notice,
   SegmentedControl,
@@ -18,6 +16,7 @@ import { useState } from 'react';
 import { AccountCard } from '@/components/account-card';
 import { DashboardSettings } from '@/components/customize-dialog';
 import { PageHeader } from '@/components/page-header';
+import { ProfileForm } from '@/components/profile-form';
 import { updateSettings, useHealth } from '@/data/provider';
 import {
   DATA_CATEGORIES,
@@ -49,19 +48,15 @@ export function SettingsView() {
               updateSettings(() => ({ firstName: event.target.value.trimStart() || null }))
             }
           />
-          <div className="mt-5">
-            <DataList
-              items={[
-                { label: 'Taille', value: `${profile.heightCm} cm` },
-                { label: 'Âge', value: `${ageOn(profile.birthDate, health.today)} ans` },
-                { label: 'Fréquence cardiaque maximale', value: `${profile.maxHeartRate} bpm` },
-                { label: 'Fuseau horaire', value: profile.timeZone },
-                { label: 'Langue', value: 'Français' },
-              ]}
+          <div className="mt-6 border-t border-line pt-5">
+            <ProfileForm
+              initial={settings.profile}
+              submitLabel="Enregistrer le profil"
+              onDone={() => toast('Profil enregistré')}
             />
           </div>
           <p className="mt-4 text-xs text-muted">
-            Hormis le prénom, ce profil est celui de la démonstration.
+            Fuseau horaire : {profile.timeZone}, celui de cet appareil.
           </p>
         </Card>
 
@@ -120,8 +115,7 @@ export function SettingsView() {
             ))}
           </div>
           <p className="mt-3 text-xs text-muted">
-            E-mail, notifications push, horaires et périodes silencieuses demandent un serveur : ils
-            viendront plus tard.
+            E-mail, notifications push et périodes silencieuses viendront plus tard.
           </p>
         </Card>
 
@@ -134,11 +128,11 @@ export function SettingsView() {
           <Card>
             <CardHeader
               title="Vos saisies"
-              description="Repas, ressentis, objectifs, notes et réglages"
+              description="Repas, boissons, ressentis, pesées manuelles, santé, objectifs, notes et réglages"
             />
             <Notice className="mb-4">
-              Elles sont stockées en clair dans ce navigateur. Les effacer du navigateur les
-              supprime définitivement.
+              Elles sont enregistrées dans votre compte. Les mesures importées se suppriment source
+              par source, dans Sources de données.
             </Notice>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -170,8 +164,9 @@ export function SettingsView() {
         onClose={() => setIsDeleting(false)}
       >
         <p className="text-sm">
-          Repas, ressentis, symptômes, objectifs, notes et réglages seront supprimés de ce
-          navigateur. Cette action est irréversible.
+          Repas, boissons, ressentis, pesées manuelles, analyses, symptômes, objectifs, notes et
+          réglages seront supprimés de votre compte. Vos mesures importées et votre profil restent.
+          Cette action est irréversible.
         </p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>

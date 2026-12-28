@@ -11,13 +11,13 @@ import { PhotoBanner } from './photo-banner';
 
 /** Notifications et profil, présents en tête de chaque page. */
 export function HeaderActions({ isOnDark = false }: { isOnDark?: boolean }) {
-  const { health, entries, settings, format } = useHealth();
+  const { health, entries, settings } = useHealth();
   const unread = useMemo(
     () =>
-      buildNotifications(health, settings, format).filter(
+      buildNotifications(health, settings).filter(
         (item) => !entries.readNotifications.includes(item.id),
       ).length,
-    [health, settings, format, entries.readNotifications],
+    [health, settings, entries.readNotifications],
   );
   return (
     <div className="flex shrink-0 items-center gap-1">

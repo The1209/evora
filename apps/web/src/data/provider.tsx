@@ -1,11 +1,18 @@
 'use client';
 
-import type { HealthDataset } from '@health/types';
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { assembleDataset, dayKeyInTimeZone } from '@health/analytics';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { createFormatter, type Formatter } from '@/lib/format';
 import { mergeHealth, type Health, type UserEntries } from './health';
-import { getDataset } from './repository';
-import type { Settings } from './settings';
+import { dataStore } from './repository';
+import type { ProfileSettings, Settings } from './settings';
 import { userStore } from './user-store';
 
 interface HealthContextValue {
@@ -13,58 +20,81 @@ interface HealthContextValue {
   entries: UserEntries;
   settings: Settings;
   format: Formatter;
-  hasStorageFailed: boolean;
+  hasSaveFailed: boolean;
 }
 
 const HealthContext = createContext<HealthContextValue | null>(null);
 
-/** Au retour sur l'onglet, recharge les données si le jour a changé. */
+const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const currentDay = () => dayKeyInTimeZone(new Date(), deviceTimeZone());
+
+/** Au retour sur l'onglet, le jour a pu changer. */
 function subscribeToDay(listener: () => void) {
   document.addEventListener('visibilitychange', listener);
   return () => document.removeEventListener('visibilitychange', listener);
 }
 
+export const useUserState = () =>
+  useSyncExternalStore(userStore.subscribe, userStore.getSnapshot, userStore.getServerSnapshot);
+
 export function HealthProvider({
   children,
-  fallback,
   accountName,
+  profile,
 }: {
   children: ReactNode;
   /** Prénom du compte, repris tant que les réglages n'en indiquent pas un autre. */
-  accountName: string | null;
-  fallback: ReactNode;
+  accountName: string;
+  profile: ProfileSettings;
 }) {
-  // Le jour courant dépend du navigateur : rien n'est rendu côté serveur, d'où l'état de chargement.
-  const dataset = useSyncExternalStore<HealthDataset | null>(
-    subscribeToDay,
-    getDataset,
-    () => null,
+  const today = useSyncExternalStore(subscribeToDay, currentDay, () => '');
+  const data = useSyncExternalStore(
+    dataStore.subscribe,
+    dataStore.getSnapshot,
+    dataStore.getServerSnapshot,
   );
-  const { entries, settings } = useSyncExternalStore(
+  const { entries, settings } = useUserState();
+  const hasSaveFailed = useSyncExternalStore(
     userStore.subscribe,
-    userStore.getSnapshot,
-    userStore.getServerSnapshot,
-  );
-  const hasStorageFailed = useSyncExternalStore(
-    userStore.subscribe,
-    userStore.hasStorageFailed,
+    userStore.hasSaveFailed,
     () => false,
   );
-  const health = useMemo(
-    () => dataset && mergeHealth(dataset, entries, settings.firstName ?? accountName),
-    [dataset, entries, settings.firstName, accountName],
+  useUnsavedWarning();
+  const firstName = settings.firstName ?? accountName;
+  const dataset = useMemo(
+    () =>
+      assembleDataset({
+        ...data,
+        profile: { ...profile, firstName: accountName, timeZone: deviceTimeZone() },
+        today,
+      }),
+    [data, profile, accountName, today],
   );
-  const timeZone = dataset?.profile.timeZone;
+  const health = useMemo(
+    () => mergeHealth(dataset, entries, firstName),
+    [dataset, entries, firstName],
+  );
+  const { timeZone } = health.profile;
   const format = useMemo(
-    () => createFormatter(settings.units, timeZone ?? 'UTC'),
+    () => createFormatter(settings.units, timeZone),
     [settings.units, timeZone],
   );
-  if (!health) return fallback;
   return (
-    <HealthContext value={{ health, entries, settings, format, hasStorageFailed }}>
+    <HealthContext value={{ health, entries, settings, format, hasSaveFailed }}>
       {children}
     </HealthContext>
   );
+}
+
+/** Prévient avant de fermer une page dont les dernières saisies n'ont pas atteint le compte. */
+function useUnsavedWarning() {
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (userStore.hasUnsavedChanges()) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
 }
 
 export function useHealth(): HealthContextValue {

@@ -19,7 +19,7 @@ import {
 } from '@health/ui';
 import type { ReactNode } from 'react';
 import { useHealth } from '@/data/provider';
-import { comparableSeries, METRICS } from '@/features/metrics';
+import { comparableSeries, METRICS, metricSource } from '@/features/metrics';
 import { formatDay, tickUnit } from '@/lib/format';
 import { aggregationFor } from './period-picker';
 
@@ -102,7 +102,7 @@ export function MetricCard({
   height?: number;
 }) {
   const { health, format } = useHealth();
-  const { label, quantity, source, isEstimate, aggregation } = METRICS[metric];
+  const { label, quantity, isEstimate, aggregation } = METRICS[metric];
   const comparison = comparePeriods(comparableSeries(health, metric), from, to);
   // Un cumul se lit au total de la période, pas en moyenne par jour.
   const factor = aggregation === 'sum' ? comparison.coverage : 1;
@@ -112,7 +112,11 @@ export function MetricCard({
     <Card className={className}>
       <CardHeader
         title={label}
-        description={isEstimate ? `${source}, non médicale` : `Source : ${source}`}
+        description={
+          isEstimate
+            ? `${metricSource(health, metric)}, non médicale`
+            : `Source : ${metricSource(health, metric)}`
+        }
         action={action}
       />
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3">

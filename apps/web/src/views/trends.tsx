@@ -29,7 +29,7 @@ import { aggregationFor, PeriodPicker, usePeriod } from '@/components/period-pic
 import type { SavedView } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
-import { comparableSeries, METRIC_LIST, METRICS } from '@/features/metrics';
+import { comparableSeries, METRIC_LIST, METRICS, metricSource } from '@/features/metrics';
 import { downloadFile, toCsv } from '@/lib/download';
 import { WEEKS_PER_MONTH } from '@/lib/format';
 
@@ -193,7 +193,7 @@ export function TrendsView() {
           <Card key={metric}>
             <CardHeader
               title={METRICS[metric].label}
-              description={METRICS[metric].source}
+              description={metricSource(health, metric)}
               action={
                 <IconButton
                   label={`Retirer : ${METRICS[metric].label}`}

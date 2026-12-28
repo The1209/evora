@@ -3,6 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { minutes, ThrottlerModule } from '@nestjs/throttler';
 import type { NextFunction, Request, Response } from 'express';
+import { AssistantController } from './assistant/assistant.controller.js';
+import { AssistantService } from './assistant/assistant.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService, hashToken } from './auth/auth.service.js';
 import { readSessionToken } from './auth/session-cookie.js';
@@ -10,6 +12,8 @@ import { ConnectionsController } from './connections/connections.controller.js';
 import { ConnectionsService } from './connections/connections.service.js';
 import { DataController } from './data/data.controller.js';
 import { DataService } from './data/data.service.js';
+import { EntriesController } from './entries/entries.controller.js';
+import { EntriesService } from './entries/entries.service.js';
 import type { ApiConfig } from './config.js';
 import { API_CONFIG, PrismaService } from './prisma.service.js';
 
@@ -45,12 +49,21 @@ export class AppModule {
           { name: 'instance', limit: 60, ttl: minutes(1), getTracker: () => 'instance' },
         ]),
       ],
-      controllers: [AuthController, ConnectionsController, DataController, HealthController],
+      controllers: [
+        AssistantController,
+        AuthController,
+        ConnectionsController,
+        DataController,
+        EntriesController,
+        HealthController,
+      ],
       providers: [
         { provide: API_CONFIG, useValue: config },
         PrismaService,
         AuthService,
         DataService,
+        EntriesService,
+        AssistantService,
         ConnectionsService,
       ],
     };

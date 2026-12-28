@@ -21,6 +21,7 @@ model User {
   imports      SourceImport[]
   state        UserState?
   connections  ProviderConnection[]
+  entries      PersonalEntry[]
 
   @@map("users")
 }
@@ -95,4 +96,19 @@ model ProviderConnection {
   @@id([userId, provider])
   @@index([nextSyncAt])
   @@map("provider_connections")
+}
+
+/// Écrit personnel : journal, réflexion, décision, vision… (ADR 0010). Validé avant écriture.
+model PersonalEntry {
+  userId    String   @map("user_id") @db.Uuid
+  /// Choisi par l'appareil : rejouer un enregistrement ne crée pas de doublon.
+  id        String   @db.Uuid
+  /// Empêche un appareil d'écraser un texte modifié sur un autre.
+  revision  Int      @default(1)
+  data      Json
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@map("personal_entries")
 }

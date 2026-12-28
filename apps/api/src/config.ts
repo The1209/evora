@@ -24,6 +24,8 @@ export interface ApiConfig {
   isCookieSecure: boolean;
   /** Clé de 32 octets protégeant les identifiants des services connectés. `null` : fonction désactivée. */
   secretsKey: Buffer | null;
+  /** Modèle hébergé par l'utilisateur, au format Ollama. `null` : l'application fonctionne sans IA. */
+  assistant: { url: string; model: string } | null;
   /** Remplacé par les tests, qui simulent les services externes. */
   fetch?: typeof fetch;
 }
@@ -51,11 +53,21 @@ export function loadSecretsKey(localFile = LOCAL_KEY_FILE): Buffer | null {
   return key;
 }
 
+/** Assez léger pour un ordinateur portable récent. */
+export const DEFAULT_MODEL = 'qwen2.5:3b';
+
+function loadAssistant(): ApiConfig['assistant'] {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const url = process.env.AI_URL ?? (isProduction ? '' : 'http://localhost:11434');
+  return url ? { url, model: process.env.AI_MODEL || DEFAULT_MODEL } : null;
+}
+
 export function loadConfig(): ApiConfig {
   return {
     databaseUrl: databaseUrl(),
     webOrigins: read('WEB_ORIGIN', 'http://localhost:3000').split(','),
     isCookieSecure: read('COOKIE_SECURE', 'false') !== 'false',
     secretsKey: loadSecretsKey(),
+    assistant: loadAssistant(),
   };
 }

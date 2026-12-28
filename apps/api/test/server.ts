@@ -32,6 +32,7 @@ async function start() {
     webOrigins: [ORIGIN],
     isCookieSecure: true,
     secretsKey: Buffer.alloc(32, 7),
+    assistant: { url: 'http://modele.test', model: 'modele-de-test' },
     fetch: (...parameters) => externalFetch(...parameters),
   });
   await app.listen(0, '127.0.0.1');

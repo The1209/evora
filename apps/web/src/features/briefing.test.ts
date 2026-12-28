@@ -60,4 +60,20 @@ describe('constats du récapitulatif', () => {
       expect(build(moment, { settings }).facts).toEqual([]);
     }
   });
+
+  it('ne conseille pas une séance un jour où le programme prévoit du repos', () => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      sport: {
+        sports: [{ sport: 'tennis' as const, perWeek: 2 }],
+        level: 'regular' as const,
+        goal: 'health' as const,
+        days: [],
+        notes: '',
+      },
+    };
+    const { facts, advice } = build('morning', { settings });
+    expect(facts.find(({ key }) => key === 'plan-0')?.value).toBe('Repos');
+    expect(advice[0]).toBe('easyDay');
+  });
 });

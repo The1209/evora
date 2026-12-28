@@ -130,13 +130,14 @@ export function buildBriefing(
     }
   };
 
+  /** Vrai si le programme prévoit du repos. */
   const addSession = (offset: number, label: string, when: string) => {
-    if (!settings.sport || !analysis.activity) return;
+    if (!settings.sport || !analysis.activity) return false;
     const { situation } = buildSituation(health, entries, settings, settings.sport);
     const saved = entries.coachAdvice.find((item) => item.date === date);
     // Le programme part d'aujourd'hui : après minuit, celui de la veille n'est plus calculé.
     const planned = (saved?.days ?? (date === health.today ? planByRules(situation) : []))[offset];
-    if (!planned) return;
+    if (!planned) return false;
     const session = describeSession(planned.choice, situation);
     add({
       key: `plan-${offset}`,
@@ -147,6 +148,7 @@ export function buildBriefing(
         ? `${when}, le programme propose : ${session.sport.toLowerCase()}, ${session.title.toLowerCase()}.`
         : `${when}, le programme propose du repos.`,
     });
+    return session === null;
   };
 
   let isShortNight = false;
@@ -188,12 +190,14 @@ export function buildBriefing(
       });
     }
     addSport(addDays(date, -1), 'Hier', 'Hier, vous avez fait');
-    addSession(0, 'Séance conseillée', 'Aujourd’hui');
+    const isRestDay = addSession(0, 'Séance conseillée', 'Aujourd’hui');
     if (ratio !== null && ratio > LOAD_HIGH) advice.push('easyDay');
     advice.push(
-      recovery
-        ? ({ low: 'easyDay', moderate: 'steadyDay', high: 'goodDay' } as const)[recovery.level]
-        : 'feelings',
+      isRestDay
+        ? 'easyDay'
+        : recovery
+          ? ({ low: 'easyDay', moderate: 'steadyDay', high: 'goodDay' } as const)[recovery.level]
+          : 'feelings',
     );
     if (isShortNight) advice.push('earlyNight');
   } else {

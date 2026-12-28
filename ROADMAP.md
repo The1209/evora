@@ -1,0 +1,52 @@
+# Roadmap
+
+Chaque version n'est publiée qu'une fois ses critères vérifiés.
+
+## 0.1.0 — Fondations et interface
+
+Monorepo, conventions Git, design system, navigation, toutes les pages principales, catalogue
+d'intégrations, données de démonstration, premiers tests.
+
+**Critères :** chaque page se consulte sur ordinateur et mobile ; aucune donnée fictive non signalée ;
+aucun bouton sans effet non signalé ; `pnpm check` et `pnpm test:e2e` verts.
+
+## 0.2.0 — Backend et données
+
+NestJS, PostgreSQL, Prisma, authentification et sessions, API documentée, imports GPX, TCX, FIT et
+CSV, stockage de documents chiffré.
+
+**Critères :** isolation par utilisateur couverte par des tests d'intégration ; export et suppression
+de compte fonctionnels ; migrations testées en CI. **Décision préalable :** méthode d'authentification.
+
+## 0.3.0 — Synchronisations
+
+Moteur de synchronisation (BullMQ), déduplication, priorité des sources, sources personnalisées avec
+protection SSRF, import de l'export Apple Santé, premiers connecteurs officiels.
+
+**Critères :** une activité reçue de deux sources n'est comptée qu'une fois ; reprise sur erreur
+testée. **Dépendance externe :** accords fournisseurs, voir
+[docs/integrations/providers.md](docs/integrations/providers.md).
+
+## 0.4.0 — Nutrition et santé
+
+Open Food Facts, scan de codes-barres, recettes, extraction de résultats biologiques avec validation
+obligatoire, symptômes, traitements.
+
+**Critères :** aucun résultat biologique enregistré sans validation ; document original conservé.
+
+## 0.5.0 — Assistant intelligent
+
+Fournisseur d'IA derrière une abstraction, sorties structurées validées, prompts versionnés, bilans
+rédigés, conversation libre, suivi des coûts, corrélations étendues.
+
+**Critères :** suite de tests dédiée (pas d'invention, résistance à l'injection, périodes et unités).
+**Décision préalable :** fournisseur et catégories de données transmises.
+
+## 0.6.0 — Infrastructure et sécurité avancée
+
+Préproduction, déploiement continu, monitoring, sauvegardes chiffrées et restaurations testées,
+double authentification, audit.
+
+## 1.0.0 — Première version stable
+
+Fonctionnalités essentielles validées, restauration prouvée, déploiement de production autorisé.

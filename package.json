@@ -1,0 +1,47 @@
+{
+  "name": "health-platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @health/web dev",
+    "build": "pnpm --filter @health/web build",
+    "start": "pnpm --filter @health/web start",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css}": "prettier --write"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

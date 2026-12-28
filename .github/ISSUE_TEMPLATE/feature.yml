@@ -1,0 +1,19 @@
+name: Nouvelle fonctionnalité
+description: Proposer une fonctionnalité
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: Ne jamais inclure de données de santé réelles ni de secrets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Besoin
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+    validations:
+      required: true

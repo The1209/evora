@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Seuls ces paquets peuvent exécuter un script d'installation.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver

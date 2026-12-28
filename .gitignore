@@ -1,0 +1,37 @@
+# Dépendances et builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Tests
+test-results/
+playwright-report/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Données personnelles : ne jamais versionner de mesures réelles
+/data/
+/uploads/
+/backups/
+*.dump
+*.fit
+*.gpx
+*.tcx
+!tests/fixtures/**
+
+# Système et éditeurs
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,19 @@
+name: Intégration externe
+description: Demander un connecteur
+labels: ['integration']
+body:
+  - type: markdown
+    attributes:
+      value: Ne jamais inclure de données de santé réelles ni de secrets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Fournisseur, données utiles et documentation officielle
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Conditions d'accès (OAuth, partenariat, abonnement, export)
+    validations:
+      required: true

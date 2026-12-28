@@ -1,0 +1,19 @@
+name: Documentation
+description: Corriger ou compléter la documentation
+labels: ['documentation']
+body:
+  - type: markdown
+    attributes:
+      value: Ne jamais inclure de données de santé réelles ni de secrets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Page concernée
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Changement attendu
+    validations:
+      required: true

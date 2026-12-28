@@ -1,0 +1,19 @@
+name: Amélioration technique
+description: Dette, refactoring, performance
+labels: ['technical-debt']
+body:
+  - type: markdown
+    attributes:
+      value: Ne jamais inclure de données de santé réelles ni de secrets.
+  - type: textarea
+    id: context
+    attributes:
+      label: Problème actuel
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Résultat visé
+    validations:
+      required: true

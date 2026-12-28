@@ -1,0 +1,120 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from './fixtures';
+
+test('naviguer entre les rubriques', async ({ page, isMobile }) => {
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Plus' }).click();
+  await page.getByRole('link', { name: 'Sommeil', exact: true }).first().click();
+  await expect(page).toHaveURL('/sommeil');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sommeil' })).toBeVisible();
+});
+
+test('changer de jour sur le tableau de bord', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Jour précédent' }).click();
+  await expect(page).toHaveURL('/?date=2026-12-27');
+  await expect(page.getByText('dimanche 27 décembre').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Aujourd’hui' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('ajouter puis supprimer un aliment, avec persistance', async ({ page }) => {
+  await page.goto('/nutrition');
+  await page.getByRole('button', { name: 'Ajouter : Dîner' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill('oeuf');
+  await dialog.getByRole('button', { name: /Œufs/ }).click();
+  const quantity = dialog.getByLabel(/Quantité/);
+  await quantity.fill('abc');
+  await dialog.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(dialog.getByText('Indiquez une quantité entre 1 et 5 000 g.')).toBeVisible();
+  await quantity.fill('100');
+  await dialog.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(page.getByText('143 kcal, 13 g de protéines')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('143 kcal, 13 g de protéines')).toBeVisible();
+  await page.getByRole('button', { name: 'Supprimer : Œufs' }).click();
+  await expect(page.getByText('143 kcal, 13 g de protéines')).toBeHidden();
+});
+
+test("ajouter de l'eau et annuler", async ({ page }) => {
+  await page.goto('/nutrition');
+  const water = page.locator('section', { has: page.getByRole('heading', { name: 'Boissons' }) });
+  await expect(water).toContainText('1,50');
+  await water.getByRole('button', { name: '250 ml' }).click();
+  await expect(water).toContainText('1,75');
+  await water.getByRole('button', { name: 'Annuler' }).click();
+  await expect(water).toContainText('1,50');
+});
+
+test('consulter les bilans', async ({ page }) => {
+  await page.goto('/bilan');
+  await page.locator('summary', { hasText: 'Mesures utilisées' }).click();
+  await expect(page.getByRole('table')).toContainText('Variabilité cardiaque');
+  await page.getByRole('radio', { name: 'Soir' }).check({ force: true });
+  await expect(page.getByText('La journée n’est pas terminée')).toBeVisible();
+  await page.getByRole('radio', { name: 'Questions' }).check({ force: true });
+  await page.getByRole('button', { name: /masse musculaire/ }).click();
+  await expect(page.getByText(/Sources : RENPHO/)).toBeVisible();
+});
+
+test('lire un graphique sous forme de tableau', async ({ page }) => {
+  await page.goto('/composition');
+  await page.getByRole('button', { name: /Afficher le tableau : Poids/ }).click();
+  await expect(page.getByRole('table').first()).toContainText('28 déc. 2026');
+});
+
+test('personnaliser le tableau de bord', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Personnaliser' }).click();
+  await page.getByRole('checkbox', { name: 'Hydratation' }).uncheck();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeHidden();
+});
+
+test('refuser un objectif de poids imprudent puis en créer un', async ({ page }) => {
+  await page.goto('/objectifs');
+  await page.getByRole('button', { name: 'Nouvel objectif' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Cible (kg)').fill('50');
+  await dialog.getByRole('button', { name: 'Créer l’objectif' }).click();
+  await expect(dialog.getByText(/IMC inférieur à 18,5/)).toBeVisible();
+  await dialog.getByLabel('Indicateur').selectOption('steps');
+  await dialog.getByLabel('Cible (pas)').fill('8000');
+  await dialog.getByRole('button', { name: 'Créer l’objectif' }).click();
+  await expect(page.getByRole('heading', { name: 'Pas', exact: true })).toBeVisible();
+});
+
+test('filtrer le catalogue de sources', async ({ page }) => {
+  await page.goto('/sources/ajouter');
+  await page.getByRole('searchbox').fill('strava');
+  await expect(page.getByText('1 intégration', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Strava/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('IA');
+  await page.keyboard.press('Escape');
+  await page.getByRole('searchbox').fill('introuvable');
+  await expect(page.getByText('Aucune intégration trouvée')).toBeVisible();
+});
+
+test('modifier les unités, exporter puis effacer les saisies', async ({ page }) => {
+  await page.goto('/parametres');
+  await page.getByLabel('Prénom').fill('Camille');
+  await page.getByRole('radio', { name: 'Livres, miles' }).check({ force: true });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exporter' }).click(),
+  ]);
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(exported.settings).toMatchObject({ firstName: 'Camille', units: 'imperial' });
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bonjour Camille');
+  await expect(page.getByRole('region', { name: 'Indicateurs principaux' })).toContainText('lb');
+
+  await page.goto('/parametres');
+  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click();
+  await expect(page.getByLabel('Prénom')).toHaveValue('');
+});

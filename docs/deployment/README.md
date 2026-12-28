@@ -12,9 +12,11 @@ Le fichier `~/evora/.env`, créé sur le serveur (droits `600`), n'est jamais co
 `COMPOSE_PROJECT_NAME`, `WEB_PORT`, `DB_PORT`, `POSTGRES_PASSWORD`, `SECRETS_KEY`, `WEB_ORIGIN`,
 `COOKIE_SECURE=true`, `AI_URL` vide (assistant désactivé).
 
-Mettre à jour, depuis le dépôt (`VPS` désigne l'accès SSH) :
+Mettre à jour, depuis le dépôt (`VPS` désigne l'accès SSH), en gardant d'abord une copie de la base. Les
+copies vont dans `~/evora-backups`, sur le même serveur : elles ne remplacent pas une vraie sauvegarde.
 
 ```bash
+ssh "$VPS" 'umask 077; mkdir -p ~/evora-backups; cd ~/evora && sudo docker compose exec -T db pg_dump -U health -Fc health > ~/evora-backups/$(date +%Y%m%d-%H%M).dump'
 git archive HEAD | ssh "$VPS" 'tar -x -C ~/evora && cd ~/evora && sudo docker compose up -d --build --wait web'
 ```
 

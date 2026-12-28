@@ -39,10 +39,10 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         <main
           id="contenu"
-          className="mx-auto max-w-5xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-7 md:pb-16 lg:px-8"
+          className="mx-auto max-w-5xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-7 md:pb-16 lg:px-8"
         >
           {/* Les colonnes des pages dépendent de cette largeur (`@2xl`, `@4xl`), pas de celle de l'écran. */}
-          <div className="@container space-y-7 md:space-y-9">
+          <div className="@container space-y-6 md:space-y-9">
             {hasSaveFailed && (
               <Notice tone="danger" title="Vos dernières saisies ne sont pas enregistrées">
                 Le service ne répond pas. Gardez cette page ouverte : un nouvel essai a lieu toutes

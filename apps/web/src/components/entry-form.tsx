@@ -67,11 +67,12 @@ export function EntryForm({
         label={spec.textLabel}
         name="text"
         rows={7}
+        className="max-sm:h-36"
         maxLength={LIMITS.text}
         defaultValue={entry.text}
         error={error}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-4">
         <TextField
           label="Date"
           name="date"

@@ -329,7 +329,7 @@ export function FitnessView() {
       <header>
         <PageTitle title="Ma forme" description={formatDay.long(date)} />
         <PagePhoto photo="recovery" />
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-5 max-sm:*:w-full">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4 max-sm:*:w-full sm:mt-5">
           <div className="max-w-xl">
             <p className="text-lg font-semibold">{report.headline}</p>
             <p className="mt-1">{report.advice[0]}</p>

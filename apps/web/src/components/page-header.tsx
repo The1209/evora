@@ -77,7 +77,9 @@ export function PageHeader({
       <PageTitle title={title} description={description} />
       {photo && <PagePhoto photo={photo} />}
       {children && (
-        <div className="mt-5 flex flex-wrap items-end gap-3 max-sm:*:w-full">{children}</div>
+        <div className="mt-4 flex flex-wrap items-end gap-3 max-sm:*:w-full sm:mt-5">
+          {children}
+        </div>
       )}
     </header>
   );

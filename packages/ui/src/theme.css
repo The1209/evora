@@ -58,6 +58,15 @@
     touch-action: manipulation;
   }
 
+  /* Même hauteur et même retrait que les autres champs, quel que soit le navigateur. */
+  .select-control {
+    appearance: none;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f645f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+  }
+
   /* Safari sur iPhone impose sinon sa propre largeur aux champs de date. */
   @supports (-webkit-touch-callout: none) {
     input[type='date'] {

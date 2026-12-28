@@ -13,7 +13,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={cn('min-w-0 border-t border-line pt-5', className)}>
+    <section id={id} className={cn('min-w-0 border-t border-line pt-4 sm:pt-5', className)}>
       {children}
     </section>
   );
@@ -29,7 +29,7 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="mb-3 flex items-start justify-between gap-3 sm:mb-4">
       <div className="min-w-0">
         <h2 className="text-lg font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}

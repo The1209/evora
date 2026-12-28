@@ -12,7 +12,7 @@ const POSITIONS: Partial<Record<PhotoId, string>> = {
 /** Photographie sous le titre, telle quelle : aucun texte ne la recouvre. */
 export function PagePhoto({ photo }: { photo: PhotoId }) {
   return (
-    <div className="relative mt-5 h-32 sm:h-48">
+    <div className="relative mt-3 h-24 sm:mt-5 sm:h-48">
       <Image
         src={PHOTOS[photo]}
         alt=""

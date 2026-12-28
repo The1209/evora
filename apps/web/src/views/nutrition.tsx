@@ -311,7 +311,7 @@ export function NutritionView() {
             ]}
           />
           <p className="mt-4 text-xs text-muted">
-            Montres et étiquettes comportent une marge d’erreur importante : lisez la tendance
+            Montres et étiquettes comportent une marge d’erreur importante : lisez la tendance
             plutôt que la valeur du jour.
           </p>
         </Card>

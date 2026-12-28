@@ -55,7 +55,7 @@ utilise.
 - Les colonnes d'une page dépendent de la largeur du contenu (`@md`, `@2xl`, `@4xl`), jamais de celle de
   l'écran : le menu latéral en occupe une partie.
 - Au doigt (`pointer-coarse`) : commandes de 44 px, et champs en 16 px pour que Safari ne zoome pas.
-- Une rangée d'onglets reste sur une ligne et défile si la place manque.
+- Des onglets trop nombreux passent à la ligne : aucun ne se cache hors de l'écran.
 
 ## Graphiques
 

@@ -4,6 +4,13 @@ packages:
 
 # Seuls ces paquets peuvent exécuter un script d'installation.
 onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
   - esbuild
   - sharp
   - unrs-resolver
+
+# Correctifs de sécurité de dépendances indirectes de Prisma. À retirer quand Prisma les intégrera.
+overrides:
+  effect@<3.22.1: ^3.22.1
+  mysql2@<3.25.0: ^3.25.0

@@ -38,3 +38,6 @@ playwright-report/
 
 # Réglages locaux des assistants
 .claude/settings.local.json
+
+# Client Prisma généré
+apps/api/src/generated/

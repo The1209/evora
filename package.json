@@ -8,8 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @health/web dev",
-    "build": "pnpm --filter @health/web build",
+    "dev": "docker compose up --detach --wait db && pnpm --filter @health/api build && pnpm --filter @health/api migrate && pnpm --parallel --filter \"./apps/*\" run \"/^dev/\"",
+    "build": "pnpm --filter \"./apps/*\" build",
     "start": "pnpm --filter @health/web start",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:api": "pnpm --filter @health/api test",
     "test:e2e": "playwright test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "prepare": "husky"

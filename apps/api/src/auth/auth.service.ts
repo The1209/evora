@@ -65,6 +65,12 @@ export class AuthService implements OnModuleInit {
     return session && toAccount(session.user);
   }
 
+  async requireAccount(token: string | null): Promise<Account> {
+    const account = await this.findAccount(token);
+    if (!account) throw new UnauthorizedException({ code: 'signed_out' });
+    return account;
+  }
+
   async logout(token: string | null) {
     if (token) await this.prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
   }

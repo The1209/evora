@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Inject,
-  Post,
-  Req,
-  Res,
-  UnauthorizedException,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { ApiConfig } from '../config.js';
@@ -82,7 +71,7 @@ export class AuthController {
     @Body(new Validate(changePasswordSchema)) input: ChangePasswordInput,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const user = await this.requireAccount(request);
+    const user = await this.auth.requireAccount(readSessionToken(request));
     this.setCookie(response, await this.auth.changePassword(user.id, input));
   }
 
@@ -94,15 +83,9 @@ export class AuthController {
     @Body(new Validate(deleteAccountSchema)) { password }: DeleteAccountInput,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const user = await this.requireAccount(request);
+    const user = await this.auth.requireAccount(readSessionToken(request));
     await this.auth.deleteAccount(user.id, password);
     this.clearCookie(response);
-  }
-
-  private async requireAccount(request: Request) {
-    const user = await this.auth.findAccount(readSessionToken(request));
-    if (!user) throw new UnauthorizedException({ code: 'signed_out' });
-    return user;
   }
 
   private cookieOptions() {

@@ -17,6 +17,9 @@ model User {
   passwordHash String    @map("password_hash")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   sessions     Session[]
+  records      HealthRecord[]
+  imports      SourceImport[]
+  state        UserState?
 
   @@map("users")
 }
@@ -32,4 +35,41 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// Mesure importée. Le contenu suit le modèle de domaine et est validé avant écriture (ADR 0007).
+model HealthRecord {
+  userId    String   @map("user_id") @db.Uuid
+  source    String
+  kind      String
+  /// Identifie la mesure chez sa source : réimporter un fichier met à jour, sans doublon.
+  key       String
+  data      Json
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, source, key])
+  @@map("health_records")
+}
+
+model SourceImport {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  source    String
+  fileName  String   @map("file_name")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("source_imports")
+}
+
+/// Saisies, réglages et profil. `revision` empêche un appareil d'écraser les saisies d'un autre.
+model UserState {
+  userId   String @id @map("user_id") @db.Uuid
+  revision Int
+  data     Json
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_states")
 }

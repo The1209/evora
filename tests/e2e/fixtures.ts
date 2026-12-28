@@ -96,6 +96,7 @@ export const test = base.extend<
     if (account !== 'none') {
       const { api, cookies, state } = await accountOf(account === 'full');
       const { revision } = (await (await api.get('/api/data')).json()).state;
+      await api.post('/api/entries/delete-all', { data: {} });
       const reset = await api.put('/api/data/state', { data: { revision, data: state } });
       expect(reset.ok()).toBe(true);
       await context.addCookies(cookies);
@@ -118,6 +119,17 @@ export const waitForSave = (page: Page) =>
 
 export const PAGES = [
   ['/', 'Bonjour Alex'],
+  ['/forme', 'Ma forme'],
+  ['/coach', 'Coach sportif'],
+  ['/assistant', 'Partenaire de réflexion'],
+  ['/journal', 'Journal'],
+  ['/reflexions', 'Mes réflexions'],
+  ['/connaissance', 'Me connaître'],
+  ['/vision', 'Ma vision'],
+  ['/capacites', 'Mes capacités'],
+  ['/apprentissage', 'Apprentissage'],
+  ['/experiences', 'Expériences'],
+  ['/memoire', 'Ma mémoire'],
   ['/bilan', 'Mon bilan'],
   ['/activite', 'Activité & Sport'],
   ['/sommeil', 'Sommeil'],

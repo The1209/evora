@@ -3,19 +3,19 @@ import { expect, test, waitForSave } from './fixtures';
 
 test('naviguer entre les rubriques', async ({ page, isMobile }) => {
   await page.goto('/');
-  if (isMobile) await page.getByRole('button', { name: 'Plus' }).click();
+  await page.getByRole('button', { name: isMobile ? 'Plus' : 'Mon corps' }).click();
   await page.getByRole('link', { name: 'Sommeil', exact: true }).first().click();
   await expect(page).toHaveURL('/sommeil');
   await expect(page.getByRole('heading', { level: 1, name: 'Sommeil' })).toBeVisible();
 });
 
-test('changer de jour sur le tableau de bord', async ({ page }) => {
-  await page.goto('/');
+test('changer de jour sur la page de forme', async ({ page }) => {
+  await page.goto('/forme');
   await page.getByRole('button', { name: 'Jour précédent' }).click();
-  await expect(page).toHaveURL('/?date=2026-12-27');
+  await expect(page).toHaveURL('/forme?date=2026-12-27');
   await expect(page.getByText('dimanche 27 décembre').first()).toBeVisible();
   await page.getByRole('button', { name: 'Aujourd’hui' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/forme');
 });
 
 test('ajouter puis supprimer un aliment, avec persistance', async ({ page }) => {
@@ -70,8 +70,8 @@ test('lire un graphique sous forme de tableau', async ({ page }) => {
   await expect(page.getByRole('table').first()).toContainText('28 déc. 2026');
 });
 
-test('personnaliser le tableau de bord', async ({ page }) => {
-  await page.goto('/');
+test('personnaliser la page de forme', async ({ page }) => {
+  await page.goto('/forme');
   await expect(page.getByRole('heading', { name: 'Objectifs' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hydratation' })).toBeHidden();
   await page.getByRole('button', { name: 'Personnaliser' }).click();
@@ -122,6 +122,7 @@ test('modifier les unités, exporter puis effacer les saisies', async ({ page })
 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bonjour Camille');
+  await page.goto('/forme');
   await expect(page.getByRole('region', { name: 'Indicateurs principaux' })).toContainText('lb');
 
   await page.goto('/parametres');

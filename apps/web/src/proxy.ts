@@ -4,8 +4,8 @@ import { SESSION_COOKIE } from '@/config/cookies';
 const PUBLIC_PAGES = ['/connexion', '/inscription'];
 
 /**
- * Relaie les comptes et leurs données vers l'API, pour que le navigateur ne parle qu'à une seule origine, et mène les
- * visiteurs à la connexion. La validité de la session est toujours vérifiée par l'API.
+ * Relaie les comptes et leurs données vers l'API, pour que le navigateur ne parle qu'à une seule
+ * origine, et mène les visiteurs à la connexion. La validité de la session est toujours vérifiée par l'API.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -23,4 +23,12 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ['/((?!_next/|icon.svg).*)'] };
+export const config = {
+  matcher: [
+    {
+      source: '/((?!_next/|icon.svg).*)',
+      // Rediriger un préchargement donnerait un 404. Les pages préchargées ne contiennent aucune donnée.
+      missing: [{ type: 'header', key: 'next-router-prefetch' }],
+    },
+  ],
+};

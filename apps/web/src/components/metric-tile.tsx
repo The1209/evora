@@ -37,7 +37,9 @@ export function MetricTile({ metric, date }: { metric: MetricId; date: DayKey })
         )}
         <p className="text-xs text-muted">
           {isOngoing ? 'En cours, ' : ''}
-          {usual ? `${isOngoing ? 'habitude' : 'Habitude'} ${usual}` : 'Habitude non établie'}
+          {usual
+            ? `${isOngoing ? 'habitude' : 'Habitude'} ${usual}`
+            : `${isOngoing ? 'habitude' : 'Habitude'} non établie`}
         </p>
         <p className="text-xs text-muted">
           {definition.isEstimate ? 'Estimation' : metricSource(health, metric)}

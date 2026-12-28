@@ -121,11 +121,13 @@ export function MetricCard({
       />
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
         <Metric value={shown?.value ?? null} unit={shown?.unit} />
-        <span className="text-sm text-muted">
-          {aggregation === 'sum' ? 'au total' : 'en moyenne'}
-          {comparison.difference !== null &&
-            `, ${format.delta(quantity, comparison.difference * factor)} par rapport à la période précédente`}
-        </span>
+        {shown && (
+          <span className="text-sm text-muted">
+            {aggregation === 'sum' ? 'au total' : 'en moyenne'}
+            {comparison.difference !== null &&
+              `, ${format.delta(quantity, comparison.difference * factor)} par rapport à la période précédente`}
+          </span>
+        )}
       </div>
       <MetricChart metric={metric} from={from} to={to} {...chart} />
     </Card>

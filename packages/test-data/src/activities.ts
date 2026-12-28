@@ -132,7 +132,7 @@ export function buildRawActivities(days: DayKey[], today: DayKey, profile: Profi
         random.normal(1, 0.02),
     );
     const base: Activity = {
-      id: `demo-${date}`,
+      id: `test-${date}`,
       externalId: `garmin-${date}`,
       source: 'garmin',
       duplicateSources: [],
@@ -177,7 +177,7 @@ export function buildRawActivities(days: DayKey[], today: DayKey, profile: Profi
     if (distanceMeters && random.chance(0.5)) {
       result.push({
         ...base,
-        id: `demo-strava-${date}`,
+        id: `test-strava-${date}`,
         externalId: `strava-${date}`,
         source: 'strava',
         title: `${title} (Strava)`,
@@ -192,5 +192,5 @@ export function buildRawActivities(days: DayKey[], today: DayKey, profile: Profi
   return result;
 }
 
-export const demoRange = (today: DayKey, length: number) =>
+export const testRange = (today: DayKey, length: number) =>
   Array.from({ length }, (_, index) => addDays(today, index - length + 1));

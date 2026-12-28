@@ -1,15 +1,14 @@
 import { correlate, sleepMinutes } from '@health/analytics';
 import { describe, expect, it } from 'vitest';
-import { buildActivitySamples, buildDemoDataset, buildSleepSegments, DEMO_DAYS } from './index';
+import { buildActivitySamples, buildTestDataset, TEST_DAYS } from './index';
 
 const TODAY = '2026-12-28';
-const data = buildDemoDataset(TODAY);
+const data = buildTestDataset(TODAY);
 
-describe('jeu de démonstration', () => {
-  it('est reproductible et signalé comme fictif', () => {
-    expect(data.isDemo).toBe(true);
-    expect(buildDemoDataset(TODAY)).toEqual(data);
-    expect(data.days).toHaveLength(DEMO_DAYS);
+describe('jeu de test', () => {
+  it('est reproductible', () => {
+    expect(buildTestDataset(TODAY)).toEqual(data);
+    expect(data.days).toHaveLength(TEST_DAYS);
     expect(data.days.at(-1)).toMatchObject({ date: TODAY, isPartial: true });
   });
 
@@ -37,9 +36,9 @@ describe('jeu de démonstration', () => {
 
   it('découpe chaque nuit sans perdre de minutes', () => {
     for (const night of data.nights.slice(-60)) {
-      const segments = buildSleepSegments(night);
+      const segments = night.segments;
       expect(segments.filter((segment) => segment.stage === 'awake')).toHaveLength(
-        night.awakenings,
+        night.awakenings!,
       );
       for (const stage of ['deep', 'light', 'rem', 'awake'] as const) {
         const minutes = segments

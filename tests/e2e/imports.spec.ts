@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { strToU8, zipSync } from 'fflate';
 import {
   APPLE_XML,
@@ -63,6 +64,21 @@ test('importer Garmin, Apple Santé et RENPHO, puis supprimer une source', async
   await expect(page.getByRole('img', { name: /Tracé de l’activité, 5/ })).toBeVisible();
   await page.goto('/sommeil?date=2024-05-01');
   await expect(page.getByRole('main')).toContainText('Score Garmin 81');
+  // Virtuafood arrive par Apple Santé ; un repas saisi ici ne s'y ajoute pas.
+  await page.goto('/nutrition?date=2024-05-01');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Total du jour noté dans Virtuafood');
+  await expect(main).toContainText(/Apports importés\s*1\s200\skcal/);
+  await page.getByRole('button', { name: 'Ajouter un aliment' }).click();
+  await page.getByRole('button', { name: 'Saisir les valeurs à la main' }).click();
+  await page.getByLabel('Nom').fill('Pomme');
+  await page.getByLabel('Énergie (kcal)').fill('90');
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(main).toContainText('ne rien compter deux fois');
+  await expect(main).toContainText(/Apports importés\s*1\s200\skcal/);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
   await page.goto('/sources');
   await page.getByRole('link', { name: /^Garmin garmin\.zip/ }).click();
   await expect(page.getByRole('main')).toContainText('garmin.zip');

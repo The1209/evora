@@ -70,11 +70,22 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
 
-  packages/analytics: {}
+  packages/analytics:
+    dependencies:
+      '@health/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/connectors: {}
 
-  packages/demo-data: {}
+  packages/demo-data:
+    dependencies:
+      '@health/analytics':
+        specifier: workspace:*
+        version: link:../analytics
+      '@health/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/types: {}
 

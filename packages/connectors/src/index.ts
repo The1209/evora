@@ -95,6 +95,13 @@ const define = (
 
 const TO_CHECK = "Conditions d'accès officielles à vérifier avant tout développement.";
 
+/** Journaux alimentaires qui écrivent dans Apple Santé, seul fichier à les contenir. */
+const nutritionGuide = (app: string) => [
+  `Dans ${app}, activez la synchronisation avec Apple Santé et autorisez l’écriture des calories, protéines, glucides et lipides.`,
+  'Vérifiez dans l’app Santé, rubrique Nutrition, que vos repas apparaissent.',
+  'Touchez votre photo de profil dans Santé, puis « Exporter toutes les données de santé », et importez ici le ZIP reçu.',
+];
+
 const PASTE = 'Copiez ici l’identifiant et le secret affichés, puis cliquez sur « Connecter ».';
 const REDIRECT = 'Comme adresse de redirection, collez celle affichée sur cette page.';
 const LOCAL_ADDRESS =
@@ -449,11 +456,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'L’API de Virtuagym est réservée aux salles de sport. L’application écrit vos apports dans Apple Santé : ils arrivent avec cet export, en total par jour.',
     {
       isVerified: true,
-      guide: [
-        'Dans Virtuafood, activez la synchronisation avec Apple Santé et autorisez l’écriture des calories, protéines, glucides et lipides.',
-        'Vérifiez dans l’app Santé, rubrique Nutrition, que vos repas apparaissent.',
-        'Touchez votre photo de profil dans Santé, puis « Exporter toutes les données de santé », et importez ici le ZIP reçu.',
-      ],
+      guide: nutritionGuide('Virtuafood'),
     },
   ),
   define(
@@ -471,11 +474,12 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'yazio',
     'Yazio',
     'nutrition',
-    'planned',
-    'unknown',
+    'available',
+    'file',
     'Journal alimentaire.',
-    ['Repas', 'Calories'],
-    TO_CHECK,
+    ['Calories', 'Protéines', 'Glucides', 'Lipides', 'Fibres', 'Sucres'],
+    'Aucune API officielle trouvée. L’application écrit vos apports dans Apple Santé : ils arrivent avec cet export, en total par jour.',
+    { isVerified: true, guide: nutritionGuide('Yazio') },
   ),
   define(
     'cronometer',

@@ -119,6 +119,22 @@ describe('Apple Santé', () => {
     ]);
   });
 
+  it('additionne les aliments notés séparément dans Yazio, fibres et sucres compris', async () => {
+    const food = (type: string, value: number, unit: string, time: string) =>
+      `<Record type="HKQuantityTypeIdentifierDietary${type}" sourceName="Yazio" unit="${unit}" startDate="2024-05-01 ${time} +0200" endDate="2024-05-01 ${time} +0200" value="${value}"/>`;
+    const { find } = await read({
+      'export.xml': `<HealthData>${[
+        food('EnergyConsumed', 250, 'kcal', '08:00:00'),
+        food('EnergyConsumed', 90, 'kcal', '08:00:00'),
+        food('Fiber', 4.2, 'g', '08:00:00'),
+        food('Sugar', 11, 'g', '08:00:00'),
+      ].join('')}</HealthData>`,
+    });
+    expect(find('apple-health', 'nutrition')).toEqual([
+      expect.objectContaining({ app: 'Yazio', kcal: 340, protein: null, fiber: 4.2, sugar: 11 }),
+    ]);
+  });
+
   it('garde un seul appareil par nuit, sans compter deux fois une minute', async () => {
     const { find } = await read({ 'export.xml': APPLE_XML });
     expect(find('apple-health', 'night')).toEqual([

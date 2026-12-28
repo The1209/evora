@@ -21,6 +21,7 @@ describe('catalogue de connecteurs', () => {
       'strava',
       'table-files',
       'virtuafood',
+      'yazio',
     ]);
   });
 

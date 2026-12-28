@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { ChartFrame, ChartTooltip, type ChartRow, type Series } from './chart-frame';
 import { CHART_INK } from './palette';
+import { niceTicks, type TickUnit } from './scale';
 
 export interface TimeSeries extends Series {
   /** `dots` : mesures brutes sous une moyenne mobile. */
@@ -29,7 +30,7 @@ export function TimeChart({
   formatTick = format,
   reference,
   height = 240,
-  startsAtZero = false,
+  tickUnit,
 }: {
   description: string;
   series: TimeSeries[];
@@ -38,9 +39,15 @@ export function TimeChart({
   formatTick?: (value: number) => string;
   reference?: { value: number; label: string };
   height?: number;
-  startsAtZero?: boolean;
+  tickUnit?: TickUnit;
 }) {
   const hasBars = series.some((item) => item.type === 'bar' || item.type === 'stacked-bar');
+  const isStacked = series.some((item) => item.type === 'stacked-bar');
+  const measured = rows.flatMap((row) => {
+    const values = series.map((item) => row.values[item.key]).filter((value) => value != null);
+    return isStacked ? [values.reduce((total, value) => total + value, 0)] : values;
+  });
+  const ticks = niceTicks(reference ? [...measured, reference.value] : measured, hasBars, tickUnit);
   const lastStacked = series.findLast((item) => item.type === 'stacked-bar');
   const lastIndex = (key: string) => rows.findLastIndex((row) => row.values[key] != null);
   return (
@@ -50,6 +57,7 @@ export function TimeChart({
       rows={rows}
       format={format}
       height={height}
+      note={reference && `${reference.label} : ${format(reference.value)}`}
     >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
@@ -67,13 +75,14 @@ export function TimeChart({
             interval="preserveStartEnd"
           />
           <YAxis
-            width={48}
+            width={56}
             tickLine={false}
             axisLine={false}
             tick={{ fontSize: 12, fill: CHART_INK.text }}
             tickFormatter={formatTick}
-            tickCount={5}
-            domain={hasBars || startsAtZero ? [0, 'auto'] : ['auto', 'auto']}
+            ticks={ticks}
+            interval={0}
+            domain={[ticks[0]!, ticks.at(-1)!]}
           />
           <Tooltip
             isAnimationActive={false}
@@ -124,7 +133,7 @@ export function TimeChart({
                 <Area
                   key={item.key}
                   {...common}
-                  type="monotone"
+                  type="linear"
                   stroke={item.color}
                   strokeWidth={2}
                   fill={item.color}
@@ -149,7 +158,7 @@ export function TimeChart({
               <Line
                 key={item.key}
                 {...common}
-                type="monotone"
+                type="linear"
                 stroke={item.color}
                 strokeWidth={2}
                 activeDot={{ r: 5, stroke: CHART_INK.surface, strokeWidth: 2 }}
@@ -177,13 +186,6 @@ export function TimeChart({
               stroke={CHART_INK.text}
               strokeWidth={1.5}
               strokeDasharray="6 4"
-              ifOverflow="extendDomain"
-              label={{
-                value: `${reference.label} ${format(reference.value)}`,
-                position: 'insideTopRight',
-                fontSize: 11,
-                fill: CHART_INK.text,
-              }}
             />
           )}
         </ComposedChart>

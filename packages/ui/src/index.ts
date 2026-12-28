@@ -10,6 +10,7 @@ export * from './charts/chart-frame';
 export * from './charts/contours';
 export * from './charts/hypnogram';
 export * from './charts/palette';
+export * from './charts/scale';
 export * from './charts/scatter-plot';
 export * from './charts/segments';
 export * from './charts/time-chart';

@@ -184,7 +184,7 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{label}</legend>
-      <div className="inline-flex max-w-full overflow-x-auto rounded-control border border-line bg-surface p-1">
+      <div className="inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface p-1">
         {options.map((option) => (
           <label
             key={option.value}

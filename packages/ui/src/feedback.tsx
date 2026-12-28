@@ -39,7 +39,12 @@ export function Notice({
   return (
     <div
       role={tone === 'danger' ? 'alert' : undefined}
-      className={cn('flex gap-3 rounded-control px-4 py-3 text-sm', toneClass, className)}
+      className={cn(
+        'flex gap-3 rounded-control px-4 py-3 text-sm',
+        toneClass,
+        tone === 'neutral' && 'bg-sage-soft',
+        className,
+      )}
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div>

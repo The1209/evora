@@ -23,7 +23,7 @@ export function contourPaths(options: {
   const rows = Math.ceil(height / cell);
   const grid = Array.from({ length: rows + 1 }, (_, row) =>
     Array.from({ length: columns + 1 }, (_, column) =>
-      elevation((column * cell) / 260, (row * cell) / 260, seed),
+      elevation((column * cell) / 620, (row * cell) / 620, seed),
     ),
   );
   return Array.from({ length: levels }, (_, index) => {

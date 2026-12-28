@@ -62,6 +62,7 @@ export function ChartFrame({
   rows,
   format,
   height = 240,
+  note,
   children,
 }: {
   /** Résumé lu par les lecteurs d'écran et légende du tableau. */
@@ -70,6 +71,8 @@ export function ChartFrame({
   rows: ChartRow[];
   format: (value: number) => string;
   height?: number;
+  /** Ligne de référence, nommée hors du tracé pour ne rien recouvrir. */
+  note?: string;
   children: ReactNode;
 }) {
   const [showsTable, setShowsTable] = useState(false);
@@ -87,7 +90,15 @@ export function ChartFrame({
   return (
     <div>
       <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
-        {series.length > 1 ? <Legend series={series} /> : <span />}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {series.length > 1 && <Legend series={series} />}
+          {note && (
+            <p className="flex items-center gap-1.5 text-xs text-muted">
+              <span aria-hidden className="w-4 border-t-2 border-dashed border-muted" />
+              {note}
+            </p>
+          )}
+        </div>
         <Button
           variant="ghost"
           size="sm"

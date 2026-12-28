@@ -171,6 +171,59 @@ export interface SourceConnection {
   categories: string[];
 }
 
+export type MetricId =
+  | 'weight'
+  | 'bodyFat'
+  | 'muscleMass'
+  | 'sleepDuration'
+  | 'sleepScore'
+  | 'hrv'
+  | 'restingHeartRate'
+  | 'nightHeartRate'
+  | 'stress'
+  | 'recovery'
+  | 'steps'
+  | 'energySpent'
+  | 'energyIntake'
+  | 'protein'
+  | 'hydration'
+  | 'alcohol'
+  | 'trainingLoad'
+  | 'trainingMinutes'
+  | 'distance';
+
+/** `trend` : atteindre une valeur ; les autres : tenir un total ou une moyenne sur la période. */
+export type GoalCadence = 'trend' | 'daily' | 'weekly' | 'monthly';
+
+export interface Goal {
+  id: string;
+  metric: MetricId;
+  cadence: GoalCadence;
+  startValue: number | null;
+  target: number;
+  startDate: DayKey;
+  deadline: DayKey | null;
+}
+
+export interface Symptom {
+  id: string;
+  type: string;
+  /** 1 (léger) à 5 (très intense). */
+  intensity: number;
+  date: DayKey;
+  durationHours: number | null;
+  context: string;
+  notes: string;
+}
+
+export interface CareItem {
+  id: string;
+  kind: 'treatment' | 'supplement' | 'appointment' | 'history';
+  title: string;
+  detail: string;
+  date: DayKey;
+}
+
 export interface HealthDataset {
   /** Vrai pour des données fictives : l'interface doit alors le signaler. */
   isDemo: boolean;
@@ -184,5 +237,8 @@ export interface HealthDataset {
   body: BodyMeasurement[];
   labResults: LabResult[];
   bloodPressure: BloodPressure[];
+  goals: Goal[];
+  symptoms: Symptom[];
+  care: CareItem[];
   connections: SourceConnection[];
 }

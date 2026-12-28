@@ -1,5 +1,5 @@
 import type { DayKey } from '@health/types';
-import { addDays, diffDays } from './dates';
+import { addDays, diffDays, startOfWeek } from './dates';
 import { isPresent, mean, percentChange, type Point } from './stats';
 
 export interface PeriodComparison {
@@ -39,4 +39,25 @@ export function comparePeriods(
     coverage: values.filter(isPresent).length,
     length,
   };
+}
+
+export type Aggregation = 'day' | 'week' | 'month';
+
+/** Regroupe une série par semaine ou par mois. Les groupes sans mesure valent `null`. */
+export function aggregate(
+  points: readonly Point[],
+  by: Aggregation,
+  method: 'mean' | 'sum' = 'mean',
+): Point[] {
+  if (by === 'day') return [...points];
+  const groups = new Map<DayKey, (number | null)[]>();
+  for (const { date, value } of points) {
+    const key = by === 'week' ? startOfWeek(date) : `${date.slice(0, 7)}-01`;
+    groups.set(key, [...(groups.get(key) ?? []), value]);
+  }
+  return [...groups].map(([date, values]) => {
+    const average = mean(values);
+    const count = values.filter(isPresent).length;
+    return { date, value: average !== null && method === 'sum' ? average * count : average };
+  });
 }

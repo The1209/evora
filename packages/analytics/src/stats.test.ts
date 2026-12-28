@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { correlate, MIN_PAIRS } from './correlation';
 import { addDays } from './dates';
-import { comparePeriods } from './periods';
+import { aggregate, comparePeriods } from './periods';
 import {
   linearTrend,
   mean,
@@ -116,5 +116,21 @@ describe('convert', () => {
     expect(convert(1500, 'ml', 'l')).toBe(1.5);
     expect(convert(1, 'kcal', 'kJ')).toBeCloseTo(4.184);
     expect(() => convert(1, 'kg', 'm')).toThrow(TypeError);
+  });
+});
+
+describe('aggregate', () => {
+  it('regroupe par semaine civile et par mois sans inventer de valeur', () => {
+    const points = series(35, (i) => (i < 4 ? null : 2));
+    // Le 1er janvier 2026 est un jeudi : la première semaine ne contient que des absences.
+    expect(aggregate(points, 'week').slice(0, 2)).toEqual([
+      { date: '2025-12-29', value: null },
+      { date: '2026-01-05', value: 2 },
+    ]);
+    expect(aggregate(points, 'month', 'sum')).toEqual([
+      { date: '2026-01-01', value: 54 },
+      { date: '2026-02-01', value: 8 },
+    ]);
+    expect(aggregate(points, 'day')).toHaveLength(35);
   });
 });

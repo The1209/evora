@@ -25,6 +25,7 @@ import { DEMO_FOODS } from './foods';
 import { createRandom } from './random';
 
 export { buildActivitySamples } from './activities';
+export { buildSleepSegments } from './sleep';
 
 export const DEMO_DAYS = 730;
 export const DEMO_SOURCE_PRIORITY: SourceId[] = ['garmin', 'strava'];
@@ -76,7 +77,7 @@ function buildNight(date: DayKey, profile: Profile): SleepNight | null {
       ),
     ),
     minutes: { deep, rem, awake, light: asleep - deep - rem },
-    awakenings: Math.max(1, Math.round(awake / 9)),
+    awakenings: Math.min(Math.round(asleep / 95), Math.max(1, Math.round(awake / 9))),
     averageHeartRate: Math.round(random.normal(53, 1.6) + alcohol * 1.8),
     respirationRate: round(random.normal(13.8, 0.5), 1),
     oxygenSaturation: random.chance(0.9) ? Math.round(random.normal(95.6, 0.8)) : null,
@@ -386,6 +387,89 @@ export function buildDemoDataset(today: DayKey): HealthDataset {
     body: buildBody(dates, profile),
     labResults: buildLabResults(today),
     bloodPressure: buildBloodPressure(today),
+    goals: [
+      {
+        id: 'demo-weight',
+        metric: 'weight',
+        cadence: 'trend',
+        startValue: 78.4,
+        target: 75,
+        startDate: addDays(today, -150),
+        deadline: addDays(today, 90),
+      },
+      {
+        id: 'demo-sessions',
+        metric: 'trainingMinutes',
+        cadence: 'weekly',
+        startValue: null,
+        target: 240,
+        startDate: addDays(today, -90),
+        deadline: null,
+      },
+      {
+        id: 'demo-sleep',
+        metric: 'sleepDuration',
+        cadence: 'daily',
+        startValue: null,
+        target: 7.5,
+        startDate: addDays(today, -60),
+        deadline: null,
+      },
+      {
+        id: 'demo-hydration',
+        metric: 'hydration',
+        cadence: 'daily',
+        startValue: null,
+        target: 2,
+        startDate: addDays(today, -60),
+        deadline: null,
+      },
+      {
+        id: 'demo-distance',
+        metric: 'distance',
+        cadence: 'monthly',
+        startValue: null,
+        target: 100,
+        startDate: addDays(today, -60),
+        deadline: null,
+      },
+    ],
+    symptoms: [
+      {
+        id: 'demo-headache',
+        type: 'Mal de tête',
+        intensity: 2,
+        date: addDays(today, -6),
+        durationHours: 4,
+        context: 'Après une journée sur écran',
+        notes: '',
+      },
+      {
+        id: 'demo-knee',
+        type: 'Gêne au genou droit',
+        intensity: 3,
+        date: addDays(today, -19),
+        durationHours: 30,
+        context: 'Au lendemain d’une longue descente',
+        notes: 'Disparue après deux jours de repos.',
+      },
+    ],
+    care: [
+      {
+        id: 'demo-vitamin',
+        kind: 'supplement',
+        title: 'Vitamine D',
+        detail: 'Exemple fictif, une prise par jour en hiver',
+        date: addDays(today, -70),
+      },
+      {
+        id: 'demo-appointment',
+        kind: 'appointment',
+        title: 'Bilan annuel, médecin généraliste',
+        detail: 'Exemple fictif',
+        date: addDays(today, 23),
+      },
+    ],
     connections: [
       {
         connectorId: 'garmin',

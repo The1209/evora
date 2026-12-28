@@ -1,6 +1,6 @@
 import { correlate, sleepMinutes } from '@health/analytics';
 import { describe, expect, it } from 'vitest';
-import { buildActivitySamples, buildDemoDataset, DEMO_DAYS } from './index';
+import { buildActivitySamples, buildDemoDataset, buildSleepSegments, DEMO_DAYS } from './index';
 
 const TODAY = '2026-12-28';
 const data = buildDemoDataset(TODAY);
@@ -32,6 +32,21 @@ describe('jeu de démonstration', () => {
       const spent = day.activeKcal! + day.restingKcal!;
       expect(spent).toBeGreaterThan(1800);
       expect(spent).toBeLessThan(5500);
+    }
+  });
+
+  it('découpe chaque nuit sans perdre de minutes', () => {
+    for (const night of data.nights.slice(-60)) {
+      const segments = buildSleepSegments(night);
+      expect(segments.filter((segment) => segment.stage === 'awake')).toHaveLength(
+        night.awakenings,
+      );
+      for (const stage of ['deep', 'light', 'rem', 'awake'] as const) {
+        const minutes = segments
+          .filter((segment) => segment.stage === stage)
+          .reduce((total, segment) => total + segment.durationMinutes, 0);
+        expect(minutes).toBe(night.minutes[stage]);
+      }
     }
   });
 

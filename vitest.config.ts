@@ -10,7 +10,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: [
-        'packages/{analytics,imports}/src/**/*.ts',
+        'packages/{analytics,imports,providers}/src/**/*.ts',
         'apps/web/src/{features,data,lib}/**/*.ts',
       ],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },

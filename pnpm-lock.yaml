@@ -88,6 +88,18 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@health/analytics':
+        specifier: workspace:*
+        version: link:../../packages/analytics
+      '@health/imports':
+        specifier: workspace:*
+        version: link:../../packages/imports
+      '@health/providers':
+        specifier: workspace:*
+        version: link:../../packages/providers
+      '@health/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
@@ -97,6 +109,9 @@ importers:
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@24.19.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      rolldown:
+        specifier: 1.6.0
+        version: 1.6.0
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -159,7 +174,15 @@ importers:
         specifier: workspace:*
         version: link:../types
 
-  packages/connectors: {}
+  packages/connectors:
+    dependencies:
+      '@health/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@health/providers':
+        specifier: workspace:*
+        version: link:../providers
 
   packages/imports:
     dependencies:
@@ -175,6 +198,22 @@ importers:
       fit-file-parser:
         specifier: 7.2.0
         version: 7.2.0
+
+  packages/providers:
+    dependencies:
+      '@health/analytics':
+        specifier: workspace:*
+        version: link:../analytics
+      '@health/imports':
+        specifier: workspace:*
+        version: link:../imports
+      '@health/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
 
   packages/test-data:
     dependencies:

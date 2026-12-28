@@ -29,7 +29,7 @@ export default defineConfig([
   },
   {
     // Les calculs doivent rester purs et indépendants de l'interface.
-    files: ['packages/{types,analytics,connectors,test-data,imports}/**/*.ts'],
+    files: ['packages/{types,analytics,connectors,test-data,imports,providers}/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

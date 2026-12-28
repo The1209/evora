@@ -18,6 +18,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ActivityRow } from '@/components/activity-parts';
 import { AssistantPanel } from '@/components/assistant-panel';
+import { EvolutionReport } from '@/components/evolution-report';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
 import { PageHeader } from '@/components/page-header';
 import { ReportView } from '@/components/report-view';
@@ -41,6 +42,7 @@ const TABS = [
   { value: 'soir', label: 'Soir' },
   { value: 'sport', label: 'Après le sport' },
   { value: 'periodes', label: 'Périodes' },
+  { value: 'evolution', label: 'Mon évolution' },
   { value: 'relations', label: 'Relations' },
   { value: 'questions', label: 'Questions' },
 ] as const;
@@ -335,6 +337,7 @@ export function ReportsView() {
       {tab === 'soir' && <EveningTab />}
       {tab === 'sport' && <SportTab />}
       {tab === 'periodes' && <PeriodsTab />}
+      {tab === 'evolution' && <EvolutionReport />}
       {tab === 'relations' && <RelationsTab />}
       {tab === 'questions' && <AssistantPanel />}
     </>

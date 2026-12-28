@@ -17,6 +17,7 @@ import { AccountCard } from '@/components/account-card';
 import { DashboardSettings } from '@/components/customize-dialog';
 import { PageHeader } from '@/components/page-header';
 import { ProfileForm } from '@/components/profile-form';
+import { SportProfileForm } from '@/components/sport-profile-form';
 import { updateSettings, useHealth } from '@/data/provider';
 import {
   DATA_CATEGORIES,
@@ -61,6 +62,11 @@ export function SettingsView() {
         </Card>
 
         <Card>
+          <CardHeader title="Mes sports" description="Pour des conseils adaptés à votre pratique" />
+          <SportProfileForm initial={settings.sport} onDone={() => toast('Sports enregistrés')} />
+        </Card>
+
+        <Card>
           <CardHeader title="Unités" />
           <SegmentedControl
             label="Unités de mesure"
@@ -76,8 +82,8 @@ export function SettingsView() {
         <Card>
           <div id="analyses" className="scroll-mt-6">
             <CardHeader
-              title="Données utilisées par les questions et relations"
-              description="Les calculs ont lieu dans ce navigateur. Une catégorie désactivée n’est plus consultée."
+              title="Données utilisées par le coach, les questions et les relations"
+              description="Une catégorie désactivée n’est plus consultée, ni transmise à votre assistant."
             />
           </div>
           <div className="divide-y divide-line">
@@ -120,7 +126,7 @@ export function SettingsView() {
         </Card>
 
         <Card>
-          <CardHeader title="Tableau de bord" />
+          <CardHeader title="Page Ma forme" />
           <DashboardSettings />
         </Card>
 
@@ -132,7 +138,7 @@ export function SettingsView() {
             />
             <Notice className="mb-4">
               Elles sont enregistrées dans votre compte. Les mesures importées se suppriment source
-              par source, dans Sources de données.
+              par source, dans Sources de données. Vos écrits se gèrent dans Ma mémoire.
             </Notice>
             <div className="flex flex-wrap gap-2">
               <Button

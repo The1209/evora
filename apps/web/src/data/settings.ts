@@ -1,3 +1,4 @@
+import type { SportProfile } from '@health/evolution';
 import type { MetricId, Profile } from '@health/types';
 
 export const WIDGETS = {
@@ -54,6 +55,8 @@ export function parseProfile(value: unknown): ProfileSettings | null {
 export interface Settings {
   /** `null` tant que l'utilisateur ne l'a pas renseigné. */
   profile: ProfileSettings | null;
+  /** Sports pratiqués et objectif, pour le coach. */
+  sport: SportProfile | null;
   firstName: string | null;
   units: 'metric' | 'imperial';
   widgets: { id: WidgetId; isVisible: boolean; isWide: boolean }[];
@@ -65,6 +68,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   profile: null,
+  sport: null,
   firstName: null,
   units: 'metric',
   widgets: (Object.keys(WIDGETS) as WidgetId[]).map((id) => ({

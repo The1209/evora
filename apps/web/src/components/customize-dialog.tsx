@@ -110,7 +110,7 @@ export function DashboardSettings() {
 
 export function CustomizeDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
-    <Dialog title="Personnaliser le tableau de bord" isOpen={isOpen} onClose={onClose}>
+    <Dialog title="Personnaliser Ma forme" isOpen={isOpen} onClose={onClose}>
       <DashboardSettings />
     </Dialog>
   );

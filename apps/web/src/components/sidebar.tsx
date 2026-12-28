@@ -1,15 +1,22 @@
 'use client';
 
 import { cn, IconButton, useToast } from '@health/ui';
-import { Database, LogOut, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
+import {
+  ChevronDown,
+  Database,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Fragment } from 'react';
+import { useState } from 'react';
 import { BRAND } from '@/config/brand';
 import { logout, useAccount } from '@/data/account';
 import { updateSettings, useHealth } from '@/data/provider';
 import { BrandMark } from './brand-mark';
-import { FIRST_LONG_TERM, isActive, MAIN_NAV, type NavItem } from './navigation';
+import { isActive, NAV_SECTIONS, type NavItem, type NavSection } from './navigation';
 
 function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean }) {
   const active = isActive(usePathname(), item.href);
@@ -31,6 +38,42 @@ function NavLink({ item, isCollapsed }: { item: NavItem; isCollapsed: boolean })
       <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
       {!isCollapsed && item.label}
     </Link>
+  );
+}
+
+/** La rubrique de la page ouverte est dépliée d'office ; un clic change l'état, page par page. */
+function Section({ section, isCollapsed }: { section: NavSection; isCollapsed: boolean }) {
+  const pathname = usePathname();
+  const isCurrent = section.items.some((item) => isActive(pathname, item.href));
+  const isHome = !NAV_SECTIONS.some(
+    ({ title, items }) => title && items.some((item) => isActive(pathname, item.href)),
+  );
+  const [choice, setChoice] = useState<{ pathname: string; isOpen: boolean } | null>(null);
+  const isOpen =
+    choice?.pathname === pathname
+      ? choice.isOpen
+      : isCurrent || (isHome && section === NAV_SECTIONS[1]);
+  const links = section.items.map((item) => (
+    <NavLink key={item.href} item={item} isCollapsed={isCollapsed} />
+  ));
+  if (!section.title) return links;
+  if (isCollapsed) return <div className="mt-3 border-t border-line pt-3">{links}</div>;
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setChoice({ pathname, isOpen: !isOpen })}
+        className="flex h-9 w-full items-center justify-between rounded-control px-3 text-sm font-semibold hover:bg-canvas"
+      >
+        {section.title}
+        <ChevronDown
+          className={cn('size-4 text-muted transition-transform', isOpen && 'rotate-180')}
+          aria-hidden
+        />
+      </button>
+      {isOpen && links}
+    </div>
   );
 }
 
@@ -73,8 +116,8 @@ export function Sidebar() {
       >
         {!isCollapsed && (
           <>
-            <BrandMark className="size-7 shrink-0 text-forest" />
-            <span className="flex-1 leading-tight font-semibold">{BRAND.name}</span>
+            <BrandMark className="h-9 w-auto shrink-0 text-forest" />
+            <span className="flex-1 text-lg font-semibold tracking-[0.18em]">{BRAND.name}</span>
           </>
         )}
         <IconButton
@@ -90,11 +133,8 @@ export function Sidebar() {
 
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         <nav aria-label="Navigation principale" className="space-y-0.5">
-          {MAIN_NAV.map((item) => (
-            <Fragment key={item.href}>
-              {item.href === FIRST_LONG_TERM && <hr className="mx-3 my-3 border-line" />}
-              <NavLink item={item} isCollapsed={isCollapsed} />
-            </Fragment>
+          {NAV_SECTIONS.map((section) => (
+            <Section key={section.title} section={section} isCollapsed={isCollapsed} />
           ))}
         </nav>
       </div>

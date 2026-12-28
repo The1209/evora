@@ -1,3 +1,4 @@
+import { parseSportProfile } from '@health/evolution';
 import { callApi } from './api';
 import { EMPTY_ENTRIES, type UserEntries } from './health';
 import {
@@ -60,6 +61,7 @@ export function parseState(stored: unknown): UserState {
     settings: {
       ...settings,
       profile: parseProfile(isRecord(stored.settings) ? stored.settings.profile : null),
+      sport: parseSportProfile(isRecord(stored.settings) ? stored.settings.sport : null),
       ...renewLayout({ widgets: [...known, ...missing], keyMetrics: settings.keyMetrics }),
       notifications: { ...DEFAULT_SETTINGS.notifications, ...settings.notifications },
       analysis: { ...DEFAULT_SETTINGS.analysis, ...settings.analysis },

@@ -7,6 +7,7 @@ import type {
   StoredRecord,
 } from '@health/types';
 import { callApi } from './api';
+import { openJournal } from './journal';
 import { userStore, type StoredState } from './user-store';
 
 /** Mesures importées du compte. Seul point d'accès de l'interface à ces données. */
@@ -61,9 +62,10 @@ async function load(): Promise<StoredState | null> {
 
 /** Charge le compte à l'ouverture. Faux si le service ne répond pas. */
 export async function openAccountData(accountId: string): Promise<boolean> {
-  const state = await load();
-  if (state) userStore.open(accountId, state);
-  return state !== null;
+  const [state, hasJournal] = await Promise.all([load(), openJournal()]);
+  if (!state || !hasJournal) return false;
+  userStore.open(accountId, state);
+  return true;
 }
 
 /** Relit les mesures après une synchronisation, sans toucher aux saisies en cours. */

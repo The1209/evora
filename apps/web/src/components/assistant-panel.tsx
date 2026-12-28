@@ -108,8 +108,9 @@ export function AssistantPanel() {
             ))}
           </div>
         </Card>
-        <Notice title="Questions libres : pas encore disponibles">
-          Elles demanderont un modèle d’IA, prévu en version 0.5. Ces réponses viennent de calculs.
+        <Notice>
+          Ces réponses viennent de calculs. Pour réfléchir librement, ouvrez le Partenaire de
+          réflexion.
         </Notice>
       </div>
     </div>

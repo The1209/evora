@@ -1,38 +1,37 @@
 'use client';
 
-import { addDays, inRange, loadRatio, sleepMinutes } from '@health/analytics';
-import type { DayKey } from '@health/types';
+import { estimateRecovery } from '@health/analytics';
 import {
-  Button,
-  buttonClass,
-  Card,
-  CardHeader,
-  cn,
-  DataList,
-  EmptyState,
-  Metric,
-  SegmentBar,
-} from '@health/ui';
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+  describeSession,
+  dueEntries,
+  entryTitle,
+  FORMS,
+  newestFirst,
+  planByRules,
+  readForm,
+  type PersonalEntry,
+} from '@health/evolution';
+import { buttonClass, Card, CardHeader, DataList, EmptyState } from '@health/ui';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
-import { ActivityRow } from '@/components/activity-parts';
-import { CustomizeDialog } from '@/components/customize-dialog';
+import type { ReactNode } from 'react';
+import { ConnectCard } from '@/components/connect-card';
+import { entryHref, EntryRow } from '@/components/entry-list';
 import { GoalSummary } from '@/components/goal-summary';
-import { MetricChart } from '@/components/metric-chart';
-import { MetricTile } from '@/components/metric-tile';
 import { HeaderActions } from '@/components/page-header';
 import { PhotoBanner } from '@/components/photo-banner';
-import { WaterButtons } from '@/components/quick-add';
+import { useJournal } from '@/components/use-journal';
 import { useHealth } from '@/data/provider';
-import type { WidgetId } from '@/data/settings';
+import { buildSituation } from '@/features/coach';
 import { evaluateGoal } from '@/features/goals';
 import { valueOn } from '@/features/metrics';
-import { macroSegments } from '@/features/nutrition';
-import { hasComparison, morningReport, NO_COMPARISON } from '@/features/reports';
-import { formatDay, formatMinutes, formatNumber, greeting, SOURCE_LABELS } from '@/lib/format';
-import { sleepSegments } from '@/lib/sleep';
+import { formatDay, formatMinutes, greeting } from '@/lib/format';
+import { FeelingCard, QuestionCard } from './journal';
+
+const ACTIONS = [
+  { href: '/journal', label: 'Écrire dans mon journal' },
+  { href: '/reflexions', label: 'Réfléchir à une situation' },
+];
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -42,397 +41,210 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function DateNavigation({ date }: { date: DayKey }) {
-  const { health } = useHealth();
-  const router = useRouter();
-  const first = health.days[0]!.date;
-  const go = (day: DayKey) => {
-    if (day < first || day > health.today) return;
-    router.replace(day === health.today ? '/' : `/?date=${day}`, { scroll: false });
-  };
-  const arrow =
-    'rounded-control flex size-10 items-center justify-center hover:bg-forest disabled:opacity-40';
+function BodyCard() {
+  const { health, entries, settings, format } = useHealth();
+  const { today } = health;
+  const sleep = valueOn(health, 'sleepDuration', today);
+  const recovery = estimateRecovery(health.days, health.nights, today);
+  const sport = settings.sport;
+  let headline = 'Ajoutez vos sports pour recevoir des séances adaptées';
+  let session: string | null = null;
+  if (sport) {
+    const { situation } = buildSituation(health, entries, settings, sport);
+    headline = FORMS[readForm(situation).form];
+    const advice = entries.coachAdvice.find(({ date }) => date === today);
+    const next = describeSession((advice?.days ?? planByRules(situation))[0]!.choice, situation);
+    session = next ? `${next.title}, ${formatMinutes(next.minutes)}` : 'Repos';
+  }
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <button
-        type="button"
-        aria-label="Jour précédent"
-        disabled={date <= first}
-        onClick={() => go(addDays(date, -1))}
-        className={arrow}
-      >
-        <ChevronLeft className="size-5" aria-hidden />
-      </button>
-      <input
-        type="date"
-        aria-label="Date affichée"
-        value={date}
-        min={first}
-        max={health.today}
-        onChange={(event) => event.target.value && go(event.target.value)}
-        className="h-10 rounded-control border border-sage/50 bg-transparent px-3 text-base [color-scheme:dark] sm:text-sm"
+    <Card>
+      <CardHeader title="Mon corps" action={<MoreLink href="/forme">Ma forme</MoreLink>} />
+      <p className="mb-4 text-lg font-semibold">{headline}</p>
+      <DataList
+        items={[
+          { label: 'Récupération', value: recovery ? `${recovery.score} / 100` : 'Non mesurée' },
+          { label: 'Sommeil', value: sleep === null ? 'Non mesuré' : format.text('hours', sleep) },
+          ...(session ? [{ label: 'Séance conseillée', value: session }] : []),
+        ]}
       />
-      <button
-        type="button"
-        aria-label="Jour suivant"
-        disabled={date >= health.today}
-        onClick={() => go(addDays(date, 1))}
-        className={arrow}
-      >
-        <ChevronRight className="size-5" aria-hidden />
-      </button>
-      {date !== health.today && (
-        <button
-          type="button"
-          onClick={() => go(health.today)}
-          className="h-10 rounded-control px-3 text-sm font-semibold hover:bg-forest"
-        >
-          Aujourd’hui
-        </button>
-      )}
-    </div>
+      <Link href="/coach" className={buttonClass({ variant: 'secondary', size: 'sm' }, 'mt-4')}>
+        {sport ? 'Voir mes prochains jours' : 'Indiquer mes sports'}
+      </Link>
+    </Card>
   );
 }
 
-function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
-  const { health, format } = useHealth();
-  const day = health.days.find((item) => item.date === date)!;
-  switch (id) {
-    case 'report': {
-      const report = morningReport(health, date, format);
-      // Le premier conseil est déjà en tête de page.
-      const notes = [...report.cautions, ...report.advice.slice(1)].slice(0, 3);
-      return (
-        <>
-          <CardHeader title="À retenir" action={<MoreLink href="/bilan">Bilan complet</MoreLink>} />
-          <ul className="space-y-2.5">
-            {(notes.length
-              ? notes
-              : [
-                  hasComparison(report)
-                    ? 'Vos mesures sont conformes à vos habitudes.'
-                    : NO_COMPARISON,
-                ]
-            ).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </>
-      );
-    }
-    case 'activity': {
-      const activities = health.activities.filter((activity) => activity.date === date);
-      const latest = health.activities.find((activity) => activity.date < date);
-      return (
-        <>
-          <CardHeader
-            title="Activité physique"
-            action={<MoreLink href="/activite">Tout voir</MoreLink>}
-          />
-          <DataList
-            items={[
-              { label: 'Pas', value: day.steps === null ? 'Non mesurés' : formatNumber(day.steps) },
-              {
-                label: 'Énergie active',
-                value:
-                  day.activeKcal === null ? 'Non mesurée' : format.text('energy', day.activeKcal),
-              },
-            ]}
-          />
-          <p className="mt-4 text-sm text-muted">
-            {activities.length
-              ? 'Séance du jour'
-              : latest
-                ? 'Aucune séance ce jour. Dernière séance :'
-                : 'Aucune séance enregistrée.'}
-          </p>
-          {(activities.length ? activities : latest ? [latest] : []).map((activity) => (
-            <ActivityRow key={activity.id} activity={activity} format={format} />
-          ))}
-        </>
-      );
-    }
-    case 'sleep': {
-      const night = health.nights.find((item) => item.date === date);
-      return (
-        <>
-          <CardHeader
-            title="Sommeil"
-            action={<MoreLink href={`/sommeil?date=${date}`}>Détail</MoreLink>}
-          />
-          {night ? (
-            <>
-              <p className="mb-4 flex items-baseline justify-between">
-                <Metric value={formatMinutes(sleepMinutes(night))} />
-                <span className="text-sm text-muted">
-                  {format.clock(night.startAt)} à {format.clock(night.endAt)}
-                </span>
-              </p>
-              <SegmentBar segments={sleepSegments(night)} />
-            </>
-          ) : (
-            <EmptyState title="Nuit non mesurée">Aucune source n’a fourni cette nuit.</EmptyState>
-          )}
-        </>
-      );
-    }
-    case 'nutrition': {
-      const intake = health.intakeByDay.get(date);
-      const macros = intake ? macroSegments(intake, format) : [];
-      return (
-        <>
-          <CardHeader
-            title="Nutrition"
-            action={<MoreLink href={`/nutrition?date=${date}`}>Journal</MoreLink>}
-          />
-          {intake ? (
-            <>
-              <p className="mb-4">
-                <Metric value={formatNumber(intake.kcal)} unit="kcal" />
-              </p>
-              {macros.length > 0 && <SegmentBar segments={macros} />}
-            </>
-          ) : (
-            <EmptyState
-              title="Aucun repas saisi"
-              action={
-                <Link
-                  href={`/nutrition?date=${date}`}
-                  className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                >
-                  Ajouter un repas
-                </Link>
-              }
-            />
-          )}
-        </>
-      );
-    }
-    case 'hydration':
-      return (
-        <>
-          <CardHeader title="Hydratation" />
-          <p className="mb-4">
-            <Metric
-              value={day.hydrationMl === null ? null : formatNumber(day.hydrationMl / 1000, 2)}
-              unit="L"
-            />
-          </p>
-          <WaterButtons date={date} />
-        </>
-      );
-    case 'body': {
-      const latest = health.body.findLast((item) => item.date <= date);
-      return (
-        <>
-          <CardHeader
-            title="Composition corporelle"
-            action={<MoreLink href="/composition">Détail</MoreLink>}
-          />
-          {latest ? (
-            <>
-              <DataList
-                items={[
-                  { label: 'Poids', value: format.text('mass', latest.weightKg) },
-                  {
-                    label: 'Masse grasse',
-                    value:
-                      latest.bodyFatPercent === null
-                        ? 'Non mesurée'
-                        : format.text('percent', latest.bodyFatPercent),
-                  },
-                  {
-                    label: 'Masse musculaire',
-                    value:
-                      latest.muscleMassKg === null
-                        ? 'Non mesurée'
-                        : format.text('mass', latest.muscleMassKg),
-                  },
-                ]}
-              />
-              <p className="mt-3 text-xs text-muted">
-                {SOURCE_LABELS[latest.source]}, {formatDay.medium(latest.date)}
-              </p>
-            </>
-          ) : (
-            <EmptyState title="Aucune pesée" />
-          )}
-        </>
-      );
-    }
-    case 'evolution':
-      return (
-        <>
-          <CardHeader
-            title="Poids sur 30 jours"
-            action={<MoreLink href="/evolutions">Évolutions</MoreLink>}
-          />
-          <MetricChart
-            metric="weight"
-            from={addDays(date, -29)}
-            to={date}
-            isSmoothed
-            height={200}
-          />
-        </>
-      );
-    case 'load': {
-      const ratio = loadRatio(health.days, date);
-      return (
-        <>
-          <CardHeader
-            title="Charge sportive et récupération"
-            description={
-              ratio === null
-                ? 'Historique insuffisant'
-                : `Charge sur 7 jours à ${formatNumber(ratio * 100)} % de votre moyenne sur 28 jours`
-            }
-            action={<MoreLink href="/recuperation">Détail</MoreLink>}
-          />
-          <div className="grid gap-6 md:grid-cols-2">
-            <div>
-              <h3 className="text-sm text-muted">Charge par jour</h3>
-              <MetricChart metric="trainingLoad" from={addDays(date, -27)} to={date} height={170} />
-            </div>
-            <div>
-              <h3 className="text-sm text-muted">Récupération estimée</h3>
-              <MetricChart metric="recovery" from={addDays(date, -27)} to={date} height={170} />
-            </div>
-          </div>
-        </>
-      );
-    }
-    case 'heart':
-      return (
-        <>
-          <CardHeader
-            title="Fréquence cardiaque au repos"
-            description="14 derniers jours"
-            action={<MoreLink href="/recuperation">Détail</MoreLink>}
-          />
-          <p className="mb-2">
-            <Metric
-              value={valueOn(health, 'restingHeartRate', date)?.toString() ?? null}
-              unit="bpm"
-            />
-          </p>
-          <MetricChart metric="restingHeartRate" from={addDays(date, -13)} to={date} height={150} />
-        </>
-      );
-    case 'goals':
-      return (
-        <>
-          <CardHeader title="Objectifs" action={<MoreLink href="/objectifs">Gérer</MoreLink>} />
-          {health.goals.length ? (
-            <div className="space-y-4">
-              {health.goals.slice(0, 3).map((goal) => (
-                <GoalSummary
-                  key={goal.id}
-                  goal={goal}
-                  status={evaluateGoal(health, goal)}
-                  format={format}
-                />
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Aucun objectif"
-              action={
-                <Link
-                  href="/objectifs"
-                  className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                >
-                  Créer un objectif
-                </Link>
-              }
-            />
-          )}
-        </>
-      );
-  }
+function Block({
+  title,
+  href,
+  link,
+  entries,
+}: {
+  title: string;
+  href: string;
+  link: string;
+  entries: PersonalEntry[];
+}) {
+  return (
+    <Card>
+      <CardHeader title={title} action={<MoreLink href={href}>{link}</MoreLink>} />
+      <ul className="divide-y divide-line">
+        {entries.slice(0, 3).map((entry) => (
+          <EntryRow key={entry.id} entry={entry} />
+        ))}
+      </ul>
+    </Card>
+  );
 }
 
+/**
+ * Vue d'ensemble. Un bloc n'apparaît que s'il a quelque chose à dire, et aucun score ne résume une vie.
+ */
 export function DashboardView() {
-  const { health, settings, format } = useHealth();
-  const [isCustomizing, setIsCustomizing] = useState(false);
-  const requested = useSearchParams().get('date');
-  const date = inRange(health.days, requested ?? '', requested ?? '')[0]?.date ?? health.today;
-  const report = morningReport(health, date, format);
-  const visible = settings.widgets.filter((widget) => widget.isVisible);
+  const { health } = useHealth();
+  const { today, profile } = health;
+  const entries = useJournal();
+  const open = (kind: PersonalEntry['kind']) =>
+    entries.filter((entry) => entry.kind === kind && entry.isOpen);
+  const due = dueEntries(entries, today);
+  const cards = due.filter(({ kind }) => kind === 'card').length;
+  const reminders = due.filter(({ kind }) => kind !== 'card');
+  const thinking = [...open('situation'), ...open('decision')].sort(newestFirst);
+  const experiences = entries.filter(({ kind, isOpen }) => kind === 'experience' && !isOpen);
+  const vision = entries.find(({ kind }) => kind === 'vision');
+  const capacities = open('capacity');
   return (
     <>
       <PhotoBanner photo="home">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-white">{formatDay.long(date)}</p>
+            <p className="text-sm text-white">{formatDay.long(today)}</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              {greeting(new Date(), health.profile.timeZone)} {health.profile.firstName}
+              {greeting(new Date(), profile.timeZone)} {profile.firstName}
             </h1>
           </div>
           <HeaderActions isOnDark />
         </div>
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-xl">
-            <p className="text-xl font-semibold sm:text-2xl">{report.headline}</p>
-            <p className="mt-1 text-white">{report.advice[0]}</p>
+        <div className="mt-8">
+          {vision ? (
+            <Link href={entryHref(vision.id)} className="block max-w-2xl hover:underline">
+              <span className="text-sm text-white">{vision.title}, je souhaite</span>
+              <span className="mt-1 line-clamp-2 text-xl font-semibold break-words sm:text-2xl">
+                {vision.text}
+              </span>
+            </Link>
+          ) : (
+            <p className="max-w-2xl text-xl font-semibold sm:text-2xl">
+              Qui êtes-vous aujourd’hui, et qui souhaitez-vous devenir ?
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {ACTIONS.map(({ href, label }) => (
+              <Link key={href} href={href} className={buttonClass({ variant: 'secondary' })}>
+                {label}
+              </Link>
+            ))}
           </div>
-          <DateNavigation date={date} />
         </div>
       </PhotoBanner>
 
-      {!health.connections.length && (
+      {(cards > 0 || reminders.length > 0) && (
+        <Card>
+          <CardHeader title="À revoir aujourd’hui" />
+          <ul className="space-y-1">
+            {cards > 0 && (
+              <li>
+                <ReminderLink href="/apprentissage">
+                  {cards > 1 ? `${cards} fiches à réviser` : 'Une fiche à réviser'}
+                </ReminderLink>
+              </li>
+            )}
+            {reminders.slice(0, 4).map((entry) => (
+              <li key={entry.id}>
+                <ReminderLink href={entryHref(entry.id)}>{entryTitle(entry)}</ReminderLink>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {!health.connections.length && <ConnectCard />}
+
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <BodyCard />
+        <FeelingCard />
+        <QuestionCard />
+      </div>
+
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        {thinking.length > 0 && (
+          <Block title="Mes réflexions" href="/reflexions" link="Tout voir" entries={thinking} />
+        )}
+        {capacities.length > 0 && (
+          <Block
+            title="Ce que je travaille"
+            href="/capacites"
+            link="Mes capacités"
+            entries={capacities}
+          />
+        )}
+        {experiences.length > 0 && (
+          <Block
+            title="Mes expériences"
+            href="/experiences"
+            link="Tout voir"
+            entries={experiences}
+          />
+        )}
+        {health.goals.length > 0 && <GoalsCard />}
+      </div>
+
+      {entries.length === 0 && (
         <Card>
           <EmptyState
-            title="Importez vos premières mesures"
+            title="Commencez où vous voulez"
             action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link href="/sources" className={buttonClass()}>
-                  Connecter une application
-                </Link>
-                <Link href="/sources/ajouter" className={buttonClass({ variant: 'secondary' })}>
-                  Importer mes données
-                </Link>
-              </div>
+              <Link href="/connaissance" className={buttonClass({ variant: 'secondary' })}>
+                Explorer les questions
+              </Link>
             }
           >
-            Garmin, Apple Santé, RENPHO ou Strava : déposez un export et ce tableau se remplit. Vous
-            pouvez aussi tout saisir à la main.
+            Une page de journal, une question, une envie : rien n’est obligatoire, et vos écrits
+            apparaîtront ici.
           </EmptyState>
         </Card>
       )}
-
-      <section
-        aria-label="Indicateurs principaux"
-        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
-      >
-        {settings.keyMetrics.map((metric) => (
-          <MetricTile key={metric} metric={metric} date={date} />
-        ))}
-      </section>
-
-      {visible.length ? (
-        <div className="grid grid-flow-row-dense gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map((widget) => (
-            <Card key={widget.id} className={cn(widget.isWide && 'md:col-span-2')}>
-              <Widget id={widget.id} date={date} />
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <Card>
-          <EmptyState
-            title="Tous les blocs sont masqués"
-            action={<Button onClick={() => setIsCustomizing(true)}>Choisir des blocs</Button>}
-          />
-        </Card>
-      )}
-      <div className="flex justify-center">
-        <Button variant="secondary" size="sm" onClick={() => setIsCustomizing(true)}>
-          <SlidersHorizontal className="size-4" aria-hidden />
-          Personnaliser
-        </Button>
-      </div>
-      <CustomizeDialog isOpen={isCustomizing} onClose={() => setIsCustomizing(false)} />
     </>
+  );
+}
+
+function ReminderLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="-mx-2 flex min-h-10 items-center justify-between gap-3 rounded-control px-2 hover:bg-canvas"
+    >
+      <span className="min-w-0 break-words">{children}</span>
+      <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+    </Link>
+  );
+}
+
+function GoalsCard() {
+  const { health, format } = useHealth();
+  return (
+    <Card>
+      <CardHeader title="Objectifs" action={<MoreLink href="/objectifs">Gérer</MoreLink>} />
+      <div className="space-y-4">
+        {health.goals.slice(0, 3).map((goal) => (
+          <GoalSummary
+            key={goal.id}
+            goal={goal}
+            status={evaluateGoal(health, goal)}
+            format={format}
+          />
+        ))}
+      </div>
+    </Card>
   );
 }

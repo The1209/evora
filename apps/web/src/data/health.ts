@@ -1,4 +1,5 @@
 import { sumNutrients } from '@health/analytics';
+import type { CoachAdvice } from '@health/evolution';
 import { FOODS } from './foods';
 import type {
   BloodPressure,
@@ -56,6 +57,8 @@ export interface UserEntries {
   tapes: Tape[];
   views: SavedView[];
   readNotifications: string[];
+  /** Dernier programme proposé par l'assistant. */
+  coachAdvice: CoachAdvice[];
 }
 
 export const EMPTY_ENTRIES: UserEntries = {
@@ -73,6 +76,7 @@ export const EMPTY_ENTRIES: UserEntries = {
   tapes: [],
   views: [],
   readNotifications: [],
+  coachAdvice: [],
 };
 
 export interface Health extends HealthDataset {

@@ -165,7 +165,7 @@ export function LearningView() {
   const weak = cards.filter(({ fields }) => Number(fields.missed ?? 0) >= 2);
   return (
     <>
-      <PageHeader title="Apprentissage" photo="auth">
+      <PageHeader title="Apprentissage" photo="home">
         <Button onClick={() => setIsAdding(true)}>
           <Plus className="size-4" aria-hidden />
           Nouvelle fiche

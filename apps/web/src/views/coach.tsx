@@ -159,7 +159,7 @@ export function CoachView() {
   const { settings } = useHealth();
   return (
     <>
-      <PageHeader title="Coach sportif" photo="sport" />
+      <PageHeader title="Coach sportif" photo="coach" />
       {settings.sport ? (
         <Plan profile={settings.sport} />
       ) : (

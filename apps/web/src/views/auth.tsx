@@ -65,7 +65,7 @@ export function LoginView() {
   return (
     <AuthForm
       title="Se connecter"
-      description="Accédez à votre suivi de santé et de sport."
+      description="Prenez un moment pour vous."
       submitLabel="Se connecter"
       onSubmit={({ email = '', password = '' }) => login({ email, password })}
       footer={
@@ -112,7 +112,7 @@ export function RegisterView() {
   return (
     <AuthForm
       title="Créer un compte"
-      description="Votre suivi de santé et de sport, réuni au même endroit."
+      description="Mieux vous connaître et évoluer, corps et esprit."
       submitLabel="Créer mon compte"
       onSubmit={({ firstName = '', email = '', password = '' }) =>
         register({ firstName, email, password })

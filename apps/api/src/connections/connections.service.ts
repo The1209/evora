@@ -34,7 +34,7 @@ import { API_CONFIG, PrismaService } from '../prisma.service.js';
 import type { ConnectInput } from './schemas.js';
 import { decryptSecret, encryptSecret } from './secrets.js';
 
-const SYNC_INTERVAL_MS = 60 * 60_000;
+const SYNC_INTERVAL_MINUTES = 60;
 const SCHEDULER_INTERVAL_MS = 60_000;
 /** Une montre ou une balance envoie parfois ses mesures plusieurs jours après. */
 const OVERLAP_DAYS = 7;
@@ -63,7 +63,8 @@ const contextOf = (userId: string, provider: string) => `${userId}:${provider}`;
 const codeOf = (error: unknown) => (error instanceof ProviderError ? error.code : 'unexpected');
 /** Ces erreurs concernent toute la connexion : inutile d'essayer les étapes suivantes. */
 const isBlocking = (error: unknown) =>
-  !(error instanceof ProviderError) || ['expired', 'rate_limited'].includes(error.code);
+  !(error instanceof ProviderError) ||
+  ['expired', 'rate_limited', 'session_taken'].includes(error.code);
 
 @Injectable()
 export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -120,9 +121,16 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     const provider = PROVIDERS[id];
     const { auth } = provider;
     this.requireKey();
-    if (auth.kind === 'api-key') {
-      if (!('apiKey' in credentials)) throw new BadRequestException({ code: 'invalid_input' });
-      const tokens = await this.reject(() => auth.exchange(this.fetch, credentials.apiKey));
+    if (auth.kind !== 'oauth') {
+      const tokens = await this.reject(() => {
+        if (auth.kind === 'api-key' && 'apiKey' in credentials) {
+          return auth.exchange(this.fetch, credentials.apiKey);
+        }
+        if (auth.kind === 'password' && 'password' in credentials) {
+          return auth.exchange(this.fetch, credentials);
+        }
+        throw new BadRequestException({ code: 'invalid_input' });
+      });
       await this.activate(userId, id, { credentials, tokens }, timeZone);
       return { authorizeUrl: null };
     }
@@ -212,7 +220,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
   async requestSync(userId: string, id: SyncedSource) {
     const row = await this.find(userId, id);
     if (row?.status !== 'active') throw new NotFoundException({ code: 'not_connected' });
-    this.start(row);
+    this.start(row, true);
   }
 
   /** Oublie les identifiants et révoque l'accès si le fournisseur le permet. Les mesures restent. */
@@ -320,6 +328,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     try {
       return await run();
     } catch (error) {
+      if (error instanceof BadRequestException) throw error;
       const code = codeOf(error);
       if (code === 'invalid_credentials') throw new BadRequestException({ code });
       throw new BadGatewayException({ code: `provider_${code}` });
@@ -339,12 +348,12 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     await current?.done;
   }
 
-  private start(row: ProviderConnection): Promise<void> {
+  private start(row: ProviderConnection, isManual = false): Promise<void> {
     const key = contextOf(row.userId, row.provider);
     const current = this.running.get(key);
     if (current) return current.done;
     const abort = new AbortController();
-    const done = this.run(row, abort.signal)
+    const done = this.run(row, abort.signal, isManual)
       .catch((error: unknown) => {
         if (!abort.signal.aborted) this.report(row.provider, error);
       })
@@ -353,7 +362,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     return done;
   }
 
-  private async run(row: ProviderConnection, signal: AbortSignal) {
+  private async run(row: ProviderConnection, signal: AbortSignal, isManual: boolean) {
     const { userId } = row;
     const provider = PROVIDERS[row.provider as SyncedSource];
     const where = { userId_provider: { userId, provider: row.provider } };
@@ -379,9 +388,14 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
       pacingMs: this.config.fetch ? 0 : provider.pacingMs,
       signal,
       unwrap: provider.unwrap,
+      getHeaders: provider.headers && (() => provider.headers!(tokens)),
       getToken: async (isRefused) => {
         const isStale = tokens.expiresAt !== null && tokens.expiresAt < Date.now() + 60_000;
         if (isRefused || isStale) {
+          // Rouvrir la session déconnecterait le téléphone : seulement si l'utilisateur le demande.
+          if (provider.auth.kind === 'password' && !isManual) {
+            throw new ProviderError('session_taken');
+          }
           tokens = await renewTokens(provider, this.fetch, secret.credentials, tokens);
           // Enregistré aussitôt : l'ancien jeton de renouvellement ne sert souvent qu'une fois.
           await this.prisma.providerConnection.update({
@@ -400,7 +414,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     let failure: unknown = null;
     try {
       state.failures = {};
-      await this.runSteps(userId, provider, client, state, saveState);
+      await this.runSteps(userId, provider, client, state, saveState, tokens.accountId);
       await saveState();
       // Les synthèses sont déjà lisibles : l'interface les affiche pendant que les tracés arrivent.
       await this.prisma.providerConnection.update({ where, data: { lastSyncAt: new Date() } });
@@ -424,10 +438,13 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
         status: code === 'expired' ? 'expired' : 'active',
         error: code,
         nextSyncAt:
-          code === 'expired'
+          code === 'expired' || code === 'session_taken'
             ? null
             : new Date(
-                Date.now() + Math.max((retryAfter ?? 0) * 1000, retryAfter ? 0 : SYNC_INTERVAL_MS),
+                Date.now() +
+                  (retryAfter
+                    ? retryAfter * 1000
+                    : (provider.syncIntervalMinutes ?? SYNC_INTERVAL_MINUTES) * 60_000),
               ),
         ...(!code && { lastSyncAt: new Date() }),
       },
@@ -440,6 +457,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
     client: ProviderClient,
     state: SyncState,
     saveState: () => Promise<unknown>,
+    accountId?: string,
   ) {
     const { timeZone } = state;
     const today = dayKeyInTimeZone(new Date(), timeZone);
@@ -457,6 +475,7 @@ export class ConnectionsService implements OnApplicationBootstrap, OnModuleDestr
             from,
             to,
             timeZone,
+            accountId,
             collector,
             addDetail: (detail) => details.push(detail),
           });

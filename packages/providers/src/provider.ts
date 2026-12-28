@@ -2,14 +2,17 @@ import type { Collector } from '@health/imports';
 import type { ActivitySample, DayKey, SyncedSource } from '@health/types';
 import type { Fetch, ProviderClient } from './client';
 
-export type Credentials = { apiKey: string } | { clientId: string; clientSecret: string };
+export type Credentials =
+  | { apiKey: string }
+  | { email: string; password: string }
+  | { clientId: string; clientSecret: string };
 
 export interface Tokens {
   accessToken: string;
   refreshToken: string | null;
   /** Millisecondes depuis 1970. `null` : durée non annoncée. */
   expiresAt: number | null;
-  /** Identifiant du compte chez le fournisseur, s'il est nécessaire pour révoquer l'accès. */
+  /** Identifiant du compte chez le fournisseur, s'il est nécessaire pour lire ou révoquer. */
   accountId?: string;
 }
 
@@ -26,6 +29,7 @@ export interface StepContext {
   from: DayKey;
   to: DayKey;
   timeZone: string;
+  accountId?: string;
   collector: Collector;
   addDetail(detail: PendingDetail): void;
 }
@@ -63,11 +67,21 @@ export interface Provider {
   /** Profondeur du premier chargement. */
   historyDays: number;
   pacingMs: number;
-  /** Clé personnelle échangée contre un jeton, ou autorisation OAuth 2. */
+  /** Une heure par défaut. */
+  syncIntervalMinutes?: number;
+  /**
+   * Clé personnelle échangée contre un jeton, autorisation OAuth 2, ou mot de passe du compte. Ce dernier
+   * ouvre l'unique session du compte : elle n'est jamais rouverte sans demande de l'utilisateur.
+   */
   auth:
     | { kind: 'api-key'; exchange(fetch: Fetch, apiKey: string): Promise<Tokens> }
+    | {
+        kind: 'password';
+        exchange(fetch: Fetch, account: { email: string; password: string }): Promise<Tokens>;
+      }
     | ({ kind: 'oauth' } & OAuthSettings);
   unwrap?(body: unknown): unknown;
+  headers?(tokens: Tokens): Record<string, string>;
   /** Étape obligatoire avant la première lecture. */
   register?(client: ProviderClient): Promise<void>;
   /** Révoque l'accès chez le fournisseur. L'échec est toléré : les jetons sont effacés dans tous les cas. */

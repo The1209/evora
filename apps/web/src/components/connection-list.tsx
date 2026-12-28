@@ -10,6 +10,7 @@ function ConnectionBadge({ connection }: { connection: Connection | undefined })
   if (!connection) return <span className="text-sm font-semibold text-forest">Connecter</span>;
   if (connection.status === 'expired') return <Badge tone="danger">À reconnecter</Badge>;
   if (connection.isSyncing) return <Badge>Synchronisation…</Badge>;
+  if (connection.error === 'session_taken') return <Badge tone="caution">En pause</Badge>;
   if (connection.error || connection.failures.length)
     return <Badge tone="caution">Incomplet</Badge>;
   return <Badge tone="positive">Connecté</Badge>;
@@ -21,7 +22,7 @@ export function ConnectionList() {
     <Card>
       <CardHeader
         title="Synchronisation automatique"
-        description="Saisissez vos identifiants une fois : les nouvelles mesures arrivent ensuite toutes les heures."
+        description="Saisissez vos identifiants une fois : les nouvelles mesures arrivent ensuite seules."
       />
       <ul className="grid gap-x-8 md:grid-cols-2">
         {CONNECTIONS.map(({ source, name, data }) => (

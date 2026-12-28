@@ -105,10 +105,15 @@ export async function renewTokens(
   tokens: Tokens,
 ): Promise<Tokens> {
   const { auth } = provider;
-  if (auth.kind === 'api-key') {
-    if (!('apiKey' in credentials)) throw new ProviderError('expired');
+  if (auth.kind !== 'oauth') {
     try {
-      return await auth.exchange(fetch, credentials.apiKey);
+      if (auth.kind === 'api-key' && 'apiKey' in credentials) {
+        return await auth.exchange(fetch, credentials.apiKey);
+      }
+      if (auth.kind === 'password' && 'password' in credentials) {
+        return await auth.exchange(fetch, credentials);
+      }
+      throw new ProviderError('expired');
     } catch (error) {
       if (error instanceof ProviderError && error.code === 'invalid_credentials') {
         throw new ProviderError('expired');

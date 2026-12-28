@@ -28,6 +28,12 @@ export const connectSchema = z.union([
   z.strictObject({ timeZone, apiKey: secret }),
   z.strictObject({
     timeZone,
+    email: z.string().trim().max(254).pipe(z.email()),
+    // Repris tel quel : une espace peut faire partie du mot de passe.
+    password: z.string().min(1).max(128),
+  }),
+  z.strictObject({
+    timeZone,
     clientId: z
       .string()
       .trim()

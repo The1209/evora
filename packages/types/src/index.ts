@@ -24,7 +24,7 @@ export type SourceId =
 /** Sources synchronisées par leur API officielle. */
 export type SyncedSource = Extract<
   SourceId,
-  'garmin' | 'google-health' | 'strava' | 'whoop' | 'oura' | 'withings' | 'polar'
+  'garmin' | 'google-health' | 'strava' | 'whoop' | 'oura' | 'withings' | 'polar' | 'renpho'
 >;
 
 export interface Profile {

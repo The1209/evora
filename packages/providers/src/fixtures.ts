@@ -1,6 +1,7 @@
 import { zipSync } from 'fflate';
 import { buildFit } from '../../imports/src/fixtures';
 import type { Fetch } from './client';
+import { decryptPayload, encryptPayload } from './renpho';
 
 /**
  * Services simulés pour les tests, d'après les réponses décrites dans les documentations officielles
@@ -8,6 +9,11 @@ import type { Fetch } from './client';
  */
 export const TEST_KEY = 'cle-de-test-garmin';
 export const TEST_CLIENT = { clientId: 'client-de-test', clientSecret: 'secret-de-test' };
+
+export const TEST_ACCOUNT = { email: 'alex@example.test', password: 'mot de passe de test' };
+/** Au-delà de la précision des nombres JavaScript, comme les vrais identifiants RENPHO. */
+const RENPHO_ID = '5981614576857776001';
+const RENPHO_TABLE = 'measurements_info_9';
 
 const DAY = '2026-12-20';
 const EARLIER = '2026-12-19';
@@ -395,6 +401,56 @@ const POLAR: Record<string, unknown> = {
   ],
 };
 
+const renphoRow = (id: number, extra: object = {}) => ({
+  id,
+  bUserId: RENPHO_ID,
+  timeStamp: epoch(at('06:15:42')) - id * 86_400,
+  weight: 75.4,
+  bodyfat: 18.2,
+  water: 59.1,
+  muscle: 52.8,
+  sinew: 58.6,
+  bone: 3.1,
+  fatFreeWeight: 61.7,
+  visfat: 7,
+  ...extra,
+});
+/** Deux pages, dont une pesée d'un proche et une aux unités incohérentes. */
+const RENPHO_ROWS = [
+  renphoRow(0),
+  renphoRow(1, { bone: 4.1 }),
+  renphoRow(2, { bUserId: '42' }),
+  ...Array.from({ length: 50 }, (_, index) => renphoRow(index + 3)),
+];
+
+function readRenpho({ url, body, headers }: Call): unknown {
+  if (headers.get('appVersion') !== '6.6.0') return { code: -114, message: 'Decryption failed' };
+  const answer = (data: unknown) => ({
+    code: 101,
+    msg: 'success',
+    data: encryptPayload(data).encryptData,
+  });
+  const { encryptData } = JSON.parse(body) as { encryptData: string };
+  const request = decryptPayload(encryptData) as Record<string, never>;
+  switch (url.pathname) {
+    case '/renpho-aggregation/device/countV2':
+      return answer({
+        scale: [{ tableName: RENPHO_TABLE, count: 0, userIds: [RENPHO_ID, '42'] }],
+        compositionScale: [{ tableName: RENPHO_TABLE, count: 53, userIds: RENPHO_ID }],
+      });
+    case '/RenphoHealth/scale/queryBodyCompositionMeasureData': {
+      const start = (Number(request.pageNum) - 1) * 50;
+      return answer(
+        request.tableName === RENPHO_TABLE && String(request.userIds) === RENPHO_ID
+          ? RENPHO_ROWS.slice(start, start + 50)
+          : [],
+      );
+    }
+    default:
+      return undefined;
+  }
+}
+
 /** Réponse à la demande de lecture, ou `undefined` si l'adresse n'existe pas chez le fournisseur. */
 function readData(call: Call): unknown {
   const { host, pathname, searchParams } = call.url;
@@ -426,6 +482,8 @@ function readData(call: Call): unknown {
     }
     case 'www.polaraccesslink.com':
       return pathname === '/v3/exercises/2AC312F/fit' ? fit() : POLAR[pathname];
+    case 'cloud.renpho.com':
+      return readRenpho(call);
     default:
       return undefined;
   }
@@ -499,6 +557,23 @@ export function simulateProviders(
         if (call.headers.get('authorization') !== `ApiKey ${TEST_KEY}`) return reply('', 401);
         issued += 1;
         return reply(`jeton-${issued}`);
+      }
+      if (address === 'https://cloud.renpho.com/renpho-aggregation/user/login') {
+        const { encryptData } = JSON.parse(call.body) as { encryptData: string };
+        const { login } = decryptPayload(encryptData) as { login: typeof TEST_ACCOUNT };
+        if (login.email !== TEST_ACCOUNT.email || login.password !== TEST_ACCOUNT.password) {
+          return reply({ code: 104, msg: 'refused' });
+        }
+        issued += 1;
+        const data = { login: { id: RENPHO_ID, token: `jeton-${issued}` } };
+        return reply({ code: 101, data: encryptPayload(data).encryptData });
+      }
+      if (call.url.host === 'cloud.renpho.com') {
+        // Session unique : la précédente est refusée dans une réponse 200.
+        const isOpen =
+          isCurrent(call.headers.get('token'), 'jeton-') &&
+          call.headers.get('userId') === RENPHO_ID;
+        return reply(isOpen ? readData(call) : { code: 403, msg: 'session replaced' });
       }
       if (address.endsWith('/revoke')) return reply({});
       if (!isCurrent(call.headers.get('authorization'), 'Bearer jeton-')) return reply('', 401);

@@ -1,7 +1,8 @@
 import { Collector } from '@health/imports';
 import type { HealthRecord, SyncedSource } from '@health/types';
+import { createCipheriv } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { simulateProviders, TEST_CLIENT, TEST_KEY, type Call } from './fixtures';
+import { simulateProviders, TEST_ACCOUNT, TEST_CLIENT, TEST_KEY, type Call } from './fixtures';
 import type { ProviderError } from './index';
 import {
   authorizationUrl,
@@ -14,11 +15,13 @@ import {
   type Tokens,
 } from './index';
 import { parseDuration, parseOffset } from './records';
+import { decryptPayload, encryptPayload } from './renpho';
 
 const DAY = '2026-12-20';
 
 async function connect(provider: Provider, { fetch }: ReturnType<typeof simulateProviders>) {
   if (provider.auth.kind === 'api-key') return provider.auth.exchange(fetch, TEST_KEY);
+  if (provider.auth.kind === 'password') return provider.auth.exchange(fetch, TEST_ACCOUNT);
   return exchangeCode(provider, provider.auth, fetch, TEST_CLIENT, {
     code: 'code-de-test',
     redirectUri: 'http://localhost:3000/api/connections/test/callback',
@@ -31,12 +34,17 @@ async function sync(id: SyncedSource, intercept?: (call: Call) => Response | und
   const provider = PROVIDERS[id];
   const server = simulateProviders(intercept);
   let tokens: Tokens = await connect(provider, server);
-  const credentials = provider.auth.kind === 'api-key' ? { apiKey: TEST_KEY } : TEST_CLIENT;
+  const credentials = {
+    'api-key': { apiKey: TEST_KEY },
+    password: TEST_ACCOUNT,
+    oauth: TEST_CLIENT,
+  }[provider.auth.kind];
   const client = createClient({
     fetch: server.fetch,
     baseUrl: provider.baseUrl,
     pacingMs: 0,
     unwrap: provider.unwrap,
+    getHeaders: provider.headers && (() => provider.headers!(tokens)),
     getToken: async (isRefused) => {
       if (isRefused) tokens = await renewTokens(provider, server.fetch, credentials, tokens);
       return tokens.accessToken;
@@ -52,6 +60,7 @@ async function sync(id: SyncedSource, intercept?: (call: Call) => Response | und
       from: '2026-12-15',
       to: '2026-12-21',
       timeZone: 'Europe/Paris',
+      accountId: tokens.accountId,
       collector,
       addDetail: (detail) => pending.push(detail),
     });
@@ -223,13 +232,46 @@ describe('lecture des services', () => {
     expect(details).toHaveLength(1);
   });
 
+  it('RENPHO : toutes les pages, sans les proches ni les unités douteuses', async () => {
+    const { body, calls } = await sync('renpho');
+    expect(body).toHaveLength(52);
+    expect(body[0]).toMatchObject({
+      date: DAY,
+      // À la minute, comme l'export CSV.
+      measuredAt: `${DAY}T06:15:00.000Z`,
+      weightKg: 75.4,
+      bodyFatPercent: 18.2,
+      waterPercent: 59.1,
+      muscleMassKg: 58.6,
+      boneMassKg: 3.1,
+      visceralFat: 7,
+    });
+    expect(body[1]).toMatchObject({ weightKg: 75.4, muscleMassKg: null, boneMassKg: null });
+    // Ni l'adresse ni le mot de passe ne circulent après la connexion.
+    expect(calls.slice(1).some((call) => call.body.includes('login'))).toBe(false);
+    expect(calls.every((call) => call.url.host === 'cloud.renpho.com')).toBe(true);
+  });
+
+  it('RENPHO : garde les longs identifiants exacts et signale une réponse illisible', () => {
+    const { encryptData } = encryptPayload({ id: 1, texte: 'é' });
+    expect(decryptPayload(encryptData)).toEqual({ id: 1, texte: 'é' });
+    const long = createCipheriv('aes-128-ecb', 'ed*wijdi$h6fe3ew', null);
+    const encrypted = Buffer.concat([long.update('{"id":5981614576857776001}'), long.final()]);
+    expect(decryptPayload(encrypted.toString('base64'))).toEqual({ id: '5981614576857776001' });
+    expect(() => decryptPayload('AAAA')).toThrow('unexpected');
+  });
+
   it.each(Object.keys(PROVIDERS) as SyncedSource[])(
     '%s : une réponse vide ou inattendue ne donne aucune mesure',
     async (id) => {
       const provider = PROVIDERS[id];
       for (const body of [{}, [], [null], { data: 'texte', records: [1] }]) {
         const collector = new Collector();
-        const wrapped = provider.unwrap ? { status: 0, body } : body;
+        const wrapped =
+          {
+            withings: { status: 0, body },
+            renpho: { code: 101, data: encryptPayload(body).encryptData },
+          }[id as string] ?? body;
         const client = createClient({
           fetch: () => Promise.resolve(Response.json(wrapped)),
           baseUrl: provider.baseUrl,
@@ -243,6 +285,7 @@ describe('lecture des services', () => {
             from: DAY,
             to: DAY,
             timeZone: 'Europe/Paris',
+            accountId: '42',
             collector,
             addDetail: () => expect.unreachable(),
           });
@@ -300,6 +343,13 @@ describe('autorisation', () => {
     expect(await codeFor('garmin', status(503))).toBe('unavailable');
     expect(await codeFor('garmin', status(429))).toBe('rate_limited');
     expect(await codeFor('garmin', () => new Response('<html>'))).toBe('unexpected');
+    const answer = (body: object) => () => Response.json(body);
+    expect(await codeFor('renpho', answer({ code: 104 }))).toBe('invalid_credentials');
+    expect(await codeFor('renpho', status(403))).toBe('invalid_credentials');
+    expect(await codeFor('renpho', status(503))).toBe('unavailable');
+    expect(await codeFor('renpho', status(429))).toBe('rate_limited');
+    expect(await codeFor('renpho', answer({ code: 429 }))).toBe('rate_limited');
+    expect(await codeFor('renpho', answer({ code: -114 }))).toBe('unexpected');
     expect(await codeFor('strava', status(400))).toBe('invalid_credentials');
     expect(await codeFor('strava', status(429))).toBe('rate_limited');
     expect(await codeFor('strava', status(500))).toBe('unavailable');

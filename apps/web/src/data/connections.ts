@@ -3,7 +3,13 @@ import { callApi } from './api';
 import { reloadAccountData } from './repository';
 
 export type ProviderErrorCode =
-  'invalid_credentials' | 'expired' | 'forbidden' | 'rate_limited' | 'unavailable' | 'unexpected';
+  | 'invalid_credentials'
+  | 'expired'
+  | 'session_taken'
+  | 'forbidden'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'unexpected';
 
 export interface Connection {
   source: SyncedSource;
@@ -25,7 +31,10 @@ export interface ConnectionList {
 }
 
 export type ConnectionState = ConnectionList | 'loading' | 'failed';
-export type Credentials = { apiKey: string } | { clientId: string; clientSecret: string };
+export type Credentials =
+  | { apiKey: string }
+  | { email: string; password: string }
+  | { clientId: string; clientSecret: string };
 
 const POLL_MS = 3000;
 let state: ConnectionState = 'loading';

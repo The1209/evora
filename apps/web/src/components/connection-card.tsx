@@ -21,6 +21,7 @@ import {
   refreshConnections,
   syncNow,
   type Connection,
+  type Credentials,
   type ProviderErrorCode,
 } from '@/data/connections';
 import { useHealth } from '@/data/provider';
@@ -30,6 +31,15 @@ type Setup = (typeof CONNECTIONS)[number];
 
 /** Une clé ou un secret ne contient jamais d'espace ; un copier-coller en ajoute parfois. */
 const readSecret = (form: FormData, name: string) => String(form.get(name) ?? '').trim();
+
+/** Le mot de passe est repris tel quel : une espace peut en faire partie. */
+function readCredentials(form: FormData, kind: Setup['kind']): Credentials {
+  if (kind === 'api-key') return { apiKey: readSecret(form, 'apiKey') };
+  if (kind === 'password') {
+    return { email: readSecret(form, 'email'), password: String(form.get('password') ?? '') };
+  }
+  return { clientId: readSecret(form, 'clientId'), clientSecret: readSecret(form, 'clientSecret') };
+}
 
 const CONNECT_ERRORS: Record<string, string> = {
   invalid_credentials:
@@ -52,6 +62,7 @@ const describeError = (code: string) =>
 const SYNC_ERRORS: Record<ProviderErrorCode, string> = {
   invalid_credentials: 'identifiants refusés',
   expired: 'accès expiré',
+  session_taken: 'session reprise par un autre appareil',
   forbidden: 'accès non autorisé par votre compte',
   rate_limited: 'limite de demandes atteinte',
   unavailable: 'service indisponible',
@@ -117,15 +128,7 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
     const form = new FormData(event.currentTarget);
     setIsPending(true);
     setError(null);
-    const code = await connect(
-      setup.source,
-      setup.kind === 'api-key'
-        ? { apiKey: readSecret(form, 'apiKey') }
-        : {
-            clientId: readSecret(form, 'clientId'),
-            clientSecret: readSecret(form, 'clientSecret'),
-          },
-    );
+    const code = await connect(setup.source, readCredentials(form, setup.kind));
     // Un service OAuth prend le relais dans la page : le bouton reste inactif d'ici là.
     if (!code) return;
     setError(code);
@@ -146,15 +149,22 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <a
-          href={setup.createUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass({ variant: 'secondary' })}
-        >
-          <ExternalLink className="size-4" aria-hidden />
-          {setup.kind === 'api-key' ? 'Créer ma clé' : 'Créer mon application'} {label}
-        </a>
+        {setup.createUrl && (
+          <a
+            href={setup.createUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass({ variant: 'secondary' })}
+          >
+            <ExternalLink className="size-4" aria-hidden />
+            {setup.kind === 'api-key' ? 'Créer ma clé' : 'Créer mon application'} {label}
+          </a>
+        )}
+        {setup.unofficialWarning && (
+          <Notice tone="caution" title="Connexion non officielle">
+            {setup.unofficialWarning}
+          </Notice>
+        )}
         {setup.requirement && <p className="text-muted">{setup.requirement}</p>}
       </div>
       {/* method="post" : sans JavaScript, les identifiants n'apparaissent jamais dans l'adresse. */}
@@ -170,6 +180,18 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
             maxLength={4096}
             showLabel="Afficher la clé"
           />
+        ) : setup.kind === 'password' ? (
+          <>
+            <TextField
+              label={`Adresse e-mail ${label}`}
+              name="email"
+              type="email"
+              autoComplete="off"
+              required
+              maxLength={254}
+            />
+            <PasswordField label={`Mot de passe ${label}`} name="password" autoComplete="off" />
+          </>
         ) : (
           <>
             <div className="flex items-end gap-2">
@@ -202,7 +224,7 @@ function ConnectForm({ setup, redirectUri }: { setup: Setup; redirectUri: string
         </Button>
         <p className="text-xs text-muted">
           Vos identifiants sont chiffrés avant d’être enregistrés et ne sont plus jamais affichés.
-          Ne saisissez pas ici votre mot de passe {label}.
+          {setup.kind !== 'password' && ` Ne saisissez pas ici votre mot de passe ${label}.`}
         </p>
       </form>
     </div>
@@ -222,6 +244,12 @@ function Status({ connection }: { connection: Connection }) {
             {lastSyncAt && remainingDetails
               ? `Reste le tracé de ${formatNumber(remainingDetails)} ${remainingDetails > 1 ? 'séances' : 'séance'}.`
               : 'La première peut prendre quelques minutes. Vous pouvez changer de page.'}
+          </Notice>
+        ) : error === 'session_taken' ? (
+          <Notice tone="caution" title="Synchronisation en pause">
+            {SOURCE_LABELS[source]} n’accepte qu’une session, et votre téléphone l’a sans doute
+            reprise. « Synchroniser maintenant » la rouvre ici et déconnecte l’application du
+            téléphone.
           </Notice>
         ) : error ? (
           <Notice tone="caution" title="Synchronisation incomplète">

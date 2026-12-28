@@ -21,15 +21,25 @@ export type ConnectorCategory = keyof typeof CONNECTOR_CATEGORIES;
 export type ConnectorAvailability = 'available' | 'planned' | 'restricted' | 'unavailable';
 
 export type ConnectionMethod =
-  'api-key' | 'oauth' | 'partner' | 'mobile-app' | 'file' | 'open-api' | 'custom' | 'unknown';
+  | 'api-key'
+  | 'password'
+  | 'oauth'
+  | 'partner'
+  | 'mobile-app'
+  | 'file'
+  | 'open-api'
+  | 'custom'
+  | 'unknown';
 
 /** Mode d'emploi pour obtenir les identifiants à saisir. */
 export interface ConnectionSetup {
   /** Source créée ; une balance Garmin passe par exemple par le compte Garmin. */
   source: SyncedSource;
-  kind: 'api-key' | 'oauth';
-  /** Page du fournisseur où créer la clé ou l'application. */
-  createUrl: string;
+  kind: 'api-key' | 'password' | 'oauth';
+  /** Page du fournisseur où créer la clé ou l'application. Absente si le compte suffit. */
+  createUrl?: string;
+  /** Risques à accepter quand le fournisseur ne propose pas d'accès officiel. */
+  unofficialWarning?: string;
   steps: string[];
   /** Condition à connaître avant de commencer. */
   requirement?: string;
@@ -273,13 +283,26 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'RENPHO',
     'scale',
     'available',
-    'file',
+    'password',
     'Balances à impédancemétrie.',
     ['Poids', 'Masse grasse', 'Masse musculaire'],
-    "RENPHO n'a pas d'API publique. Pour une synchronisation automatique, reliez RENPHO à Google Health dans son application, puis connectez Google Health ici.",
+    'RENPHO n’a pas d’API publique : la connexion est non officielle et peut cesser de fonctionner.',
     {
       isVerified: true,
-      alternative: 'Google Health, pour recevoir le poids et la masse grasse automatiquement.',
+      alternative: 'Google Health, voie officielle pour le poids et la masse grasse.',
+      connection: {
+        source: 'renpho',
+        kind: 'password',
+        steps: [
+          'Donnez d’abord à votre compte RENPHO un mot de passe que vous n’utilisez nulle part ailleurs.',
+          'Saisissez l’adresse e-mail et le mot de passe de ce compte, puis cliquez sur «\u00a0Connecter\u00a0».',
+          'L’application RENPHO de votre téléphone sera déconnectée : reconnectez-la si besoin.',
+        ],
+        unofficialWarning:
+          'RENPHO n’a pas ouvert cet accès. Il peut le bloquer sans préavis, et ses conditions d’utilisation pourraient l’interdire.',
+        requirement:
+          'RENPHO n’accepte qu’une session à la fois. Un compte créé avec Google ou Apple n’a pas de mot de passe et ne peut pas être connecté ainsi.',
+      },
       guide: [
         'Dans l’application RENPHO, cherchez l’export de vos mesures en CSV, puis importez le fichier reçu.',
         'Si votre version ne le propose pas : autorisez RENPHO à écrire dans Apple Santé, puis importez l’export Apple Santé.',
@@ -567,6 +590,7 @@ export const AVAILABILITY_LABELS: Record<ConnectorAvailability, string> = {
 
 export const METHOD_LABELS: Record<ConnectionMethod, string> = {
   'api-key': 'Clé personnelle',
+  password: 'Compte, accès non officiel',
   oauth: 'Autorisation du service',
   partner: 'Programme partenaire',
   'mobile-app': 'Application mobile',

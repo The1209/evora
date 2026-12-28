@@ -25,9 +25,11 @@ describe('catalogue de connecteurs', () => {
 
   it('propose exactement les connexions développées, avec les bons identifiants', () => {
     expect(CONNECTIONS.map(({ source }) => source).sort()).toEqual(Object.keys(PROVIDERS).sort());
-    for (const { source, kind, createUrl } of CONNECTIONS) {
+    for (const { source, kind, createUrl, unofficialWarning } of CONNECTIONS) {
       expect(PROVIDERS[source].auth.kind).toBe(kind);
-      expect(createUrl).toMatch(/^https:/);
+      // Un accès par mot de passe n'est jamais officiel : l'écran doit le dire.
+      expect(!!unofficialWarning).toBe(kind === 'password');
+      if (kind !== 'password') expect(createUrl).toMatch(/^https:/);
     }
   });
 

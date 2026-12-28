@@ -4,6 +4,7 @@ import { googleHealth } from './google-health';
 import { oura } from './oura';
 import { polar } from './polar';
 import type { Provider } from './provider';
+import { renpho } from './renpho';
 import { strava } from './strava';
 import { whoop } from './whoop';
 import { withings } from './withings';
@@ -20,4 +21,5 @@ export const PROVIDERS: Record<SyncedSource, Provider> = {
   oura,
   withings,
   polar,
+  renpho,
 };

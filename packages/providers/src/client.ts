@@ -6,10 +6,17 @@ export type Fetch = typeof fetch;
  * - `forbidden` : le compte ou l'autorisation ne donne pas accès à cette donnée ;
  * - `rate_limited` : quota atteint, à reprendre plus tard ;
  * - `unavailable` : le service ne répond pas ;
+ * - `session_taken` : le service n'accepte qu'une session, reprise par un autre appareil ;
  * - `unexpected` : réponse illisible ou requête refusée.
  */
 export type ProviderErrorCode =
-  'invalid_credentials' | 'expired' | 'forbidden' | 'rate_limited' | 'unavailable' | 'unexpected';
+  | 'invalid_credentials'
+  | 'expired'
+  | 'session_taken'
+  | 'forbidden'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'unexpected';
 
 /** Ne contient jamais ni la réponse ni l'adresse appelée : elles peuvent porter un secret. */
 export class ProviderError extends Error {
@@ -91,6 +98,8 @@ export interface ClientOptions {
   baseUrl: string;
   /** Jeton d'accès valide. `isRefused` : le précédent vient d'être rejeté. */
   getToken(isRefused: boolean): Promise<string>;
+  /** En-têtes d'identification, si le service n'utilise pas `Authorization`. */
+  getHeaders?(): Record<string, string>;
   /** Délai de courtoisie entre deux appels. */
   pacingMs: number;
   signal?: AbortSignal;
@@ -119,11 +128,13 @@ export function createClient(options: ClientOptions): ProviderClient {
       options.fetch,
       options.baseUrl + path,
       request,
-      { authorization: `Bearer ${token}` },
+      options.getHeaders?.() ?? { authorization: `Bearer ${token}` },
       options.signal,
     );
     try {
-      if (response.status === 401) throw new ProviderError('expired');
+      if (response.status === 401 || (response.status === 403 && options.getHeaders)) {
+        throw new ProviderError('expired');
+      }
       if (response.status === 403) throw new ProviderError('forbidden');
       if (response.status === 404 || response.status === 204) return null;
       if (response.status === 429) throw new ProviderError('rate_limited', retryAfter(response));

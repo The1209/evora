@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   simulateProviders,
+  TEST_ACCOUNT,
   TEST_CLIENT,
   TEST_KEY,
   type Call,
@@ -208,6 +209,44 @@ describe('clé personnelle', () => {
   });
 });
 
+describe('mot de passe (RENPHO, non officiel)', () => {
+  const connectRenpho = (cookie: string, account = TEST_ACCOUNT) =>
+    request('POST', 'connections/renpho', { timeZone, ...account }, cookie);
+  const logins = () => server.calls.filter((call) => call.url.pathname.endsWith('/login')).length;
+
+  it('se connecte, chiffre le mot de passe et relit toutes les six heures', async () => {
+    const { cookie } = await register();
+    const refused = await connectRenpho(cookie, { ...TEST_ACCOUNT, password: 'autre' });
+    expect(refused.body).toEqual({ code: 'invalid_credentials' });
+    expect((await connectRenpho(cookie)).status).toBe(200);
+    const connection = await settled(cookie);
+    expect(connection).toMatchObject({ source: 'renpho', status: 'active', error: null });
+    expect(connection.nextSyncAt).toBe('2026-12-21T15:00:00.000Z');
+    expect((await read(cookie)).records).toHaveLength(52);
+    const row = await prisma.providerConnection.findFirstOrThrow();
+    expect(JSON.stringify([row, connection])).not.toMatch(/alex@example|mot de passe|jeton-/);
+  });
+
+  it('ne reprend la session du téléphone que si l’utilisateur le demande', async () => {
+    const { cookie } = await register();
+    await connectRenpho(cookie);
+    await settled(cookie);
+    // Le téléphone se reconnecte : la session du site n'est plus acceptée.
+    use();
+    vi.setSystemTime(new Date('2026-12-21T15:01:00Z'));
+    await connections().syncDue();
+    expect(await settled(cookie)).toMatchObject({
+      status: 'active',
+      error: 'session_taken',
+      nextSyncAt: null,
+    });
+    expect(logins()).toBe(0);
+    await request('POST', 'connections/renpho/sync', {}, cookie);
+    expect(await settled(cookie)).toMatchObject({ status: 'active', error: null });
+    expect(logins()).toBe(1);
+  });
+});
+
 describe('autorisation OAuth', () => {
   it.each(['google-health', 'strava', 'whoop', 'oura', 'withings', 'polar'])(
     '%s : identifiants, autorisation, retour, puis synchronisation',
@@ -302,6 +341,8 @@ describe('garanties', () => {
     expect((await send('inconnu', { timeZone, apiKey: TEST_KEY })).status).toBe(400);
     expect((await send('garmin', { timeZone, ...TEST_CLIENT })).status).toBe(400);
     expect((await send('strava', { timeZone, apiKey: TEST_KEY })).status).toBe(400);
+    expect((await send('garmin', { timeZone, ...TEST_ACCOUNT })).status).toBe(400);
+    expect((await send('renpho', { timeZone, apiKey: TEST_KEY })).status).toBe(400);
     expect((await send('garmin', { timeZone: 'Nulle/Part', apiKey: TEST_KEY })).status).toBe(400);
     expect((await send('garmin', { timeZone, apiKey: 'deux mots ici' })).status).toBe(400);
   });

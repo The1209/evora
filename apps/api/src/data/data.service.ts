@@ -9,7 +9,7 @@ export class DataService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async readAll(userId: string) {
-    const [records, imports, state] = await Promise.all([
+    const [records, imports, connections, state] = await Promise.all([
       // Les tracés, volumineux, se chargent séance par séance.
       this.prisma.healthRecord.findMany({
         where: { userId, kind: { not: 'samples' } },
@@ -21,9 +21,14 @@ export class DataService {
         distinct: ['source'],
         select: { source: true, fileName: true, createdAt: true },
       }),
+      this.prisma.providerConnection.findMany({
+        where: { userId, lastSyncAt: { not: null } },
+        select: { provider: true, lastSyncAt: true },
+      }),
       this.readState(userId),
     ]);
-    return { records, imports, state };
+    const syncs = connections.map(({ provider, lastSyncAt }) => ({ source: provider, lastSyncAt }));
+    return { records, imports, syncs, state };
   }
 
   async readSamples(userId: string, source: string, key: string) {
@@ -33,6 +38,10 @@ export class DataService {
     return record?.data ?? [];
   }
 
+  /**
+   * Une source décrit parfois la même mesure par son API et par un fichier, plus ou moins complets : une
+   * valeur absente n'efface pas une valeur déjà connue.
+   */
   async writeRecords(userId: string, { source, records }: RecordsInput) {
     // PostgreSQL refuse qu'une même ligne soit mise à jour deux fois par une seule requête.
     const unique = new Map(records.map((record) => [`${record.kind}:${record.key}`, record]));
@@ -42,7 +51,12 @@ export class DataService {
       SELECT ${userId}::uuid, ${source}, item->>'kind', item->>'key', item->'data'
       FROM jsonb_array_elements(${payload}::jsonb) AS item
       ON CONFLICT (user_id, kind, source, key)
-      DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      DO UPDATE SET
+        data = CASE
+          WHEN EXCLUDED.kind = 'samples' THEN EXCLUDED.data
+          ELSE health_records.data || jsonb_strip_nulls(EXCLUDED.data)
+        END,
+        updated_at = now()`;
   }
 
   async recordImport(userId: string, input: ImportInput) {

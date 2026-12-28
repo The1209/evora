@@ -3,6 +3,8 @@ import type { Request } from 'express';
 import { AuthService } from '../auth/auth.service.js';
 import { Validate } from '../auth/schemas.js';
 import { readSessionToken } from '../auth/session-cookie.js';
+import { ConnectionsService } from '../connections/connections.service.js';
+import { providerSchema } from '../connections/schemas.js';
 import { DataService } from './data.service.js';
 import {
   deleteSourceSchema,
@@ -20,6 +22,7 @@ export class DataController {
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(DataService) private readonly data: DataService,
+    @Inject(ConnectionsService) private readonly connections: ConnectionsService,
   ) {}
 
   @Get()
@@ -60,7 +63,11 @@ export class DataController {
     @Req() request: Request,
     @Body(new Validate(deleteSourceSchema)) { source }: DeleteSourceInput,
   ) {
-    await this.data.deleteSource(await this.userId(request), source);
+    const userId = await this.userId(request);
+    // Une source encore connectée ramènerait aussitôt ce qui vient d'être effacé.
+    const provider = providerSchema.safeParse(source);
+    if (provider.success) await this.connections.disconnect(userId, provider.data);
+    await this.data.deleteSource(userId, source);
   }
 
   @Put('state')

@@ -18,6 +18,8 @@ playwright-report/
 *.pem
 *.key
 *.p12
+# Clé de chiffrement locale, créée au premier démarrage de l'API
+.local/
 
 # Données personnelles : ne jamais versionner de mesures réelles
 /data/

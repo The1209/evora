@@ -11,7 +11,18 @@ const key = z
   .regex(/^[\w.:-]+$/);
 
 /** Une mesure `manual` vit dans les saisies, pas ici. */
-export const sourceSchema = z.enum(['garmin', 'renpho', 'strava', 'apple-health', 'file']);
+export const sourceSchema = z.enum([
+  'garmin',
+  'renpho',
+  'strava',
+  'apple-health',
+  'google-health',
+  'whoop',
+  'oura',
+  'withings',
+  'polar',
+  'file',
+]);
 
 const daily = z.strictObject({
   date: day,
@@ -105,19 +116,17 @@ const samples = z
   )
   .max(1000);
 
+export const recordSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('daily'), key, data: daily }),
+  z.object({ kind: z.literal('night'), key, data: night }),
+  z.object({ kind: z.literal('activity'), key, data: activity }),
+  z.object({ kind: z.literal('body'), key, data: body }),
+  z.object({ kind: z.literal('samples'), key, data: samples }),
+]);
+
 export const recordsSchema = z.object({
   source: sourceSchema,
-  records: z
-    .array(
-      z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('daily'), key, data: daily }),
-        z.object({ kind: z.literal('night'), key, data: night }),
-        z.object({ kind: z.literal('activity'), key, data: activity }),
-        z.object({ kind: z.literal('body'), key, data: body }),
-        z.object({ kind: z.literal('samples'), key, data: samples }),
-      ]),
-    )
-    .max(1000),
+  records: z.array(recordSchema).max(1000),
 });
 
 export const importSchema = z.object({ source: sourceSchema, fileName: z.string().max(255) });

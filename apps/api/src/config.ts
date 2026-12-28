@@ -1,3 +1,7 @@
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
 /** Base locale de `compose.yml`, publiée sur la boucle locale uniquement. */
 const LOCAL_DATABASE = 'postgresql://health:local-only@localhost:5433/health';
 
@@ -18,6 +22,33 @@ export interface ApiConfig {
   /** Origines du site autorisées à modifier des données. */
   webOrigins: string[];
   isCookieSecure: boolean;
+  /** Clé de 32 octets protégeant les identifiants des services connectés. `null` : fonction désactivée. */
+  secretsKey: Buffer | null;
+  /** Remplacé par les tests, qui simulent les services externes. */
+  fetch?: typeof fetch;
+}
+
+/** Hors de Git (voir `.gitignore`), à côté de l'API quel que soit le dossier de lancement. */
+const LOCAL_KEY_FILE = path.join(import.meta.dirname, '../.local/secrets-key');
+
+/** En local, une clé est créée au premier démarrage. La perdre oblige seulement à reconnecter les services. */
+function readLocalKey(file: string): Buffer {
+  try {
+    return readFileSync(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    writeFileSync(file, randomBytes(32), { mode: 0o600, flag: 'wx' });
+    return readFileSync(file);
+  }
+}
+
+export function loadSecretsKey(localFile = LOCAL_KEY_FILE): Buffer | null {
+  const value = process.env.SECRETS_KEY;
+  if (!value && process.env.NODE_ENV === 'production') return null;
+  const key = value ? Buffer.from(value, 'base64') : readLocalKey(localFile);
+  if (key.length !== 32) throw new Error('SECRETS_KEY doit contenir 32 octets en base64');
+  return key;
 }
 
 export function loadConfig(): ApiConfig {
@@ -25,5 +56,6 @@ export function loadConfig(): ApiConfig {
     databaseUrl: databaseUrl(),
     webOrigins: read('WEB_ORIGIN', 'http://localhost:3000').split(','),
     isCookieSecure: read('COOKIE_SECURE', 'false') !== 'false',
+    secretsKey: loadSecretsKey(),
   };
 }

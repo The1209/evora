@@ -6,7 +6,7 @@ ENV HUSKY=0 CI=true
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .
-RUN pnpm install --offline --frozen-lockfile --filter @health/api --filter health-platform \
+RUN pnpm install --offline --frozen-lockfile --filter @health/api... --filter health-platform \
   && pnpm --filter @health/api build \
   && pnpm --filter @health/api deploy --prod --legacy /out
 

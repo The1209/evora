@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { createApp } from '../src/app.js';
+import { ConnectionsService } from '../src/connections/connections.service.js';
 import { PrismaService } from '../src/prisma.service.js';
 
 const ORIGIN = 'http://localhost:3000';
@@ -17,9 +18,22 @@ export const PASSWORD = 'sentier des crêtes';
 let app: NestExpressApplication;
 export let prisma: PrismaService;
 let url: string;
+let externalFetch: typeof fetch = () => Promise.reject(new Error('Aucun service simulé'));
+
+/** Simule les services externes : aucun test n'appelle un vrai fournisseur. */
+export const simulate = (handler: typeof fetch) => {
+  externalFetch = handler;
+};
+export const connections = () => app.get(ConnectionsService);
 
 async function start() {
-  app = await createApp({ databaseUrl: DATABASE_URL, webOrigins: [ORIGIN], isCookieSecure: true });
+  app = await createApp({
+    databaseUrl: DATABASE_URL,
+    webOrigins: [ORIGIN],
+    isCookieSecure: true,
+    secretsKey: Buffer.alloc(32, 7),
+    fetch: (...parameters) => externalFetch(...parameters),
+  });
   await app.listen(0, '127.0.0.1');
   url = await app.getUrl();
   prisma = app.get(PrismaService);
@@ -56,12 +70,14 @@ export async function request(
       ...(body !== undefined && { 'content-type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: 'manual',
   });
   const text = await response.text();
   const setCookie = response.headers.get('set-cookie') ?? '';
   return {
     status: response.status,
-    body: text ? JSON.parse(text) : null,
+    location: response.headers.get('location'),
+    body: text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : null,
     setCookie,
     cookie: setCookie.split(';')[0]!,
   };

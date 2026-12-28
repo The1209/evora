@@ -6,6 +6,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService, hashToken } from './auth/auth.service.js';
 import { readSessionToken } from './auth/session-cookie.js';
+import { ConnectionsController } from './connections/connections.controller.js';
+import { ConnectionsService } from './connections/connections.service.js';
 import { DataController } from './data/data.controller.js';
 import { DataService } from './data/data.service.js';
 import type { ApiConfig } from './config.js';
@@ -43,12 +45,13 @@ export class AppModule {
           { name: 'instance', limit: 60, ttl: minutes(1), getTracker: () => 'instance' },
         ]),
       ],
-      controllers: [AuthController, DataController, HealthController],
+      controllers: [AuthController, ConnectionsController, DataController, HealthController],
       providers: [
         { provide: API_CONFIG, useValue: config },
         PrismaService,
         AuthService,
         DataService,
+        ConnectionsService,
       ],
     };
   }

@@ -45,6 +45,20 @@ describe('mesures', () => {
     expect(trace.body).toEqual(samples.data);
   });
 
+  it('un import moins complet n’efface pas une valeur connue', async () => {
+    const { cookie } = await register();
+    const complete = weighing(76);
+    const detailed = { ...complete, data: { ...complete.data, bodyFatPercent: 18 } };
+    for (const record of [detailed, weighing(75.8)]) {
+      await request('POST', 'data/records', { source: 'renpho', records: [record] }, cookie);
+    }
+    expect((await read(cookie)).records[0].data).toMatchObject({
+      weightKg: 75.8,
+      bodyFatPercent: 18,
+      waterPercent: null,
+    });
+  });
+
   it('refuse une mesure mal formée, sans rien écrire', async () => {
     const { cookie } = await register();
     for (const records of [
@@ -68,6 +82,7 @@ describe('mesures', () => {
     expect(await read(sacha)).toEqual({
       records: [],
       imports: [],
+      syncs: [],
       state: { revision: 0, data: null },
     });
     const trace = await request('GET', 'data/samples/renpho/seance-1', undefined, sacha);

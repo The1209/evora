@@ -20,6 +20,7 @@ model User {
   records      HealthRecord[]
   imports      SourceImport[]
   state        UserState?
+  connections  ProviderConnection[]
 
   @@map("users")
 }
@@ -72,4 +73,26 @@ model UserState {
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_states")
+}
+
+/// Connexion à l'API officielle d'un fournisseur (ADR 0008).
+model ProviderConnection {
+  userId     String    @map("user_id") @db.Uuid
+  provider   String
+  /// `authorizing`, `active` ou `expired`.
+  status     String
+  /// Identifiants et jetons, chiffrés en AES-256-GCM. Jamais renvoyés au navigateur.
+  secret     String
+  /// Avancement de la synchronisation : aucun secret.
+  sync       Json
+  error      String?
+  lastSyncAt DateTime? @map("last_sync_at") @db.Timestamptz(3)
+  /// Absent tant que la connexion n'est pas active.
+  nextSyncAt DateTime? @map("next_sync_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, provider])
+  @@index([nextSyncAt])
+  @@map("provider_connections")
 }

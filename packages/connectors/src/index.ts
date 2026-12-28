@@ -363,7 +363,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     'available',
     'file',
     "Données de santé de l'iPhone.",
-    ['Activités', 'Sommeil', 'Pas', 'Poids', 'Fréquence cardiaque', 'VFC'],
+    ['Activités', 'Sommeil', 'Pas', 'Poids', 'Nutrition', 'Fréquence cardiaque', 'VFC'],
     "Import de fichiers. HealthKit n'est pas accessible depuis le web : la synchronisation automatique demande une application iOS.",
     {
       isVerified: true,
@@ -438,6 +438,24 @@ export const CONNECTORS: ConnectorDefinition[] = [
     { alternative: 'Import de fichiers GPX.' },
   ),
 
+  define(
+    'virtuafood',
+    'Virtuafood',
+    'nutrition',
+    'available',
+    'file',
+    'Journal alimentaire de Virtuagym.',
+    ['Calories', 'Protéines', 'Glucides', 'Lipides'],
+    'L’API de Virtuagym est réservée aux salles de sport. L’application écrit vos apports dans Apple Santé : ils arrivent avec cet export, en total par jour.',
+    {
+      isVerified: true,
+      guide: [
+        'Dans Virtuafood, activez la synchronisation avec Apple Santé et autorisez l’écriture des calories, protéines, glucides et lipides.',
+        'Vérifiez dans l’app Santé, rubrique Nutrition, que vos repas apparaissent.',
+        'Touchez votre photo de profil dans Santé, puis « Exporter toutes les données de santé », et importez ici le ZIP reçu.',
+      ],
+    },
+  ),
   define(
     'myfitnesspal',
     'MyFitnessPal',

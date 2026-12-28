@@ -7,6 +7,7 @@ import type {
   DayKey,
   Goal,
   HealthDataset,
+  Intake,
   LabResult,
   MealEntry,
   MetricId,
@@ -75,8 +76,11 @@ export const EMPTY_ENTRIES: UserEntries = {
 };
 
 export interface Health extends HealthDataset {
-  /** Total nutritionnel par jour. Un jour absent n'a pas été saisi. */
-  intakeByDay: Map<DayKey, Nutrients>;
+  /**
+   * Total nutritionnel par jour : celui de l'application importée, sinon la somme des repas saisis ici.
+   * Les deux ne s'additionnent jamais. Un jour absent n'a pas été noté.
+   */
+  intakeByDay: Map<DayKey, Intake>;
 }
 
 const byDate = (a: { date: DayKey }, b: { date: DayKey }) => a.date.localeCompare(b.date);
@@ -102,7 +106,10 @@ export function mergeHealth(
     foods: FOODS,
     profile: { ...dataset.profile, firstName: firstName ?? dataset.profile.firstName },
     meals,
-    intakeByDay: new Map([...byDay].map(([date, items]) => [date, sumNutrients(items)])),
+    intakeByDay: new Map<DayKey, Intake>([
+      ...[...byDay].map(([date, items]) => [date, sumNutrients(items)] as const),
+      ...dataset.nutrition.map((item) => [item.date, item] as const),
+    ]),
     days: dataset.days.map((day) => ({
       ...day,
       hydrationMl: addUp(day.hydrationMl, water.get(day.date)),

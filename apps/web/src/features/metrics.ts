@@ -16,7 +16,13 @@ import { SOURCE_LABELS, type Quantity } from '@/lib/format';
 
 /** Provenance : une mesure quotidienne précise, ou une famille de mesures. */
 type MetricOrigin =
-  Exclude<keyof DailyRecord, 'date'> | 'night' | 'body' | 'activity' | 'manual' | 'estimate';
+  | Exclude<keyof DailyRecord, 'date'>
+  | 'night'
+  | 'body'
+  | 'activity'
+  | 'intake'
+  | 'manual'
+  | 'estimate';
 
 export interface MetricDefinition {
   id: MetricId;
@@ -212,7 +218,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Apport calorique',
     'energy',
     'nutrition',
-    'manual',
+    'intake',
     (health) =>
       health.days.map(({ date }) => ({ date, value: health.intakeByDay.get(date)?.kcal ?? null })),
     CUMULATIVE,
@@ -222,7 +228,7 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
     'Protéines',
     'grams',
     'nutrition',
-    'manual',
+    'intake',
     (health) =>
       health.days.map(({ date }) => ({
         date,
@@ -281,15 +287,16 @@ export const METRICS: Record<MetricId, MetricDefinition> = {
 export function metricSource(health: Health, id: MetricId): string {
   const { origin } = METRICS[id];
   if (origin === 'estimate') return "Estimation de l'application";
-  const items: Record<'night' | 'body' | 'activity', { source: SourceId }[]> = {
+  const items: Record<'night' | 'body' | 'activity' | 'intake', { source: SourceId }[]> = {
     night: health.nights,
     body: health.body,
     activity: health.activities,
+    intake: [...health.nutrition, ...health.meals],
   };
   const sources: SourceId[] =
     origin === 'manual'
       ? ['manual']
-      : origin === 'night' || origin === 'body' || origin === 'activity'
+      : origin === 'night' || origin === 'body' || origin === 'activity' || origin === 'intake'
         ? items[origin].map((item) => item.source)
         : (health.dailySources[origin] ?? []);
   return [...new Set(sources)].map((source) => SOURCE_LABELS[source]).join(', ') || 'Aucune source';

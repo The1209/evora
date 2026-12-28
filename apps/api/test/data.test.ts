@@ -33,6 +33,34 @@ const samples = {
 const read = async (cookie: string) => (await request('GET', 'data', undefined, cookie)).body;
 
 describe('mesures', () => {
+  it('enregistre les apports d’une journée, nutriments absents compris', async () => {
+    const { cookie } = await register();
+    const data = {
+      date: '2026-12-20',
+      app: 'Virtuafood',
+      kcal: 1200,
+      protein: 75,
+      carbs: null,
+      fat: 12,
+      fiber: null,
+      sugar: null,
+    };
+    const send = (value: object) =>
+      request(
+        'POST',
+        'data/records',
+        {
+          source: 'apple-health',
+          records: [{ kind: 'nutrition', key: data.date, data: { ...data, ...value } }],
+        },
+        cookie,
+      );
+    expect((await send({})).status).toBeLessThan(300);
+    expect((await send({ kcal: null })).status).toBe(400);
+    const { body } = await request('GET', 'data', undefined, cookie);
+    expect(body.records).toEqual([expect.objectContaining({ kind: 'nutrition', data })]);
+  });
+
   it('réimporter met à jour sans doublon, et les tracés se lisent à part', async () => {
     const { cookie } = await register();
     const send = (records: unknown[]) =>

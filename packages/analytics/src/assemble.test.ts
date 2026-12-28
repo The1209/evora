@@ -65,6 +65,27 @@ describe('assembleDataset', () => {
     expect(dataset.trainingCoverage).toBeNull();
   });
 
+  it('garde les apports importés tels quels, sans combler les nutriments absents', () => {
+    const intake = {
+      app: 'Virtuafood',
+      kcal: 1200,
+      protein: 75,
+      carbs: null,
+      fat: 12,
+      fiber: null,
+      sugar: null,
+    };
+    const { nutrition } = assemble([
+      {
+        source: 'apple-health',
+        kind: 'nutrition',
+        key: '2026-12-20',
+        data: { ...intake, date: '2026-12-20' },
+      },
+    ]);
+    expect(nutrition).toEqual([{ ...intake, date: '2026-12-20', source: 'apple-health' }]);
+  });
+
   it('prend chaque mesure à une seule source, sans additionner', () => {
     const { days, dailySources } = assemble([
       daily('apple-health', '2026-12-20', { steps: 8000, restingHeartRate: 55 }),

@@ -1,6 +1,7 @@
 import type {
   Activity,
   BodyMeasurement,
+  DailyNutrition,
   DailyRecord,
   DailySummary,
   DayKey,
@@ -101,6 +102,7 @@ export function assembleDataset({
   const daily = new Map<DayKey, DailyRecord>();
   const nights = new Map<DayKey, SleepNight>();
   const body: BodyMeasurement[] = [];
+  const nutrition = new Map<DayKey, DailyNutrition>();
   const raw: Activity[] = [];
   const dailySources: HealthDataset['dailySources'] = {};
   for (const record of ordered) {
@@ -124,6 +126,11 @@ export function assembleDataset({
       }
       case 'night':
         if (!nights.has(record.data.date)) nights.set(record.data.date, { ...record.data, source });
+        break;
+      case 'nutrition':
+        if (!nutrition.has(record.data.date)) {
+          nutrition.set(record.data.date, { ...record.data, source });
+        }
         break;
       case 'body':
         body.push({ ...record.data, source });
@@ -162,7 +169,10 @@ export function assembleDataset({
       ? { from: firstActivity.date, to: lastActivityImport < today ? lastActivityImport : today }
       : null;
 
-  const dailyProviders = new Set(Object.values(dailySources).flat());
+  const dailyProviders = new Set([
+    ...Object.values(dailySources).flat(),
+    ...[...nutrition.values()].map((item) => item.source),
+  ]);
   // Le jour d'un export, la source n'avait compté qu'une partie des pas et de l'énergie.
   const partialDays = new Set([
     today,
@@ -183,6 +193,7 @@ export function assembleDataset({
     addDays(today, 1 - MIN_DAYS),
     ...daily.keys(),
     ...nights.keys(),
+    ...nutrition.keys(),
     ...body.map((item) => item.date),
     ...activitiesByDay.keys(),
   ].reduce((a, b) => (a < b ? a : b));
@@ -205,6 +216,7 @@ export function assembleDataset({
     connections,
     dailySources,
     trainingCoverage,
+    nutrition: [...nutrition.values()].sort((a, b) => a.date.localeCompare(b.date)),
     meals: [],
     foods: [],
     labResults: [],

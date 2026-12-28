@@ -1,4 +1,10 @@
-import type { ActivityRecord, SleepSegment, SleepStage } from '@health/types';
+import type {
+  ActivityRecord,
+  DailyNutrition,
+  Nutrients,
+  SleepSegment,
+  SleepStage,
+} from '@health/types';
 import type { Collector } from './collector';
 import { instantKey } from './collector';
 import { sportFromLabel } from './track-files';
@@ -13,6 +19,15 @@ const TOTALS = {
 const AVERAGES = {
   RestingHeartRate: 'restingHeartRate',
   HeartRateVariabilitySDNN: 'hrvMs',
+} as const;
+
+const NUTRIENTS = {
+  DietaryEnergyConsumed: 'kcal',
+  DietaryProtein: 'protein',
+  DietaryCarbohydrates: 'carbs',
+  DietaryFatTotal: 'fat',
+  DietaryFiber: 'fiber',
+  DietarySugar: 'sugar',
 } as const;
 
 const STAGES: Record<string, SleepStage> = {
@@ -43,6 +58,8 @@ const inKg = (value: number, unit = '') =>
       : unit === 'st'
         ? value * 6.35029318
         : value;
+const inGrams = (value: number, unit = '') =>
+  value * ({ kg: 1000, mg: 0.001, oz: 28.349523125, lb: 453.59237 }[unit] ?? 1);
 const inMeters = (value: number, unit = '') =>
   value * ({ km: 1000, mi: 1609.344, cm: 0.01, ft: 0.3048, yd: 0.9144 }[unit] ?? 1);
 const round = (value: number, digits = 0) => Math.round(value * 10 ** digits) / 10 ** digits;
@@ -129,6 +146,32 @@ function addNights(phasesBySource: Map<string, Phase[]>, collector: Collector) {
   }
 }
 
+/** Une seule application par jour, la plus complète : deux journaux décrivent les mêmes repas. */
+function addNutrition(
+  intakes: Map<string, { date: string; app: string; values: Partial<Nutrients> }>,
+  collector: Collector,
+) {
+  const best = new Map<string, Omit<DailyNutrition, 'source'>>();
+  for (const { date, app, values } of intakes.values()) {
+    const kcal = round(values.kcal ?? 0);
+    if (!kcal || kcal <= (best.get(date)?.kcal ?? 0)) continue;
+    const grams = (value: number | undefined) => (value === undefined ? null : round(value, 1));
+    best.set(date, {
+      date,
+      app: app.slice(0, 100),
+      kcal,
+      protein: grams(values.protein),
+      carbs: grams(values.carbs),
+      fat: grams(values.fat),
+      fiber: grams(values.fiber),
+      sugar: grams(values.sugar),
+    });
+  }
+  for (const [date, data] of best) {
+    collector.add('apple-health', { kind: 'nutrition', key: date, data });
+  }
+}
+
 type Attributes = Record<string, string>;
 
 function readWorkout(workout: Attributes, statistics: Attributes[], ascent: string | undefined) {
@@ -174,6 +217,8 @@ export function readAppleHealth(collector: Collector) {
   const averages = new Map<string, { sum: number; count: number }>();
   const phases = new Map<string, Phase[]>();
   const weights = new Map<string, { weight?: Attributes; fat?: Attributes }>();
+  const intakes = new Map<string, { date: string; app: string; values: Partial<Nutrients> }>();
+  let isInCorrelation = false;
   let workout: { attributes: Attributes; statistics: Attributes[]; ascent?: string } | null = null;
   let isHealthExport = false;
 
@@ -199,6 +244,20 @@ export function readAppleHealth(collector: Collector) {
         const amount = type === 'StepCount' ? value : inKcal(value, record.unit);
         totals.set(key, (totals.get(key) ?? 0) + amount);
       }
+    } else if (type in NUTRIENTS) {
+      // Un aliment est écrit deux fois : dans son groupe `Correlation`, puis seul.
+      if (isInCorrelation) return;
+      const { startDate, sourceName: app = '', value, unit } = readAttributes(source);
+      const date = startDate?.slice(0, 10);
+      const amount = value ? Number(value) : NaN;
+      if (!date || !(amount >= 0)) return;
+      const name = NUTRIENTS[type as keyof typeof NUTRIENTS];
+      const key = `${date}|${app}`;
+      const intake = intakes.get(key) ?? { date, app, values: {} };
+      intake.values[name] =
+        (intake.values[name] ?? 0) +
+        (name === 'kcal' ? inKcal(amount, unit) : inGrams(amount, unit));
+      intakes.set(key, intake);
     } else if (type === 'SleepAnalysis') {
       const record = readAttributes(source);
       const stage = STAGES[(record.value ?? '').replace('HKCategoryValueSleepAnalysis', '')];
@@ -220,6 +279,7 @@ export function readAppleHealth(collector: Collector) {
 
   const scan = createXmlScanner((tag) => {
     if (tag.name === 'HealthData') isHealthExport = true;
+    if (tag.name === 'Correlation') isInCorrelation = !tag.isClosing && !tag.isSelfClosing;
     if (tag.name === 'Record' && !tag.isClosing) readRecord(tag.source);
     else if (tag.name === 'Workout') {
       if (tag.isClosing) closeWorkout();
@@ -253,6 +313,7 @@ export function readAppleHealth(collector: Collector) {
       collector.addToDay('apple-health', day, { [AVERAGES[type]]: Math.round(sum / count) });
     }
     addNights(phases, collector);
+    addNutrition(intakes, collector);
     for (const { weight, fat } of weights.values()) {
       const weightKg = round(inKg(Number(weight?.value), weight?.unit), 2);
       const time = toTime(weight?.startDate);

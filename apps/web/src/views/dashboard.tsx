@@ -11,7 +11,6 @@ import {
   DataList,
   EmptyState,
   Metric,
-  SERIES_COLORS,
   SegmentBar,
 } from '@health/ui';
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
@@ -30,6 +29,7 @@ import { useHealth } from '@/data/provider';
 import type { WidgetId } from '@/data/settings';
 import { evaluateGoal } from '@/features/goals';
 import { valueOn } from '@/features/metrics';
+import { macroSegments } from '@/features/nutrition';
 import { hasComparison, morningReport, NO_COMPARISON } from '@/features/reports';
 import { formatDay, formatMinutes, formatNumber, greeting, SOURCE_LABELS } from '@/lib/format';
 import { sleepSegments } from '@/lib/sleep';
@@ -197,6 +197,7 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
     }
     case 'nutrition': {
       const intake = health.intakeByDay.get(date);
+      const macros = intake ? macroSegments(intake, format) : [];
       return (
         <>
           <CardHeader
@@ -206,23 +207,9 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
           {intake ? (
             <>
               <p className="mb-4">
-                <Metric value={formatNumber(intake.kcal)} unit="kcal saisies" />
+                <Metric value={formatNumber(intake.kcal)} unit="kcal" />
               </p>
-              <SegmentBar
-                segments={(
-                  [
-                    ['Protéines', intake.protein, 4],
-                    ['Glucides', intake.carbs, 4],
-                    ['Lipides', intake.fat, 9],
-                  ] as const
-                ).map(([label, grams, kcal], index) => ({
-                  key: label,
-                  label,
-                  value: grams * kcal,
-                  display: format.text('grams', grams),
-                  color: SERIES_COLORS[index]!,
-                }))}
-              />
+              {macros.length > 0 && <SegmentBar segments={macros} />}
             </>
           ) : (
             <EmptyState

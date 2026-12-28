@@ -239,7 +239,8 @@ export const QUESTIONS: AssistantQuestion[] = [
       const intake = health.intakeByDay.get(health.today);
       const weight = health.body.at(-1)?.weightKg;
       const target = weight ? weight * 1.6 : null;
-      const remaining = target && intake ? Math.max(0, target - intake.protein) : null;
+      const protein = intake?.protein ?? null;
+      const remaining = target && protein !== null ? Math.max(0, target - protein) : null;
       const ideas = health.foods
         .filter((food) => food.per100g.protein >= 9 && food.portionGrams >= 100)
         .sort((a, b) => b.per100g.protein * b.portionGrams - a.per100g.protein * a.portionGrams)
@@ -248,7 +249,7 @@ export const QUESTIONS: AssistantQuestion[] = [
       return {
         paragraphs: [
           remaining === null
-            ? 'Aucun repas n’est saisi aujourd’hui : je ne peux pas estimer ce qu’il vous manque.'
+            ? `${intake ? 'Il me manque votre poids ou vos protéines du jour' : 'Aucun repas n’est noté aujourd’hui'} : je ne peux pas estimer ce qu’il vous manque.`
             : remaining < 10
               ? 'Votre repère de protéines est déjà couvert. Un dîner simple avec des légumes et un féculent selon votre faim convient.'
               : `Pour un repère d’environ 1,6 g de protéines par kg, il reste près de ${formatNumber(remaining)} g à répartir. Sources possibles : ${ideas.join(', ')}. Ajoutez des légumes et un féculent selon votre faim.`,
@@ -257,18 +258,18 @@ export const QUESTIONS: AssistantQuestion[] = [
         table: intake
           ? [
               {
-                label: 'Énergie saisie',
+                label: 'Énergie',
                 current: format.text('energy', intake.kcal),
                 previous: '',
               },
               {
                 label: 'Protéines',
-                current: format.text('grams', intake.protein),
+                current: protein === null ? 'Non fourni' : format.text('grams', protein),
                 previous: target ? `Repère : ${format.text('grams', target)}` : '',
               },
               {
                 label: 'Fibres',
-                current: format.text('grams', intake.fiber),
+                current: intake.fiber === null ? 'Non fourni' : format.text('grams', intake.fiber),
                 previous: 'Repère : 30 g',
               },
             ]

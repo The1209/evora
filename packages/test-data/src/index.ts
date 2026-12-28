@@ -370,6 +370,7 @@ export function buildTestDataset(today: DayKey, foods: Food[] = []): HealthDatas
       lastImportAt: syncedAt,
       fileName: `${source}.zip`,
     })),
+    nutrition: [],
     dailySources: Object.fromEntries(
       [
         'steps',

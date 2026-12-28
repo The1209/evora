@@ -102,6 +102,23 @@ describe('Apple Santé', () => {
     ]);
   });
 
+  it('lit les apports d’une seule application, sans doubler les aliments groupés', async () => {
+    const { find } = await read({ 'export.xml': APPLE_XML });
+    expect(find('apple-health', 'nutrition')).toEqual([
+      {
+        date: '2024-05-01',
+        app: 'Virtuafood',
+        kcal: 1200,
+        protein: 75,
+        carbs: 60,
+        fat: 12,
+        // Jamais écrits par l'application : absents, et non nuls.
+        fiber: null,
+        sugar: null,
+      },
+    ]);
+  });
+
   it('garde un seul appareil par nuit, sans compter deux fois une minute', async () => {
     const { find } = await read({ 'export.xml': APPLE_XML });
     expect(find('apple-health', 'night')).toEqual([

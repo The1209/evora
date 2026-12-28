@@ -12,7 +12,6 @@ import {
   Metric,
   Notice,
   SearchField,
-  SERIES_COLORS,
   SegmentBar,
   SelectField,
   TextField,
@@ -28,7 +27,8 @@ import { AlcoholButtons, WaterButtons } from '@/components/quick-add';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { valueOn } from '@/features/metrics';
-import { formatDay, formatNumber } from '@/lib/format';
+import { macroSegments } from '@/features/nutrition';
+import { formatDay, formatNumber, SOURCE_LABELS } from '@/lib/format';
 import { parseNumber, searchable } from '@/lib/parse';
 
 const SLOTS: Record<MealSlot, string> = {
@@ -274,13 +274,8 @@ export function NutritionView() {
   const day = health.days.find((item) => item.date === date)!;
   const spent = valueOn(health, 'energySpent', date);
   const balance = energyBalance(intake?.kcal ?? null, spent);
-  const macros =
-    intake &&
-    ([
-      ['Protéines', intake.protein, 4],
-      ['Glucides', intake.carbs, 4],
-      ['Lipides', intake.fat, 9],
-    ] as const);
+  const imported = health.nutrition.find((item) => item.date === date);
+  const macros = intake ? macroSegments(intake, format) : [];
   return (
     <>
       <PageHeader title="Nutrition" photo="nutrition">
@@ -300,7 +295,7 @@ export function NutritionView() {
           <DataList
             items={[
               {
-                label: 'Apports saisis',
+                label: imported ? 'Apports importés' : 'Apports saisis',
                 value: intake ? format.text('energy', intake.kcal) : 'Non saisis',
               },
               {
@@ -320,23 +315,24 @@ export function NutritionView() {
         </Card>
         <Card>
           <CardHeader title="Macronutriments" description="Part de l’énergie" />
-          {macros ? (
+          {intake ? (
             <>
-              <SegmentBar
-                segments={macros.map(([label, grams, kcal], index) => ({
-                  key: label,
-                  label,
-                  value: grams * kcal,
-                  display: format.text('grams', grams),
-                  color: SERIES_COLORS[index]!,
-                }))}
-              />
+              {macros.length > 0 ? (
+                <SegmentBar segments={macros} />
+              ) : (
+                <p className="text-sm text-muted">Répartition non fournie par l’application.</p>
+              )}
               <div className="mt-4">
                 <DataList
-                  items={[
-                    { label: 'Fibres', value: format.text('grams', intake.fiber) },
-                    { label: 'Sucres', value: format.text('grams', intake.sugar) },
-                  ]}
+                  items={(
+                    [
+                      ['Fibres', intake.fiber],
+                      ['Sucres', intake.sugar],
+                    ] as const
+                  ).map(([label, grams]) => ({
+                    label,
+                    value: grams === null ? 'Non fournis' : format.text('grams', grams),
+                  }))}
                 />
               </div>
             </>
@@ -372,6 +368,14 @@ export function NutritionView() {
           </div>
         </Card>
       </div>
+
+      {imported && (
+        <Notice title={`Apports lus dans ${SOURCE_LABELS[imported.source]}`}>
+          Total du jour noté dans {imported.app || 'votre application'}, sans le détail des repas.
+          {meals.length > 0 &&
+            ' Les repas saisis ci-dessous n’y sont pas ajoutés, pour ne rien compter deux fois.'}
+        </Notice>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         {(Object.keys(SLOTS) as MealSlot[]).map((slot) => (

@@ -18,6 +18,7 @@ import samsungHealth from '@/assets/logos/samsung-health.webp';
 import strava from '@/assets/logos/strava.webp';
 import suunto from '@/assets/logos/suunto.webp';
 import trainingpeaks from '@/assets/logos/trainingpeaks.webp';
+import virtuafood from '@/assets/logos/virtuafood.webp';
 import whoop from '@/assets/logos/whoop.webp';
 import withings from '@/assets/logos/withings.webp';
 import yazio from '@/assets/logos/yazio.webp';
@@ -43,6 +44,7 @@ export const LOGOS: Record<string, StaticImageData> = {
   strava,
   suunto,
   trainingpeaks,
+  virtuafood,
   whoop,
   withings,
   yazio,

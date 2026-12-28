@@ -98,6 +98,17 @@ ${quantity('HeartRateVariabilitySDNN', 'Apple Watch', 40, 'ms', '2024-05-01 03:0
 ${quantity('HeartRateVariabilitySDNN', 'Apple Watch', 50, 'ms', '2024-05-01 05:00:00')}
 ${quantity('BodyMass', 'RENPHO Health', 75.4, 'kg', '2024-05-01 07:10:00')}
 ${quantity('BodyFatPercentage', 'RENPHO Health', 0.182, '%', '2024-05-01 07:10:00')}
+${quantity('DietaryEnergyConsumed', 'Virtuafood', 2092, 'kJ', '2024-05-01 12:30:00')}
+${quantity('DietaryProtein', 'Virtuafood', 35, 'g', '2024-05-01 12:30:00')}
+${quantity('DietaryCarbohydrates', 'Virtuafood', 60.04, 'g', '2024-05-01 12:30:00')}
+${quantity('DietaryFatTotal', 'Virtuafood', 12, 'g', '2024-05-01 12:30:00')}
+${quantity('DietaryEnergyConsumed', 'Virtuafood', 700, 'kcal', '2024-05-01 19:30:00')}
+${quantity('DietaryProtein', 'Virtuafood', 40000, 'mg', '2024-05-01 19:30:00')}
+${quantity('DietaryEnergyConsumed', 'Autre journal', 300, 'kcal', '2024-05-01 12:30:00')}
+ <Correlation type="HKCorrelationTypeIdentifierFood" sourceName="Virtuafood" startDate="2024-05-01 12:30:00 +0200" endDate="2024-05-01 12:30:00 +0200">
+  <MetadataEntry key="HKFoodType" value="Riz"/>
+${quantity('DietaryEnergyConsumed', 'Virtuafood', 2092, 'kJ', '2024-05-01 12:30:00')}
+ </Correlation>
 ${sleep('InBed', 'iPhone d’Alex', '2024-04-30 22:00:00', '2024-05-01 07:30:00')}
 ${sleep('AsleepUnspecified', 'Connect', '2024-04-30 22:50:00', '2024-05-01 07:10:00')}
 ${sleep('AsleepCore', 'Apple Watch', '2024-04-30 23:00:00', '2024-05-01 02:00:00')}

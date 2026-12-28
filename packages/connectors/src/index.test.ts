@@ -20,6 +20,7 @@ describe('catalogue de connecteurs', () => {
       'sport-files',
       'strava',
       'table-files',
+      'virtuafood',
     ]);
   });
 

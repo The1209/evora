@@ -101,6 +101,7 @@ export function SourceView({ id, result }: { id: string; result: string | null }
               { label: 'Nuits', value: count('night') },
               { label: 'Jours de suivi', value: count('daily') },
               { label: 'Pesées', value: count('body') },
+              { label: 'Jours de nutrition', value: count('nutrition') },
             ]}
           />
         </Card>

@@ -15,6 +15,7 @@ const KIND_LABELS: Record<Exclude<HealthRecord['kind'], 'samples'>, [string, str
   night: ['nuit', 'nuits'],
   activity: ['séance', 'séances'],
   body: ['pesée', 'pesées'],
+  nutrition: ['jour de nutrition', 'jours de nutrition'],
 };
 
 export function describeRecords(records: readonly HealthRecord[]): string {

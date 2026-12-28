@@ -131,6 +131,18 @@ export interface Nutrients {
   sugar: number;
 }
 
+/** Total d'un jour lu dans une seule application ; elle n'écrit pas toujours tous les nutriments. */
+export type Intake = Pick<Nutrients, 'kcal'> & {
+  [K in Exclude<keyof Nutrients, 'kcal'>]: number | null;
+};
+
+export interface DailyNutrition extends Intake {
+  date: DayKey;
+  /** Application où les repas ont été notés. */
+  app: string;
+  source: SourceId;
+}
+
 /** Valeurs nutritionnelles pour 100 g. */
 export interface Food {
   id: string;
@@ -265,6 +277,7 @@ export type HealthRecord =
   | { kind: 'night'; key: string; data: Omit<SleepNight, 'source'> }
   | { kind: 'activity'; key: string; data: ActivityRecord }
   | { kind: 'body'; key: string; data: Omit<BodyMeasurement, 'source' | 'id'> }
+  | { kind: 'nutrition'; key: string; data: Omit<DailyNutrition, 'source'> }
   | { kind: 'samples'; key: string; data: ActivitySample[] };
 
 /** Mesure enregistrée dans le compte, avec sa source. */
@@ -276,6 +289,7 @@ export interface HealthDataset {
   days: DailySummary[];
   nights: SleepNight[];
   activities: Activity[];
+  nutrition: DailyNutrition[];
   meals: MealEntry[];
   foods: Food[];
   body: BodyMeasurement[];

@@ -101,6 +101,17 @@ const body = z.strictObject({
   visceralFat: optional,
 });
 
+const nutrition = z.strictObject({
+  date: day,
+  app: z.string().max(100),
+  kcal: amount,
+  protein: optional,
+  carbs: optional,
+  fat: optional,
+  fiber: optional,
+  sugar: optional,
+});
+
 const coordinate = z.number().min(-1e7).max(1e7);
 const samples = z
   .array(
@@ -121,6 +132,7 @@ export const recordSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('night'), key, data: night }),
   z.object({ kind: z.literal('activity'), key, data: activity }),
   z.object({ kind: z.literal('body'), key, data: body }),
+  z.object({ kind: z.literal('nutrition'), key, data: nutrition }),
   z.object({ kind: z.literal('samples'), key, data: samples }),
 ]);
 

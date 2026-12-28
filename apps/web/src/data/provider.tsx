@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createFormatter, type Formatter } from '@/lib/format';
+import { followConnections } from './connections';
 import { mergeHealth, type Health, type UserEntries } from './health';
 import { dataStore } from './repository';
 import type { ProfileSettings, Settings } from './settings';
@@ -60,6 +61,7 @@ export function HealthProvider({
     () => false,
   );
   useUnsavedWarning();
+  useEffect(followConnections, []);
   const firstName = settings.firstName ?? accountName;
   const dataset = useMemo(
     () =>

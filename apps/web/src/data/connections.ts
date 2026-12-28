@@ -75,6 +75,22 @@ export async function refreshConnections(): Promise<void> {
   listeners.forEach((listener) => listener());
 }
 
+const REFRESH_MS = 5 * 60_000;
+
+/** Montre les mesures synchronisées entre-temps sur une page laissée ouverte, ou au retour dessus. */
+export function followConnections(): () => void {
+  const refresh = () => {
+    if (document.visibilityState === 'visible') void refreshConnections();
+  };
+  refresh();
+  const interval = setInterval(refresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', refresh);
+  return () => {
+    clearInterval(interval);
+    document.removeEventListener('visibilitychange', refresh);
+  };
+}
+
 /** Code d'erreur, ou `null`. Un service OAuth ouvre ensuite sa propre page d'autorisation. */
 export async function connect(
   source: SyncedSource,

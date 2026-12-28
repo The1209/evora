@@ -92,3 +92,34 @@ test('connecter Strava en passant par sa page d’autorisation', async ({ page }
   await page.goto('/activite/strava-20261220T110000');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sortie du midi');
 });
+
+test('une page restée ouverte reçoit les mesures synchronisées entre-temps', async ({ page }) => {
+  let lastSyncAt = '2026-12-28T08:00:00.000Z';
+  await page.route('**/api/connections', (route) =>
+    route.fulfill({
+      json: {
+        isAvailable: true,
+        redirectBase: '',
+        connections: [
+          {
+            source: 'garmin',
+            status: 'active',
+            error: null,
+            failures: [],
+            remainingDetails: 0,
+            lastSyncAt,
+            nextSyncAt: null,
+            isSyncing: false,
+          },
+        ],
+      },
+    }),
+  );
+  const first = page.waitForResponse('**/api/connections');
+  await register(page, newEmail());
+  await first;
+  lastSyncAt = '2026-12-28T09:00:00.000Z';
+  const reload = page.waitForResponse((response) => response.url().endsWith('/api/data'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  expect((await reload).ok()).toBe(true);
+});

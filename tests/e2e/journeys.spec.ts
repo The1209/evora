@@ -145,6 +145,18 @@ test('refuser un objectif de poids imprudent puis en créer un', async ({ page }
   await expect(page.getByRole('heading', { name: 'Pas', exact: true })).toBeVisible();
 });
 
+test('trouver les applications de repas depuis les sources', async ({ page }) => {
+  await page.goto('/sources');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: /Open Food Facts/ })).toHaveAttribute(
+    'href',
+    '/nutrition',
+  );
+  await main.getByRole('link', { name: /^Yazio/ }).click();
+  await expect(page).toHaveURL('/sources/google-health');
+  await expect(main).toContainText('Pour recevoir vos repas');
+});
+
 test('filtrer le catalogue de sources', async ({ page }) => {
   await page.goto('/sources/ajouter');
   await page.getByRole('searchbox').fill('strava');

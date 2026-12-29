@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { SourceMark } from '@/components/source-status';
-import { ConnectionList } from '@/components/connection-list';
+import { ConnectionList, FoodAppList } from '@/components/connection-list';
 import { useHealth } from '@/data/provider';
 import { SOURCE_LABELS } from '@/lib/format';
 
@@ -23,6 +23,7 @@ export function SourcesView() {
         </Link>
       </PageHeader>
       <ConnectionList />
+      <FoodAppList />
       <Card>
         <CardHeader title="Vos données" />
         {health.connections.length ? (

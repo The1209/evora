@@ -97,8 +97,8 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface lg:flex',
-        isCollapsed ? 'w-[72px]' : 'w-56',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface md:flex',
+        isCollapsed ? 'w-[72px]' : 'w-52 lg:w-56',
       )}
     >
       <div className="flex-1 overflow-y-auto px-3 pt-6 pb-4">

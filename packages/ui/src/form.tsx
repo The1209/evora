@@ -8,8 +8,9 @@ import {
 } from 'react';
 import { cn } from './cn';
 
+/** 16 px au doigt : en dessous, Safari zoome sur le champ et décale la page. */
 const CONTROL =
-  'border-control bg-surface text-ink rounded-control h-10 w-full border px-3 text-base sm:text-sm placeholder:text-muted aria-invalid:border-danger';
+  'border-control bg-surface text-ink rounded-control h-10 w-full min-w-0 border px-3 text-base sm:text-sm pointer-coarse:min-h-11 pointer-coarse:text-base placeholder:text-muted aria-invalid:border-danger';
 
 interface FieldProps {
   label: string;
@@ -94,7 +95,11 @@ export function SelectField({
   const id = useId();
   return (
     <Field label={label} hint={hint} error={error} id={id}>
-      <select className={cn(CONTROL, className)} {...described(id, { hint, error })} {...props}>
+      <select
+        className={cn(CONTROL, 'select-control pr-9', className)}
+        {...described(id, { hint, error })}
+        {...props}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -111,7 +116,10 @@ export function SearchField({
 }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <div className="relative w-full">
-      <Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted" aria-hidden />
+      <Search
+        className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted"
+        aria-hidden
+      />
       <input
         type="search"
         aria-label={label}
@@ -158,7 +166,7 @@ export function Switch({
   );
 }
 
-/** Choix exclusif parmi quelques options courtes. */
+/** Choix exclusif parmi quelques options courtes. Elles passent à la ligne : aucune ne se cache hors de l'écran. */
 export function SegmentedControl<T extends string>({
   label,
   value,
@@ -174,11 +182,11 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{label}</legend>
-      <div className="flex max-w-full flex-wrap gap-x-5">
+      <div className="flex max-w-full flex-wrap gap-x-4 sm:gap-x-5">
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative flex h-10 cursor-pointer items-center border-b-2 border-transparent text-sm whitespace-nowrap text-muted hover:text-ink has-checked:border-forest has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-forest"
+            className="relative flex h-10 shrink-0 cursor-pointer items-center border-b-2 border-transparent text-sm whitespace-nowrap text-muted hover:text-ink has-checked:border-forest has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-forest pointer-coarse:min-h-11"
           >
             <input
               type="radio"
@@ -218,7 +226,7 @@ export function RatingField({
         {[1, 2, 3, 4, 5].map((step) => (
           <label
             key={step}
-            className="relative flex h-10 cursor-pointer items-center justify-center rounded-control border border-control text-sm hover:bg-canvas has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest"
+            className="relative flex h-10 cursor-pointer items-center justify-center rounded-control border border-control text-sm hover:bg-canvas has-checked:border-forest has-checked:bg-forest has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest pointer-coarse:min-h-11"
           >
             <input
               type="radio"

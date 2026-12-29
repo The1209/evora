@@ -76,7 +76,7 @@ export function CatalogView() {
         {results.length} {results.length > 1 ? 'intégrations' : 'intégration'}
       </p>
       {results.length ? (
-        <ul className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+        <ul className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           {results.map((connector) => (
             <li key={connector.id} className="flex flex-col border-t border-line pt-5">
               <div className="flex items-start gap-3">
@@ -90,8 +90,8 @@ export function CatalogView() {
                 </Badge>
               </div>
               <p className="mt-3 text-sm">{connector.description}</p>
-              <p className="mt-1 mb-4 text-sm text-muted">{connector.data.join(', ')}</p>
-              <div className="mt-auto flex flex-wrap gap-2">
+              <p className="mt-1 text-sm text-muted @max-md:hidden">{connector.data.join(', ')}</p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-4">
                 {connector.connection && (
                   <Link
                     href={`/sources/${connector.connection.source}`}
@@ -132,7 +132,11 @@ export function CatalogView() {
         </Card>
       )}
       {results.length < found.length && (
-        <Button variant="secondary" className="w-full" onClick={() => setShowsPlanned(true)}>
+        <Button
+          variant="secondary"
+          className="h-auto min-h-10 w-full py-2 whitespace-normal"
+          onClick={() => setShowsPlanned(true)}
+        >
           Voir aussi les {found.length - results.length} services prévus ou indisponibles
         </Button>
       )}

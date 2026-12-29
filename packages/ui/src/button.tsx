@@ -20,7 +20,11 @@ export function buttonClass(
 ) {
   return cn(
     'inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-    size === 'icon' ? 'size-10' : size === 'sm' ? 'h-9 px-3 text-sm' : 'h-10 px-4 text-sm',
+    size === 'icon'
+      ? 'size-10 pointer-coarse:size-11'
+      : size === 'sm'
+        ? 'h-9 px-3 text-sm pointer-coarse:min-h-11'
+        : 'h-10 px-4 text-sm pointer-coarse:min-h-11',
     VARIANTS[variant],
     extra,
   );

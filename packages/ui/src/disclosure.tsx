@@ -42,10 +42,10 @@ export function MoreDetails({ title, children }: { title: string; children: Reac
   const [hasOpened, setHasOpened] = useState(false);
   return (
     <details
-      className="group mt-4 border-t border-line pt-3"
+      className="group mt-3 border-t border-line pt-1 sm:mt-4 sm:pt-3"
       onToggle={(event) => event.currentTarget.open && setHasOpened(true)}
     >
-      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm text-forest [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm text-forest pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
           className="size-4 shrink-0 transition-transform group-open:rotate-180"

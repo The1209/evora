@@ -24,9 +24,9 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { ActivityRow, ZoneBar } from '@/components/activity-parts';
-import { MetricCard } from '@/components/metric-chart';
 import { PageHeader } from '@/components/page-header';
 import { PeriodPicker, usePeriod } from '@/components/period-picker';
+import { Trends } from '@/components/trends';
 import { useHealth } from '@/data/provider';
 import { formatDay, formatMinutes, formatNumber, SPORT_LABELS } from '@/lib/format';
 
@@ -203,24 +203,26 @@ export function ActivitiesView() {
           </EmptyState>
         )}
       </Card>
-      <Disclosure title="Tendances" description="Temps de sport, charge et zones cardiaques">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
-          <MetricCard metric="trainingMinutes" from={period.from} to={period.to} />
-          <MetricCard metric="trainingLoad" from={period.from} to={period.to} />
-          <Card>
-            <CardHeader title="Zones cardiaques" description="Temps cumulé" />
-            {zones.some(Boolean) ? (
-              <ZoneBar zones={zones} />
-            ) : (
-              <p className="text-sm text-muted">Aucune mesure sur cette période.</p>
-            )}
-          </Card>
-          <Card>
-            <CardHeader title="VO₂ max estimée" description="Dernière valeur de votre montre" />
-            <Metric value={vo2 ? formatNumber(vo2.vo2Max!, 1) : null} />
-          </Card>
-        </div>
-      </Disclosure>
+      <Trends
+        period={period}
+        metrics={['trainingMinutes', 'trainingLoad', 'distance', 'steps', 'energySpent']}
+        unsmoothed={['trainingMinutes', 'trainingLoad', 'distance', 'steps', 'energySpent']}
+        description="Toutes disciplines confondues"
+        hasPicker={false}
+      >
+        <Card>
+          <CardHeader title="Zones cardiaques" description="Temps cumulé" />
+          {zones.some(Boolean) ? (
+            <ZoneBar zones={zones} />
+          ) : (
+            <p className="text-sm text-muted">Aucune mesure sur cette période.</p>
+          )}
+        </Card>
+        <Card>
+          <CardHeader title="VO₂ max estimée" description="Dernière valeur de votre montre" />
+          <Metric value={vo2 ? formatNumber(vo2.vo2Max!, 1) : null} />
+        </Card>
+      </Trends>
       <Disclosure
         title="Records et calendrier"
         description="Vos meilleures séances et l’année écoulée"

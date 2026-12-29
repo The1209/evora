@@ -142,7 +142,7 @@ function CardForm({ onDone }: { onDone: () => void }) {
         options={DOMAINS.map((value) => ({ value, label: value }))}
       />
       <TextField label="Source (facultatif)" name="source" maxLength={500} />
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Ajouter la fiche</Button>
       </div>
     </form>

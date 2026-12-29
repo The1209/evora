@@ -2,9 +2,20 @@ import type { ReactNode } from 'react';
 import { cn } from './cn';
 
 /** Une section, séparée de la précédente par un simple filet. */
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+export function Card({
+  id,
+  className,
+  children,
+}: {
+  /** Pour y mener par un lien. */
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className={cn('min-w-0 border-t border-line pt-5', className)}>{children}</section>
+    <section id={id} className={cn('min-w-0 border-t border-line pt-4 sm:pt-5', className)}>
+      {children}
+    </section>
   );
 }
 
@@ -18,12 +29,13 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="mb-3 flex items-start justify-between gap-3 sm:mb-4">
       <div className="min-w-0">
         <h2 className="text-lg font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
-      {action}
+      {/* Une zone de 44 px au doigt, sans écarter le titre du contenu. */}
+      {action && <div className="shrink-0 pointer-coarse:-my-2">{action}</div>}
     </div>
   );
 }

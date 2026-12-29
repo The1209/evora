@@ -11,7 +11,7 @@ import { Sidebar } from './sidebar';
 function LoadingScreen() {
   return (
     <div className="flex min-h-dvh">
-      <div className="hidden w-56 shrink-0 border-r border-line lg:block" />
+      <div className="hidden w-52 shrink-0 border-r border-line md:block lg:w-56" />
       <div className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-8" role="status">
         <span className="sr-only">Chargement de vos données</span>
         <Skeleton className="h-44" />
@@ -28,7 +28,7 @@ function LoadingScreen() {
 function Frame({ children }: { children: ReactNode }) {
   const { hasSaveFailed } = useHealth();
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <a
         href="#contenu"
         className="sr-only z-50 rounded-control bg-forest px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -37,14 +37,20 @@ function Frame({ children }: { children: ReactNode }) {
       </a>
       <Sidebar />
       <div className="min-w-0 flex-1">
-        <main id="contenu" className="mx-auto max-w-5xl space-y-9 px-4 pt-7 pb-28 sm:px-8 lg:pb-16">
-          {hasSaveFailed && (
-            <Notice tone="danger" title="Vos dernières saisies ne sont pas enregistrées">
-              Le service ne répond pas. Gardez cette page ouverte : un nouvel essai a lieu toutes
-              les cinq secondes.
-            </Notice>
-          )}
-          {children}
+        <main
+          id="contenu"
+          className="mx-auto max-w-5xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-7 md:pb-16 lg:px-8"
+        >
+          {/* Les colonnes des pages dépendent de cette largeur (`@2xl`, `@4xl`), pas de celle de l'écran. */}
+          <div className="@container space-y-6 md:space-y-9">
+            {hasSaveFailed && (
+              <Notice tone="danger" title="Vos dernières saisies ne sont pas enregistrées">
+                Le service ne répond pas. Gardez cette page ouverte : un nouvel essai a lieu toutes
+                les cinq secondes.
+              </Notice>
+            )}
+            {children}
+          </div>
         </main>
       </div>
       <MobileNav />

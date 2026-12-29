@@ -9,6 +9,26 @@ test('naviguer entre les rubriques', async ({ page, isMobile }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Sommeil' })).toBeVisible();
 });
 
+test('lire ses courbes sur le tableau de bord', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Mes données' })).toBeVisible();
+  for (const label of ['Durée du sommeil', 'Récupération', 'Pas', 'Poids', 'Apport calorique']) {
+    await expect(page.getByRole('img', { name: new RegExp(`^${label}, du`) })).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: 'Mon ressenti' })).toHaveCount(0);
+  await page.getByText('7 j', { exact: true }).click();
+  await expect(page.getByRole('img', { name: /^Poids, du 22 déc/ })).toBeVisible();
+});
+
+test('noter son ressenti fait apparaître sa courbe', async ({ page }) => {
+  await page.goto('/journal');
+  const chart = page.getByRole('heading', { name: 'Mon ressenti sur 30 jours' });
+  await expect(page.getByRole('heading', { name: 'Mon ressenti' })).toBeVisible();
+  await expect(chart).toHaveCount(0);
+  await page.getByRole('group', { name: 'Humeur' }).getByText('4', { exact: true }).click();
+  await expect(chart).toBeVisible();
+});
+
 test('changer de jour sur la page de forme', async ({ page }) => {
   await page.goto('/forme');
   await page.getByRole('button', { name: 'Jour précédent' }).click();
@@ -62,6 +82,18 @@ test('consulter les bilans', async ({ page }) => {
   await page.getByRole('radio', { name: 'Questions' }).check({ force: true });
   await page.getByRole('button', { name: /masse musculaire/ }).click();
   await expect(page.getByText(/Sources : RENPHO/)).toBeVisible();
+});
+
+test('lire le récapitulatif du mois', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Récapitulatif de décembre 2026' })).toBeVisible();
+  await page.getByRole('link', { name: 'Tout lire' }).click();
+  await expect(page).toHaveURL('/bilan?vue=mois');
+  await expect(page.getByText('Le mois n’est pas terminé')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pour le mois prochain' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mois précédent' }).click();
+  await expect(page.getByRole('heading', { name: 'Récapitulatif de novembre 2026' })).toBeVisible();
+  await expect(page.getByText('Le mois n’est pas terminé')).toHaveCount(0);
 });
 
 test('lire un graphique sous forme de tableau', async ({ page }) => {

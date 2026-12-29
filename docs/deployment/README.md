@@ -1,7 +1,43 @@
 # Déploiement
 
-Aucun environnement distant n'existe. Les workflows de déploiement ne sont volontairement pas créés :
-ils arriveront en v0.6.0, quand un VPS sera disponible pour les tester.
+Un environnement de test tourne sur un VPS, à l'adresse `evora.groupe-rouable.com`. Le déploiement y est
+manuel : aucun workflow automatique n'existe encore, et il n'y a pas de production.
+
+## Environnement de test
+
+Le serveur héberge d'autres sites derrière Apache. EVORA y est isolé : dossier `~/evora`, projet Docker
+`evora`, base et clés propres, port `127.0.0.1:3100`. Rien n'est publié en dehors d'Apache.
+
+Le fichier `~/evora/.env`, créé sur le serveur (droits `600`), n'est jamais copié ni versionné :
+`COMPOSE_PROJECT_NAME`, `WEB_PORT`, `DB_PORT`, `POSTGRES_PASSWORD`, `SECRETS_KEY`, `WEB_ORIGIN`,
+`COOKIE_SECURE=true`, `AI_URL` vide (assistant désactivé).
+
+Mettre à jour, depuis le dépôt (`VPS` désigne l'accès SSH), en gardant d'abord une copie de la base. Les
+copies vont dans `~/evora-backups`, sur le même serveur : elles ne remplacent pas une vraie sauvegarde.
+
+```bash
+ssh "$VPS" 'umask 077; mkdir -p ~/evora-backups; cd ~/evora && sudo docker compose exec -T db pg_dump -U health -Fc health > ~/evora-backups/$(date +%Y%m%d-%H%M).dump'
+git archive HEAD | ssh "$VPS" 'tar -x -C ~/evora && cd ~/evora && sudo docker compose up -d --build --wait web'
+```
+
+Un fichier supprimé du dépôt reste sur le serveur : le retirer à la main si nécessaire.
+
+Première mise en ligne, une fois l'enregistrement DNS `A` créé :
+
+```bash
+sudo mkdir -p /var/www/evora-acme
+sudo cp ~/evora/infrastructure/apache/evora-http.conf /etc/apache2/sites-available/
+sudo a2ensite evora-http && sudo apache2ctl configtest && sudo systemctl reload apache2
+sudo certbot certonly --webroot -w /var/www/evora-acme -d evora.groupe-rouable.com \
+  --deploy-hook 'systemctl reload apache2'
+sudo cp ~/evora/infrastructure/apache/evora-https.conf /etc/apache2/sites-available/
+sudo a2ensite evora-https && sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+Retirer le site sans toucher aux données : `a2dissite evora-https evora-http`, recharger Apache, puis
+`docker compose down` (sans `--volumes`).
+
+Limites : inscription ouverte à toute personne connaissant l'adresse, et aucune sauvegarde de la base.
 
 ## Image de production en local
 

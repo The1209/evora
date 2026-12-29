@@ -50,7 +50,7 @@ export function MetricChart({
   aggregation?: Aggregation;
 }) {
   const { health, format } = useHealth();
-  const { label, quantity, aggregation: method } = METRICS[metric];
+  const { label, quantity, aggregation: method, isCumulative } = METRICS[metric];
   const all = comparableSeries(health, metric);
   const points = aggregate(inRange(all, from, to), aggregation, method);
   const showsAverage = isSmoothed && aggregation === 'day';
@@ -68,7 +68,7 @@ export function MetricChart({
         { key: 'value', label: 'Mesure', color: '#a8c3a5', type: 'dots' },
         { key: 'average', label: 'Moyenne sur 7 jours', color, type: 'line' },
       ]
-    : [{ key: 'value', label, color, type: method === 'sum' ? 'bar' : 'line' }];
+    : [{ key: 'value', label, color, type: isCumulative ? 'bar' : 'line' }];
   return (
     <TimeChart
       description={`${label}, du ${formatDay.medium(from)} au ${formatDay.medium(to)}`}

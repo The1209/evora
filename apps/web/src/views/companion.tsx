@@ -53,7 +53,7 @@ export function CompanionView() {
         description="Il questionne et contredit, sans décider à votre place."
       />
       <AssistantUnavailable state={state} />
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card>
           <CardHeader title="Commencer un échange" />
           <EntryForm

@@ -187,7 +187,7 @@ function Indicators() {
               }))}
             />
             <TextField label="Valeur" name="value" inputMode="decimal" error={error} />
-            <div className="flex justify-end">
+            <div className="flex justify-end max-sm:*:flex-1">
               <Button type="submit">Enregistrer</Button>
             </div>
           </form>

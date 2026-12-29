@@ -49,7 +49,7 @@ function AccountForm({
     <form method="post" onSubmit={submit} className="space-y-5" noValidate>
       <div role="alert">{message && <Notice tone="danger" title={message} />}</div>
       {children((field) => error?.fields.includes(field) ?? false)}
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 max-sm:*:flex-1">
         <Button variant="secondary" onClick={onCancel}>
           Annuler
         </Button>

@@ -13,6 +13,7 @@ import {
   RatingField,
 } from '@health/ui';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
+import { FeelingChart } from '@/components/feeling-chart';
 import { PageHeader } from '@/components/page-header';
 import { usePeriod } from '@/components/period-picker';
 import { Trends } from '@/components/trends';
@@ -64,7 +65,7 @@ export function RecoveryView() {
         <DaySwitcher date={date} onChange={setDate} />
       </PageHeader>
 
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
         <Card>
           <CardHeader
             title="Récupération estimée"
@@ -139,11 +140,14 @@ export function RecoveryView() {
         </Card>
       </div>
 
+      <Trends period={period} metrics={['recovery', 'hrv', 'restingHeartRate', 'stress']} />
+      <FeelingChart />
+
       <Disclosure
         title="Mesures et méthode"
         description="Stress, charge du jour et calcul de l’estimation"
       >
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
           <Card>
             <CardHeader
               title="Mesures du jour"
@@ -188,11 +192,6 @@ export function RecoveryView() {
           </Card>
         </div>
       </Disclosure>
-      <Trends
-        period={period}
-        metrics={['recovery', 'hrv', 'restingHeartRate', 'stress']}
-        description="Récupération, variabilité, fréquence au repos et stress"
-      />
     </>
   );
 }

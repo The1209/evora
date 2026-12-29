@@ -7,6 +7,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Configuration et procédure de déploiement sur un VPS de test, derrière Apache en HTTPS.
 - Synchronisation toutes les heures pour toutes les sources, RENPHO compris ; une page restée ouverte affiche
   les nouvelles mesures.
 - Récapitulatif rédigé par l'IA à l'ouverture de l'accueil : la nuit le matin, puis le sport, les repas et la
@@ -25,6 +26,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 - Import de fichiers : archives Garmin, Apple Santé et Strava, FIT, GPX, TCX, pesées en CSV.
 - Mesures, saisies et réglages enregistrés dans le compte ; suppression source par source.
 - Saisie manuelle des pesées, résultats d'analyses, tensions et boissons alcoolisées.
+- Récapitulatif de fin de mois : ce qui a bien été, moins bien été et trois pistes au plus pour le mois suivant,
+  annoncé sur le tableau de bord et dans les notifications.
 - Interface navigable : tableau de bord, bilans, sport, sommeil, récupération,
   nutrition, composition corporelle, santé, évolutions, objectifs, sources, notifications, paramètres.
 - Comptes : inscription, connexion, déconnexion, changement de mot de passe, suppression.
@@ -34,6 +37,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Modifié
 
+- Tableau de bord complet : sommeil, récupération, cœur, activité, poids et nutrition, chacun avec sa courbe et une
+  période au choix. La saisie du ressenti reste dans le Journal.
+- Courbes visibles sans rien déplier dans toutes les rubriques de santé, et ajoutées à Ma forme, au coach, aux bilans,
+  au Journal (ressenti) et aux objectifs.
+- Affichage sur téléphone et tablette : titres sur toute la largeur, boutons plus grands, onglets tous visibles,
+  date encadrée par ses flèches, menu « Plus » en deux colonnes, photos plus basses, sommaire des paramètres ; menu latéral dès 768 px.
 - Interface plus sobre : sections séparées par un trait, sans carte ni pastille, menu en texte, photos sans
   voile, police du système. Le nom de l'application n'est plus affiché dans les pages.
 - L'application s'appelle EVORA et prend son logo.

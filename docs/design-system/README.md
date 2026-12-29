@@ -7,8 +7,9 @@ Code : `packages/ui`. Tokens : `packages/ui/src/theme.css`.
 
 ## Principes
 
-- **L'essentiel d'abord** : une réponse, quatre chiffres au plus, puis le détail dans des sections
-  repliées (`Disclosure`, `MoreDetails`). Une mesure n'apparaît qu'une fois par page.
+- **La valeur, puis sa courbe** : chaque mesure importante montre son chiffre, l'écart à l'habitude et son
+  évolution (`MetricTrend`), sans rien à déplier. Les tableaux et la méthode restent dans des sections
+  repliées (`Disclosure`, `MoreDetails`). Un indicateur jamais mesuré est nommé, sans graphique vide.
 - La donnée est l'élément le plus visible. Le vert forêt signale l'action et l'état actif.
 - L'orange signale un point de vigilance, le rouge une erreur ou une action destructive. Jamais la
   couleur seule : toujours un mot ou une icône.
@@ -48,6 +49,15 @@ vigilance de `#D99A36` à `#80520D`, pour atteindre le contraste WCAG AA (4,5:1)
 L'import de fichiers et les menus contextuels seront ajoutés avec la première fonctionnalité qui les
 utilise.
 
+## Petits écrans
+
+- Sous 768 px : barre de navigation en bas, commandes d'en-tête et boutons d'envoi sur toute la largeur,
+  fenêtres calées en bas. À partir de 768 px : menu latéral.
+- Les colonnes d'une page dépendent de la largeur du contenu (`@md`, `@2xl`, `@4xl`), jamais de celle de
+  l'écran : le menu latéral en occupe une partie.
+- Au doigt (`pointer-coarse`) : commandes de 44 px, et champs en 16 px pour que Safari ne zoome pas.
+- Des onglets trop nombreux passent à la ligne : aucun ne se cache hors de l'écran.
+
 ## Graphiques
 
 - Une seule échelle verticale. Deux unités différentes : deux graphiques.
@@ -58,6 +68,7 @@ utilise.
 
 ## Accessibilité
 
-Cible WCAG 2.2 AA : focus visible, navigation au clavier, cibles d'au moins 36 px, animations réduites
+Cible WCAG 2.2 AA : focus visible, navigation au clavier, cibles d'au moins 36 px à la souris et
+40 px au doigt, animations réduites
 sur demande du système. Les pages principales passent axe dans les tests end-to-end ; cela ne remplace
 pas un audit avec lecteur d'écran, qui reste à faire.

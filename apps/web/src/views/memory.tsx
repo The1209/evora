@@ -100,7 +100,7 @@ export function MemoryView() {
           compte. Vos données de santé restent. Cette action est irréversible : pensez à exporter
           avant.
         </p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
           <Button variant="secondary" onClick={() => setIsDeleting(false)}>
             Annuler
           </Button>

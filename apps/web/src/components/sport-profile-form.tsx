@@ -143,7 +143,7 @@ export function SportProfileForm({
         defaultValue={initial?.notes}
         hint="Un match samedi, une piscine fermée le lundi…"
       />
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer mes sports</Button>
       </div>
     </form>

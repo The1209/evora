@@ -119,7 +119,7 @@ function LabForm({ onClose }: { onClose: () => void }) {
         />
         <TextField label="Laboratoire" name="laboratory" maxLength={80} />
       </div>
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>
@@ -167,7 +167,7 @@ function LabsTab() {
       ? current.referenceHigh
       : current.referenceLow;
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
       <Card>
         <CardHeader
           title="Derniers résultats"
@@ -325,7 +325,7 @@ function SymptomForm({ onClose }: { onClose: () => void }) {
         hint="Repas, effort, manque de sommeil…"
       />
       <TextArea label="Notes" name="notes" maxLength={1000} />
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>
@@ -369,7 +369,7 @@ function CareForm({ onClose }: { onClose: () => void }) {
       <TextField label="Intitulé" name="title" maxLength={80} error={error} />
       <TextField label="Date" name="date" type="date" defaultValue={health.today} />
       <TextArea label="Précisions" name="detail" maxLength={500} />
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>
@@ -516,7 +516,7 @@ function PressureForm({ onClose }: { onClose: () => void }) {
         <TextField label="Diastolique (mmHg)" name="diastolic" inputMode="numeric" />
       </div>
       {error && <Notice tone="danger">{error}</Notice>}
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Enregistrer</Button>
       </div>
     </form>

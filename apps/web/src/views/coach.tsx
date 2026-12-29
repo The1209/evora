@@ -1,5 +1,6 @@
 'use client';
 
+import { addDays } from '@health/analytics';
 import {
   describeSession,
   explainDay,
@@ -12,6 +13,7 @@ import {
 import { Badge, Button, Card, CardHeader, Dialog, Notice, useToast } from '@health/ui';
 import { useState } from 'react';
 import { AssistantUnavailable } from '@/components/assistant-chat';
+import { MetricTrend } from '@/components/metric-trend';
 import { PageHeader } from '@/components/page-header';
 import { SportProfileForm } from '@/components/sport-profile-form';
 import { useAssistant } from '@/components/use-journal';
@@ -48,7 +50,7 @@ function Plan({ profile }: { profile: SportProfile }) {
 
   return (
     <>
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-10 gap-y-8 @4xl:grid-cols-[360px_minmax(0,1fr)]">
         <div className="space-y-8">
           <Card>
             <CardHeader title="Votre forme aujourd’hui" />
@@ -137,6 +139,21 @@ function Plan({ profile }: { profile: SportProfile }) {
           </ol>
         </Card>
       </div>
+      <Card>
+        <CardHeader title="Charge et récupération" description="28 derniers jours" />
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
+          {(['trainingLoad', 'trainingMinutes', 'recovery', 'sleepDuration'] as const).map(
+            (metric) => (
+              <MetricTrend
+                key={metric}
+                metric={metric}
+                date={health.today}
+                from={addDays(health.today, -27)}
+              />
+            ),
+          )}
+        </div>
+      </Card>
       <Dialog title="Mes sports" isOpen={isEditing} onClose={() => setIsEditing(false)}>
         <SportProfileForm
           initial={profile}

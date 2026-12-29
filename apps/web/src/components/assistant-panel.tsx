@@ -14,8 +14,8 @@ export function AssistantPanel() {
   const { health, settings, format } = useHealth();
   const [asked, setAsked] = useState<string[]>([]);
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-8 lg:order-1" aria-live="polite">
+    <div className="grid gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-8 @4xl:order-1" aria-live="polite">
         {asked.length === 0 && (
           <Card>
             <p className="font-semibold">Choisissez une question</p>
@@ -87,7 +87,7 @@ export function AssistantPanel() {
           );
         })}
       </div>
-      <div className="order-first space-y-8 lg:order-2">
+      <div className="order-first space-y-8 @4xl:order-2">
         <Card>
           <h2 className="mb-3 font-semibold">Questions</h2>
           <div className="space-y-2">

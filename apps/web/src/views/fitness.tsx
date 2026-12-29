@@ -13,17 +13,17 @@ import {
   Metric,
   SegmentBar,
 } from '@health/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { ActivityRow } from '@/components/activity-parts';
+import { DaySwitcher } from '@/components/day-switcher';
 import { ConnectCard } from '@/components/connect-card';
 import { CustomizeDialog } from '@/components/customize-dialog';
 import { GoalSummary } from '@/components/goal-summary';
 import { MetricChart } from '@/components/metric-chart';
-import { MetricTile } from '@/components/metric-tile';
-import { HeaderActions } from '@/components/page-header';
+import { MetricTrend } from '@/components/metric-trend';
+import { PageTitle } from '@/components/page-header';
 import { PagePhoto } from '@/components/page-photo';
 import { WaterButtons } from '@/components/quick-add';
 import { useHealth } from '@/data/provider';
@@ -37,7 +37,10 @@ import { sleepSegments } from '@/lib/sleep';
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="shrink-0 text-sm text-forest hover:underline">
+    <Link
+      href={href}
+      className="flex shrink-0 items-center text-sm text-forest hover:underline pointer-coarse:min-h-11"
+    >
       {children}
     </Link>
   );
@@ -46,52 +49,13 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
 function DateNavigation({ date }: { date: DayKey }) {
   const { health } = useHealth();
   const router = useRouter();
-  const first = health.days[0]!.date;
-  const go = (day: DayKey) => {
-    if (day < first || day > health.today) return;
-    router.replace(day === health.today ? '/forme' : `/forme?date=${day}`, { scroll: false });
-  };
-  const arrow =
-    'rounded-control flex size-10 items-center justify-center hover:bg-canvas disabled:opacity-40';
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <button
-        type="button"
-        aria-label="Jour précédent"
-        disabled={date <= first}
-        onClick={() => go(addDays(date, -1))}
-        className={arrow}
-      >
-        <ChevronLeft className="size-5" aria-hidden />
-      </button>
-      <input
-        type="date"
-        aria-label="Date affichée"
-        value={date}
-        min={first}
-        max={health.today}
-        onChange={(event) => event.target.value && go(event.target.value)}
-        className="h-10 rounded-control border border-control px-3 text-base sm:text-sm"
-      />
-      <button
-        type="button"
-        aria-label="Jour suivant"
-        disabled={date >= health.today}
-        onClick={() => go(addDays(date, 1))}
-        className={arrow}
-      >
-        <ChevronRight className="size-5" aria-hidden />
-      </button>
-      {date !== health.today && (
-        <button
-          type="button"
-          onClick={() => go(health.today)}
-          className="h-10 rounded-control px-3 text-sm hover:bg-canvas"
-        >
-          Aujourd’hui
-        </button>
-      )}
-    </div>
+    <DaySwitcher
+      date={date}
+      onChange={(day) =>
+        router.replace(day === health.today ? '/forme' : `/forme?date=${day}`, { scroll: false })
+      }
+    />
   );
 }
 
@@ -290,7 +254,7 @@ function Widget({ id, date }: { id: WidgetId; date: DayKey }) {
             }
             action={<MoreLink href="/recuperation">Détail</MoreLink>}
           />
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 @2xl:grid-cols-2">
             <div>
               <h3 className="text-sm text-muted">Charge par jour</h3>
               <MetricChart metric="trainingLoad" from={addDays(date, -27)} to={date} height={170} />
@@ -363,15 +327,9 @@ export function FitnessView() {
   return (
     <>
       <header>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold">Ma forme</h1>
-            <p className="mt-1 text-muted">{formatDay.long(date)}</p>
-          </div>
-          <HeaderActions />
-        </div>
+        <PageTitle title="Ma forme" description={formatDay.long(date)} />
         <PagePhoto photo="recovery" />
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4 max-sm:*:w-full sm:mt-5">
           <div className="max-w-xl">
             <p className="text-lg font-semibold">{report.headline}</p>
             <p className="mt-1">{report.advice[0]}</p>
@@ -384,17 +342,17 @@ export function FitnessView() {
 
       <section
         aria-label="Indicateurs principaux"
-        className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4"
+        className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2"
       >
         {settings.keyMetrics.map((metric) => (
-          <MetricTile key={metric} metric={metric} date={date} />
+          <MetricTrend key={metric} metric={metric} date={date} from={addDays(date, -29)} />
         ))}
       </section>
 
       {visible.length ? (
-        <div className="grid grid-flow-row-dense gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-flow-row-dense gap-x-10 gap-y-8 @2xl:grid-cols-2 @4xl:grid-cols-3">
           {visible.map((widget) => (
-            <Card key={widget.id} className={cn(widget.isWide && 'md:col-span-2')}>
+            <Card key={widget.id} className={cn(widget.isWide && '@2xl:col-span-2')}>
               <Widget id={widget.id} date={date} />
             </Card>
           ))}

@@ -59,21 +59,23 @@ export function ProfileForm({
   };
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      <TextField
-        label="Date de naissance"
-        name="birthDate"
-        type="date"
-        max={today()}
-        defaultValue={initial?.birthDate}
-        error={errors.birthDate}
-      />
-      <TextField
-        label="Taille (cm)"
-        name="heightCm"
-        inputMode="decimal"
-        defaultValue={initial?.heightCm}
-        error={errors.heightCm}
-      />
+      <div className="grid grid-cols-2 gap-4">
+        <TextField
+          label="Date de naissance"
+          name="birthDate"
+          type="date"
+          max={today()}
+          defaultValue={initial?.birthDate}
+          error={errors.birthDate}
+        />
+        <TextField
+          label="Taille (cm)"
+          name="heightCm"
+          inputMode="decimal"
+          defaultValue={initial?.heightCm}
+          error={errors.heightCm}
+        />
+      </div>
       <SelectField
         label="Sexe pris en compte par la formule du métabolisme"
         name="sex"
@@ -93,7 +95,7 @@ export function ProfileForm({
         error={errors.maxHeartRate}
         hint="Laissez vide pour l’estimer d’après l’âge. Elle définit vos zones cardiaques."
       />
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">{submitLabel}</Button>
       </div>
     </form>

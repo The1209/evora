@@ -24,7 +24,7 @@ export function ConnectionList() {
         title="Synchronisation automatique"
         description="Saisissez vos identifiants une fois : les nouvelles mesures arrivent ensuite seules."
       />
-      <ul className="grid gap-x-8 md:grid-cols-2">
+      <ul className="grid gap-x-8 @2xl:grid-cols-2">
         {CONNECTIONS.map(({ source, name, data }) => (
           <li key={source} className="min-w-0 border-b border-line">
             <Link
@@ -34,7 +34,9 @@ export function ConnectionList() {
               <SourceMark id={source} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{name}</span>
-                <span className="block truncate text-sm text-muted">{data.join(', ')}</span>
+                <span className="hidden text-sm text-muted @md:line-clamp-2">
+                  {data.join(', ')}
+                </span>
               </span>
               {typeof state !== 'string' && (
                 <ConnectionBadge

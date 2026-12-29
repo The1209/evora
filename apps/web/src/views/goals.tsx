@@ -90,33 +90,33 @@ function GoalCard({ goal, format }: { goal: Goal; format: Formatter }) {
       </p>
       <ProgressBar value={status.progress} label={`Progression : ${goalTitle(goal)}`} />
       {projection && <p className="mt-3 text-sm">{projection}</p>}
-      <MoreDetails title="Voir l’évolution">
-        <div className="mb-4">
-          <TimeChart
-            description={`Historique de l’objectif ${goalTitle(goal)}`}
-            rows={status.history.map((point) => ({
-              label: rowLabel(point.date, aggregation),
-              tick:
-                aggregation === 'month'
-                  ? formatDay.monthShort(point.date)
-                  : formatDay.short(point.date),
-              values: { value: point.value },
-            }))}
-            series={[
-              {
-                key: 'value',
-                label: goalTitle(goal),
-                color: SERIES_COLORS[0],
-                type: goal.cadence === 'trend' || goal.cadence === 'daily' ? 'line' : 'bar',
-              },
-            ]}
-            format={(value) => format.text(quantity, value)}
-            formatTick={(value) => format.quantity(quantity, value).value}
-            tickUnit={tickUnit(quantity)}
-            reference={{ value: goal.target, label: 'Cible' }}
-            height={180}
-          />
-        </div>
+      <div className="mt-4">
+        <TimeChart
+          description={`Historique de l’objectif ${goalTitle(goal)}`}
+          rows={status.history.map((point) => ({
+            label: rowLabel(point.date, aggregation),
+            tick:
+              aggregation === 'month'
+                ? formatDay.monthShort(point.date)
+                : formatDay.short(point.date),
+            values: { value: point.value },
+          }))}
+          series={[
+            {
+              key: 'value',
+              label: goalTitle(goal),
+              color: SERIES_COLORS[0],
+              type: goal.cadence === 'trend' || goal.cadence === 'daily' ? 'line' : 'bar',
+            },
+          ]}
+          format={(value) => format.text(quantity, value)}
+          formatTick={(value) => format.quantity(quantity, value).value}
+          tickUnit={tickUnit(quantity)}
+          reference={{ value: goal.target, label: 'Cible' }}
+          height={180}
+        />
+      </div>
+      <MoreDetails title="Départ et échéance">
         <DataList
           items={[
             ...(goal.startValue === null
@@ -243,7 +243,7 @@ function GoalForm({ onClose }: { onClose: () => void }) {
         <TextField label="Échéance (facultative)" name="deadline" type="date" min={health.today} />
       )}
       {errors.warning && <Notice tone="caution">{errors.warning}</Notice>}
-      <div className="flex justify-end">
+      <div className="flex justify-end max-sm:*:flex-1">
         <Button type="submit">Créer l’objectif</Button>
       </div>
     </form>
@@ -259,7 +259,7 @@ export function GoalsView() {
         <Button onClick={() => setIsAdding(true)}>Nouvel objectif</Button>
       </PageHeader>
       {health.goals.length ? (
-        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2 @4xl:grid-cols-3">
           {health.goals.map((goal) => (
             <GoalCard key={goal.id} goal={goal} format={format} />
           ))}

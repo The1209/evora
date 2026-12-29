@@ -20,6 +20,7 @@ import { ActivityRow } from '@/components/activity-parts';
 import { AssistantPanel } from '@/components/assistant-panel';
 import { EvolutionReport } from '@/components/evolution-report';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
+import { MonthReviewTab } from '@/components/month-review';
 import { PageHeader } from '@/components/page-header';
 import { ReportView } from '@/components/report-view';
 import { useHealth } from '@/data/provider';
@@ -41,6 +42,7 @@ const TABS = [
   { value: 'matin', label: 'Matin' },
   { value: 'soir', label: 'Soir' },
   { value: 'sport', label: 'Après le sport' },
+  { value: 'mois', label: 'Mois' },
   { value: 'periodes', label: 'Périodes' },
   { value: 'evolution', label: 'Mon évolution' },
   { value: 'relations', label: 'Relations' },
@@ -81,7 +83,7 @@ function MorningTab() {
 function SportTab() {
   const { health, format } = useHealth();
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-8 @2xl:grid-cols-2">
       {health.activities.slice(0, 6).map((activity) => {
         const report = activityReport(health, activity, format);
         return (
@@ -260,7 +262,7 @@ function RelationsTab() {
         Deux mesures peuvent varier ensemble à cause d’un troisième facteur. Relations calculées sur
         un an, à partir de 30 jours communs.
       </Notice>
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <Card>
           <ul>
             {insights.map((item, index) => (
@@ -335,6 +337,7 @@ export function ReportsView() {
       {tab === 'matin' && <MorningTab />}
       {tab === 'soir' && <EveningTab />}
       {tab === 'sport' && <SportTab />}
+      {tab === 'mois' && <MonthReviewTab />}
       {tab === 'periodes' && <PeriodsTab />}
       {tab === 'evolution' && <EvolutionReport />}
       {tab === 'relations' && <RelationsTab />}

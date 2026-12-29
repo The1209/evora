@@ -12,7 +12,6 @@ import type {
   LabResult,
   MealEntry,
   MetricId,
-  Nutrients,
   Symptom,
 } from '@health/types';
 
@@ -102,7 +101,7 @@ export function mergeHealth(
   firstName: string | null,
 ): Health {
   const meals = [...dataset.meals, ...entries.meals];
-  const byDay = new Map<DayKey, Nutrients[]>();
+  const byDay = new Map<DayKey, Intake[]>();
   for (const meal of meals) byDay.set(meal.date, [...(byDay.get(meal.date) ?? []), meal.nutrients]);
   const water = new Map<DayKey, number>();
   for (const drink of entries.water) water.set(drink.date, (water.get(drink.date) ?? 0) + drink.ml);

@@ -127,6 +127,10 @@ describe('énergie', () => {
       50,
     );
     expect(sumNutrients([oats, oats]).kcal).toBe(370);
+    expect(sumNutrients([oats, { ...oats, fiber: null }])).toMatchObject({
+      kcal: 370,
+      fiber: null,
+    });
     expect(() => scaleNutrients(oats, -1)).toThrow(RangeError);
   });
 });

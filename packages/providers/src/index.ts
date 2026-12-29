@@ -11,6 +11,7 @@ import { withings } from './withings';
 
 export * from './client';
 export * from './oauth';
+export * from './open-food-facts';
 export * from './provider';
 
 export const PROVIDERS: Record<SyncedSource, Provider> = {

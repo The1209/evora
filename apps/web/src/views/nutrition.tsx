@@ -1,7 +1,7 @@
 'use client';
 
 import { energyBalance, scaleNutrients, sumNutrients } from '@health/analytics';
-import type { Food, MealEntry, MealSlot } from '@health/types';
+import type { MealEntry, MealSlot, Product } from '@health/types';
 import {
   Button,
   Card,
@@ -18,12 +18,13 @@ import {
   useToast,
 } from '@health/ui';
 import { Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { DaySwitcher, useDay } from '@/components/day-switcher';
 import { PageHeader } from '@/components/page-header';
 import { usePeriod } from '@/components/period-picker';
 import { AlcoholButtons, WaterButtons } from '@/components/quick-add';
 import { Trends } from '@/components/trends';
+import { searchProducts } from '@/data/products';
 import { updateEntries, useHealth } from '@/data/provider';
 import { createId } from '@/data/user-store';
 import { valueOn } from '@/features/metrics';
@@ -57,14 +58,32 @@ function AddMeal({
   const { health } = useHealth();
   const toast = useToast();
   const [query, setQuery] = useState('');
-  const [food, setFood] = useState<Food | null>(null);
+  const [food, setFood] = useState<Product | null>(null);
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const latest = useRef('');
   const [isManual, setIsManual] = useState(false);
   const [grams, setGrams] = useState('');
   const [slot, setSlot] = useState<MealSlot>(initialSlot);
   const [error, setError] = useState<string>();
-  const results = health.foods.filter((item) =>
+  const common = health.foods.filter((item) =>
     searchable(item.name).includes(searchable(query.trim())),
   );
+  const results: Product[] = [...common, ...(products ?? [])];
+
+  const search = async () => {
+    const text = query.trim();
+    latest.current = text;
+    setIsSearching(true);
+    setSearchError(null);
+    const answer = await searchProducts(text);
+    // Le texte a changé pendant la recherche : cette réponse ne le concerne plus.
+    if (latest.current !== text) return;
+    setIsSearching(false);
+    setProducts(answer.products);
+    setSearchError(answer.error);
+  };
 
   const save = (entry: Omit<MealEntry, 'id' | 'date' | 'slot' | 'source'>) => {
     updateEntries((current) => ({
@@ -102,7 +121,7 @@ function AddMeal({
       foodId: 'custom',
       name,
       grams: 0,
-      nutrients: { kcal, protein, carbs, fat, fiber: 0, sugar: 0 },
+      nutrients: { kcal, protein, carbs, fat, fiber: null, sugar: null },
     });
   };
 
@@ -121,7 +140,13 @@ function AddMeal({
         <SearchField
           label="Rechercher un aliment"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            latest.current = '';
+            setProducts(null);
+            setIsSearching(false);
+            setSearchError(null);
+          }}
         />
         <ul className="max-h-72 divide-y divide-line overflow-y-auto">
           {results.map((item) => (
@@ -131,26 +156,48 @@ function AddMeal({
                 className="flex w-full items-baseline justify-between gap-3 px-2 py-3 text-left text-sm hover:bg-canvas"
                 onClick={() => {
                   setFood(item);
-                  setGrams(String(item.portionGrams));
+                  setGrams(item.portionGrams === null ? '' : String(item.portionGrams));
                 }}
               >
                 <span className="font-semibold">{item.name}</span>
-                <span className="text-muted">{item.per100g.kcal} kcal / 100 g</span>
+                <span className="shrink-0 text-muted">
+                  {formatNumber(item.per100g.kcal)} kcal / 100 g
+                </span>
               </button>
             </li>
           ))}
           {results.length === 0 && (
             <li className="py-6 text-center text-sm text-muted">
-              Aucun aliment trouvé dans la liste.
+              {products
+                ? 'Aucun produit trouvé avec ses valeurs nutritionnelles.'
+                : 'Aucun aliment courant ne correspond.'}
             </li>
           )}
         </ul>
+        {searchError && (
+          <p role="alert" className="text-sm text-danger-ink">
+            {searchError}
+          </p>
+        )}
+        {query.trim().length >= 2 && !products && (
+          <Button className="w-full" disabled={isSearching} onClick={() => void search()}>
+            {isSearching ? 'Recherche…' : 'Chercher dans Open Food Facts'}
+          </Button>
+        )}
         <Button variant="secondary" className="w-full" onClick={() => setIsManual(true)}>
           Saisir les valeurs à la main
         </Button>
         <p className="text-xs text-muted">
-          {health.foods.length} aliments courants, valeurs moyennes indicatives. Open Food Facts,
-          codes-barres et photos arriveront plus tard.
+          Écrivez un nom de produit ou les chiffres d’un code-barres. Les produits viennent d’
+          <a
+            href="https://fr.openfoodfacts.org"
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            Open Food Facts
+          </a>{' '}
+          (licence ODbL), une base remplie par des bénévoles : comparez avec l’étiquette.
         </p>
       </div>
     );
@@ -169,7 +216,11 @@ function AddMeal({
             inputMode="decimal"
             value={grams}
             error={error}
-            hint={`Portion courante : ${food.portionGrams} g`}
+            hint={
+              food.portionGrams === null
+                ? 'Portion non indiquée.'
+                : `Portion courante : ${formatNumber(food.portionGrams)} g`
+            }
             onChange={(event) => {
               setGrams(event.target.value);
               setError(undefined);
@@ -178,9 +229,18 @@ function AddMeal({
           {preview && (
             <p className="text-sm">
               Soit environ{' '}
-              <strong className="font-semibold">{formatNumber(preview.kcal)} kcal</strong>,{' '}
-              {formatNumber(preview.protein)} g de protéines, {formatNumber(preview.carbs)} g de
-              glucides et {formatNumber(preview.fat)} g de lipides.
+              <strong className="font-semibold">{formatNumber(preview.kcal)} kcal</strong>
+              {(
+                [
+                  ['protéines', preview.protein],
+                  ['glucides', preview.carbs],
+                  ['lipides', preview.fat],
+                ] as const
+              ).map(
+                ([label, value]) =>
+                  `, ${label} : ${value === null ? 'non indiqués' : `${formatNumber(value)} g`}`,
+              )}
+              .
             </p>
           )}
         </>
@@ -228,7 +288,9 @@ function MealCard({
         title={SLOTS[slot]}
         description={
           meals.length
-            ? `${formatNumber(total.kcal)} kcal, ${formatNumber(total.protein)} g de protéines`
+            ? total.protein === null
+              ? `${formatNumber(total.kcal)} kcal`
+              : `${formatNumber(total.kcal)} kcal, ${formatNumber(total.protein)} g de protéines`
             : 'Rien de saisi'
         }
         action={

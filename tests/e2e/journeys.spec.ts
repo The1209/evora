@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expect, test, waitForSave } from './fixtures';
 
@@ -61,6 +62,22 @@ test('ajouter puis supprimer un aliment, avec persistance', async ({ page }) => 
     .getByRole('button', { name: 'Supprimer : Œufs' })
     .click();
   await expect(page.getByText('143 kcal, 13 g de protéines')).toBeHidden();
+});
+
+test('chercher un produit dans Open Food Facts et l’ajouter', async ({ page }) => {
+  await page.goto('/nutrition');
+  await page.getByRole('button', { name: 'Ajouter : Dîner' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill('3000000000017');
+  await dialog.getByRole('button', { name: 'Chercher dans Open Food Facts' }).click();
+  await dialog.getByRole('button', { name: /Skyr nature, Marque de test/ }).click();
+  await expect(dialog.getByLabel(/Quantité/)).toHaveValue('150');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  const saved = waitForSave(page);
+  await dialog.getByRole('button', { name: 'Ajouter' }).click();
+  await saved;
+  await expect(page.getByText('86 kcal, 14 g de protéines')).toBeVisible();
 });
 
 test("ajouter de l'eau et annuler", async ({ page }) => {

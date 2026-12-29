@@ -34,6 +34,23 @@ Tous sont testés face à des services simulés d'après ces documentations, pas
   import que Virtuafood.
 - **MyFitnessPal** : nouvelles demandes d'accès fermées, selon des sources tierces concordantes
   ([Nirmitee](https://nirmitee.io/blog/myfitnesspal-api-integration-guide/)).
+- **Cronometer, Lifesum** : aucune API publique trouvée. Lifesum envoie calories et nutriments à Apple Santé
+  ([aide Lifesum](https://help.lifesum.com/en/article/eagtau/)).
+- **FatSecret** : API ouverte, mais ses [conditions](https://platform.fatsecret.com/terms) (1.5 et usages
+  interdits) limitent la conservation des valeurs à 24 heures et excluent les conseils de nutrition ou de
+  santé. Non développé pour cette raison.
+
+## Repas par API
+
+- **Google Health** : la donnée `nutrition-log`
+  ([documentation](https://developers.google.com/health/data-types/nutrition)) est lue et additionnée par
+  jour. L'application Google Health reçoit elle-même les repas d'autres applications par Apple Santé ou
+  Health Connect ([aide Google](https://support.google.com/googlehealth/answer/14236613)). C'est la voie
+  proposée pour Yazio, MyFitnessPal, Cronometer, Lifesum et Virtuafood ; elle n'a pas été essayée avec de
+  vrais comptes. L'autorisation demandée a changé : une connexion plus ancienne doit être refaite.
+- **Open Food Facts** : recherche par nom (`search.openfoodfacts.org`) ou par code-barres (API v2), sans compte.
+  Passe par notre serveur, qui n'envoie que le texte cherché, dix fois par minute au plus. Données sous licence
+  ODbL, avec mention à l'écran. Une valeur absente de la fiche reste absente.
 
 Apple HealthKit et Android Health Connect ne sont pas accessibles depuis une application web : une
 synchronisation automatique exigera une application mobile. L'import de l'archive d'export d'Apple

@@ -1,4 +1,4 @@
-import type { Nutrients, Profile } from '@health/types';
+import type { Intake, Profile } from '@health/types';
 import { isPresent } from './stats';
 
 /** Métabolisme de base estimé, équation de Mifflin-St Jeor (kcal/jour). */
@@ -20,27 +20,27 @@ export function energyBalance(intakeKcal: number | null, spentKcal: number | nul
   return isPresent(intakeKcal) && isPresent(spentKcal) ? intakeKcal - spentKcal : null;
 }
 
-export const EMPTY_NUTRIENTS: Nutrients = {
-  kcal: 0,
-  protein: 0,
-  carbs: 0,
-  fat: 0,
-  fiber: 0,
-  sugar: 0,
-};
+const NUTRIENT_KEYS = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugar'] as const;
 
-const NUTRIENT_KEYS = Object.keys(EMPTY_NUTRIENTS) as (keyof Nutrients)[];
-
-export function scaleNutrients(per100g: Nutrients, grams: number): Nutrients {
+export function scaleNutrients<T extends Intake>(per100g: T, grams: number): T {
   if (!Number.isFinite(grams) || grams < 0) throw new RangeError('Quantité invalide');
-  const result = { ...EMPTY_NUTRIENTS };
-  for (const key of NUTRIENT_KEYS) result[key] = (per100g[key] * grams) / 100;
+  const result = { ...per100g };
+  for (const key of NUTRIENT_KEYS) {
+    const value = per100g[key];
+    if (value !== null) Object.assign(result, { [key]: (value * grams) / 100 });
+  }
   return result;
 }
 
-export function sumNutrients(items: readonly Nutrients[]): Nutrients {
-  const result = { ...EMPTY_NUTRIENTS };
-  for (const item of items) for (const key of NUTRIENT_KEYS) result[key] += item[key];
+/** Un nutriment inconnu dans un seul aliment rend son total inconnu : une somme partielle tromperait. */
+export function sumNutrients(items: readonly Intake[]): Intake {
+  const result: Intake = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 };
+  for (const item of items) {
+    for (const key of NUTRIENT_KEYS) {
+      const [total, value] = [result[key], item[key]];
+      Object.assign(result, { [key]: total === null || value === null ? null : total + value });
+    }
+  }
   return result;
 }
 

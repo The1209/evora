@@ -38,7 +38,7 @@ testée. **Dépendance externe :** accords fournisseurs, voir
 
 ## 0.4.0 — Nutrition et santé
 
-Open Food Facts, scan de codes-barres, recettes, extraction de résultats biologiques avec validation
+Scan de codes-barres avec l'appareil photo, recettes, extraction de résultats biologiques avec validation
 obligatoire, symptômes, traitements.
 
 **Critères :** aucun résultat biologique enregistré sans validation ; document original conservé.

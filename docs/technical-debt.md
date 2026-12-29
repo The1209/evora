@@ -23,6 +23,8 @@
 - Connecteurs testés face à des services simulés seulement, jamais avec de vrais comptes.
 - Nutrition d'Apple Santé : total du jour, sans détail des repas ; jamais vérifiée sur un vrai export de
   Virtuafood ou de Yazio.
+- Repas de Google Health : total du jour, application d'origine inconnue, eau non lue ; jamais essayé avec un
+  vrai compte.
 - Connexion RENPHO non officielle, à retirer avant toute ouverture à d'autres utilisateurs.
 - WHOOP et Withings peuvent refuser une adresse de retour en `http://localhost`.
 - Tension Withings, température Oura et durée par zone des services ne sont pas lues.

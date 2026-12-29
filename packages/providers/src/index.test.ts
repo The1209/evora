@@ -8,6 +8,7 @@ import {
   authorizationUrl,
   createClient,
   exchangeCode,
+  findProducts,
   PROVIDERS,
   renewTokens,
   type ActivityDetail,
@@ -82,6 +83,7 @@ async function sync(id: SyncedSource, intercept?: (call: Call) => Response | und
     nights: of('night'),
     body: of('body'),
     sessions: of('activity'),
+    nutrition: of('nutrition'),
   };
 }
 
@@ -137,7 +139,11 @@ describe('lecture des services', () => {
   });
 
   it('Google Health : pesée avec masse grasse, sommeil sans la sieste, énergie de repos', async () => {
-    const { daily, nights, body, sessions, calls } = await sync('google-health');
+    const { daily, nights, body, sessions, nutrition, calls } = await sync('google-health');
+    // Un aliment sans fibres ni sucres indiqués : leur total du jour reste inconnu.
+    expect(nutrition).toEqual([
+      { date: DAY, app: '', kcal: 467, protein: 22, carbs: 63, fat: 12, fiber: null, sugar: null },
+    ]);
     expect(daily).toMatchObject([
       {
         date: DAY,
@@ -166,6 +172,28 @@ describe('lecture des services', () => {
     expect(filter.get('filter')).toBe(
       'weight.sample_time.civil_time >= "2026-12-15" AND weight.sample_time.civil_time < "2026-12-22"',
     );
+  });
+
+  it('Open Food Facts : écarte les fiches inutilisables et laisse absentes les valeurs absentes', async () => {
+    const { fetch, calls } = simulateProviders();
+    const expected = {
+      id: 'off-3000000000017',
+      name: 'Skyr nature, Marque de test',
+      per100g: { kcal: 57, protein: 9.5, carbs: 3.6, fat: 0.5, fiber: null, sugar: 3.6 },
+      portionGrams: 150,
+    };
+    expect(await findProducts(fetch, 'skyr (nature):*')).toEqual([expected]);
+    // Les opérateurs de recherche du service ne sont pas transmis.
+    expect(calls[0]!.url.searchParams.get('q')).toMatch(/^skyr\s+nature\s+$/);
+    expect(await findProducts(fetch, '3000 0000 00017')).toEqual([expected]);
+    expect(calls[1]!.url.pathname).toBe('/api/v2/product/3000000000017');
+    expect(await findProducts(fetch, '3999999999999')).toEqual([]);
+    const failing = (status: number) => () =>
+      Promise.resolve(new Response('<html></html>', { status }));
+    await expect(findProducts(failing(503), 'skyr')).rejects.toMatchObject({ code: 'unavailable' });
+    await expect(findProducts(failing(429), 'skyr')).rejects.toMatchObject({
+      code: 'rate_limited',
+    });
   });
 
   it('Strava : séance et tracé, sans énergie inventée', async () => {

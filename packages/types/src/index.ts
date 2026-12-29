@@ -143,10 +143,17 @@ export interface DailyNutrition extends Intake {
   source: SourceId;
 }
 
-/** Valeurs nutritionnelles pour 100 g. */
-export interface Food {
+/** Valeurs nutritionnelles pour 100 g. Une fiche de produit peut être incomplète. */
+export interface Product {
   id: string;
   name: string;
+  per100g: Intake;
+  /** `null` : portion non indiquée. */
+  portionGrams: number | null;
+}
+
+/** Aliment courant, entièrement renseigné. */
+export interface Food extends Product {
   per100g: Nutrients;
   portionGrams: number;
 }
@@ -158,7 +165,7 @@ export interface MealEntry {
   foodId: string;
   name: string;
   grams: number;
-  nutrients: Nutrients;
+  nutrients: Intake;
   source: SourceId;
 }
 

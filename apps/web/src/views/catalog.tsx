@@ -34,6 +34,9 @@ const TONES: Record<ConnectorAvailability, 'positive' | 'neutral' | 'caution' | 
   unavailable: 'danger',
 };
 
+const guideLabel = ({ guide, method }: ConnectorDefinition) =>
+  !guide ? 'Conditions d’accès' : method === 'open-api' ? 'Mode d’emploi' : 'Obtenir mon fichier';
+
 export function CatalogView() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ConnectorCategory | 'all'>('all');
@@ -104,10 +107,10 @@ export function CatalogView() {
                 <Button
                   variant={connector.guide && !connector.connection ? 'primary' : 'secondary'}
                   size="sm"
-                  aria-label={`${connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'} : ${connector.name}`}
+                  aria-label={`${guideLabel(connector)} : ${connector.name}`}
                   onClick={() => setSelected(connector)}
                 >
-                  {connector.guide ? 'Obtenir mon fichier' : 'Conditions d’accès'}
+                  {guideLabel(connector)}
                 </Button>
               </div>
             </li>

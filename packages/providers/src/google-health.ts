@@ -1,5 +1,6 @@
+import { sumNutrients } from '@health/analytics';
 import { instantKey, list, number, read, sportFromLabel, text, toInstant } from '@health/imports';
-import type { DayKey, SleepSegment, SleepStage } from '@health/types';
+import type { DayKey, Intake, SleepSegment, SleepStage } from '@health/types';
 import { send, type ProviderClient } from './client';
 import type { Provider, StepContext } from './provider';
 import { addNight, dayAfter, localDay, NO_MINUTES } from './records';
@@ -88,7 +89,7 @@ export const googleHealth: Provider = {
     kind: 'oauth',
     authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: 'https://oauth2.googleapis.com/token',
-    scope: ['activity_and_fitness', 'health_metrics_and_measurements', 'sleep']
+    scope: ['activity_and_fitness', 'health_metrics_and_measurements', 'nutrition', 'sleep']
       .map((name) => `${SCOPE}.${name}.readonly`)
       .join(' '),
     usesPkce: true,
@@ -238,6 +239,50 @@ export const googleHealth: Provider = {
             endAt,
             minutes: totals,
             segments: segments.length <= 500 ? segments : [],
+          });
+        }
+      },
+    },
+    {
+      id: 'nutrition',
+      label: 'Repas',
+      windowDays: 90,
+      async run({ client, collector, ...range }) {
+        const field = 'nutrition_log.interval.civil_start_time';
+        const days = new Map<DayKey, Intake>();
+        for (const point of await readPoints(client, 'nutrition-log', field, range)) {
+          const log = read(point, 'nutritionLog');
+          const startAt = toInstant(read(log, 'interval', 'startTime'));
+          const kcal = number(read(log, 'energy', 'kcal'));
+          if (!startAt || kcal === null) continue;
+          const offset = seconds(read(log, 'interval', 'startUtcOffset'));
+          const date =
+            toDay(read(log, 'interval', 'civilStartTime', 'date')) ?? localDay(startAt, offset);
+          const nutrient = (name: string) =>
+            number(
+              read(
+                list(read(log, 'nutrients')).find((item) => read(item, 'nutrient') === name),
+                'quantity',
+                'grams',
+              ),
+            );
+          const food: Intake = {
+            kcal,
+            protein: nutrient('PROTEIN'),
+            carbs: number(read(log, 'totalCarbohydrate', 'grams')) ?? nutrient('CARBOHYDRATES'),
+            fat: number(read(log, 'totalFat', 'grams')),
+            fiber: nutrient('DIETARY_FIBER'),
+            sugar: nutrient('SUGAR'),
+          };
+          const total = days.get(date);
+          days.set(date, total ? sumNutrients([total, food]) : food);
+        }
+        for (const [date, intake] of days) {
+          // Google ne dit pas quelle application a noté le repas.
+          collector.add(SOURCE, {
+            kind: 'nutrition',
+            key: date,
+            data: { date, app: '', ...intake },
           });
         }
       },

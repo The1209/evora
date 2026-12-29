@@ -168,6 +168,34 @@ const GOOGLE: Record<string, unknown> = {
       },
     ],
   },
+  'nutrition-log/dataPoints:reconcile': {
+    dataPoints: [
+      {
+        nutritionLog: {
+          interval: interval(at('07:00:00'), at('07:10:00')),
+          foodDisplayName: 'Flocons d’avoine',
+          energy: { kcal: 370 },
+          totalCarbohydrate: { grams: 59 },
+          totalFat: { grams: 7 },
+          nutrients: [
+            { nutrient: 'PROTEIN', quantity: { grams: 13 } },
+            { nutrient: 'DIETARY_FIBER', quantity: { grams: 10 } },
+          ],
+        },
+      },
+      {
+        // 23 h 30 UTC la veille : déjà ce jour-là à Paris.
+        nutritionLog: {
+          interval: interval(`${EARLIER}T23:30:00Z`, `${EARLIER}T23:40:00Z`),
+          foodDisplayName: 'Yaourt',
+          energy: { kcal: 97 },
+          totalCarbohydrate: { grams: 4 },
+          totalFat: { grams: 5 },
+          nutrients: [{ nutrient: 'PROTEIN', quantity: { grams: 9 } }],
+        },
+      },
+    ],
+  },
   'exercise/dataPoints:reconcile': {
     dataPoints: [
       {
@@ -489,6 +517,40 @@ function readData(call: Call): unknown {
   }
 }
 
+/** Fiches fictives, à la forme de celles d'Open Food Facts. */
+const FOOD_PRODUCT = {
+  code: '3000000000017',
+  product_name: 'Skyr nature',
+  brands: 'Marque de test, Autre',
+  serving_quantity: 150,
+  nutriments: {
+    'energy-kcal_100g': 57,
+    proteins_100g: 9.5,
+    carbohydrates_100g: 3.6,
+    fat_100g: 0.5,
+    sugars_100g: 3.6,
+  },
+};
+
+function readFoods({ pathname }: URL): unknown {
+  if (pathname === '/search') {
+    return {
+      hits: [
+        { ...FOOD_PRODUCT, brands: ['xx:Marque de test'] },
+        { code: '3000000000024', product_name: 'Sans valeurs', nutriments: {} },
+        {
+          code: '3000000000031',
+          product_name: 'Énergie impossible',
+          nutriments: { 'energy-kcal_100g': 9000 },
+        },
+      ],
+    };
+  }
+  return pathname.endsWith(`/${FOOD_PRODUCT.code}`)
+    ? { status: 1, product: FOOD_PRODUCT }
+    : { status: 0 };
+}
+
 const TOKEN_URLS = [
   'https://oauth2.googleapis.com/token',
   'https://www.strava.com/api/v3/oauth/token',
@@ -552,6 +614,7 @@ export function simulateProviders(
       const replaced = intercept?.(call);
       if (replaced) return replaced;
       const address = call.url.origin + call.url.pathname;
+      if (call.url.host.endsWith('.openfoodfacts.org')) return reply(readFoods(call.url));
       if (TOKEN_URLS.includes(address)) return issueToken(call);
       if (call.url.pathname.endsWith('/personal-api-key/token')) {
         if (call.headers.get('authorization') !== `ApiKey ${TEST_KEY}`) return reply('', 401);

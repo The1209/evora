@@ -15,7 +15,11 @@ describe('catalogue de connecteurs', () => {
     expect(withGuide.map((connector) => connector.id).sort()).toEqual([
       'apple-health',
       'apple-watch',
+      'cronometer',
       'garmin',
+      'lifesum',
+      'myfitnesspal',
+      'open-food-facts',
       'renpho',
       'sport-files',
       'strava',

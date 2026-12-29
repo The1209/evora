@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE);
   if (
     pathname.startsWith('/api/auth/') ||
-    /^\/api\/(data|connections|entries|assistant)(\/|$)/.test(pathname)
+    /^\/api\/(data|connections|entries|assistant|foods)(\/|$)/.test(pathname)
   ) {
     const api = process.env.API_URL ?? 'http://127.0.0.1:4000';
     return NextResponse.rewrite(

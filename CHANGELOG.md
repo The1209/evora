@@ -22,6 +22,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 - Synchronisation automatique par API officielle : Garmin, Google Health (Fitbit), Strava, WHOOP, Oura,
   Withings et Polar. Identifiants saisis dans l'interface et chiffrés en base.
 - Synchronisation RENPHO par accès non officiel, avec le compte RENPHO.
+- Repas synchronisés par l'API Google Health, qui reçoit ceux de MyFitnessPal, Yazio, Cronometer ou Lifesum.
+- Recherche d'un produit par nom ou code-barres dans Open Food Facts.
 - Virtuafood et Yazio : calories et macronutriments par jour, lus dans l'export Apple Santé.
 - Import de fichiers : archives Garmin, Apple Santé et Strava, FIT, GPX, TCX, pesées en CSV.
 - Mesures, saisies et réglages enregistrés dans le compte ; suppression source par source.

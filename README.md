@@ -10,7 +10,7 @@ sommeil et de nutrition, et des écrits personnels : journal, réflexions, déci
 WHOOP, Oura, Withings et Polar se synchronisent toutes les heures par leur API officielle, une fois vos
 identifiants saisis dans Sources de données. L'application lit aussi les exports de Garmin,
 d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Les
-apports notés dans une application comme Virtuafood ou Yazio arrivent avec l'export d'Apple Santé. Repas, boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
+apports notés dans une application comme Yazio ou MyFitnessPal arrivent par Google Health ou avec l'export d'Apple Santé. Les produits se cherchent dans Open Food Facts. Repas, boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
 
 Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
 encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports

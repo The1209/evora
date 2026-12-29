@@ -14,6 +14,7 @@ import { DataController } from './data/data.controller.js';
 import { DataService } from './data/data.service.js';
 import { EntriesController } from './entries/entries.controller.js';
 import { EntriesService } from './entries/entries.service.js';
+import { FoodsController } from './foods/foods.controller.js';
 import type { ApiConfig } from './config.js';
 import { API_CONFIG, PrismaService } from './prisma.service.js';
 
@@ -55,6 +56,7 @@ export class AppModule {
         ConnectionsController,
         DataController,
         EntriesController,
+        FoodsController,
         HealthController,
       ],
       providers: [

@@ -311,3 +311,59 @@ export interface HealthDataset {
   /** Période où l'absence de séance signifie « repos », et non « inconnu ». */
   trainingCoverage: { from: DayKey; to: DayKey } | null;
 }
+
+/** Mois civil, `AAAA-MM`. */
+export type MonthKey = string;
+
+export type ExpenseCategory =
+  | 'housing'
+  | 'groceries'
+  | 'transport'
+  | 'subscriptions'
+  | 'health'
+  | 'restaurants'
+  | 'leisure'
+  | 'other';
+
+/** Mouvement personnel saisi à la main. Montant en centimes, toujours positif : `kind` donne le sens. */
+export interface BudgetMovement {
+  id: string;
+  date: DayKey;
+  kind: 'income' | 'expense' | 'deposit' | 'withdrawal';
+  label: string;
+  amountCents: number;
+  /** Seulement pour une dépense. */
+  category: ExpenseCategory | null;
+  /** Épargne concernée ; `null` : épargne sans projet, ou autre mouvement. */
+  goalId: string | null;
+}
+
+/** Revenu ou dépense identique chaque mois. */
+export interface RecurringMovement {
+  id: string;
+  kind: 'income' | 'expense';
+  label: string;
+  amountCents: number;
+  category: ExpenseCategory | null;
+  from: MonthKey;
+  /** Dernier mois compris ; `null` : toujours en cours. */
+  until: MonthKey | null;
+}
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  /** Somme prévue chaque mois. */
+  monthlyCents: number;
+  /** `null` : épargne sans montant visé. */
+  targetCents: number | null;
+  /** Déjà de côté à la création. */
+  startCents: number;
+  deadline: MonthKey | null;
+}
+
+export interface Budget {
+  movements: BudgetMovement[];
+  recurring: RecurringMovement[];
+  savingsGoals: SavingsGoal[];
+}

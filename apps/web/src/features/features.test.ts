@@ -2,7 +2,7 @@ import { addDays, assembleDataset } from '@health/analytics';
 import { buildTestDataset } from '@health/test-data';
 import { describe, expect, it } from 'vitest';
 import { FOODS } from '@/data/foods';
-import { EMPTY_ENTRIES, mergeHealth, type UserEntries } from '@/data/health';
+import { budgetOf, EMPTY_ENTRIES, mergeHealth, type UserEntries } from '@/data/health';
 import { DEFAULT_SETTINGS } from '@/data/settings';
 import { createFormatter } from '@/lib/format';
 import { answerQuestion, QUESTIONS } from './assistant';
@@ -68,7 +68,7 @@ describe('compte sans aucune donnée', () => {
       expect(metricSeries(nothing, id).every((point) => point.value === null)).toBe(true);
       expect(metricSource(nothing, id)).not.toBe('');
     }
-    expect(buildNotifications(nothing, settings)).toEqual([]);
+    expect(buildNotifications(nothing, settings, budgetOf(EMPTY_ENTRIES))).toEqual([]);
     expect(
       findInsights(nothing, settings.analysis).some((i) => i.result.status === 'relation'),
     ).toBe(false);
@@ -250,16 +250,20 @@ describe('objectifs', () => {
 
 describe('notifications', () => {
   it('respecte les catégories choisies', () => {
-    const items = buildNotifications(health, {
-      ...settings,
-      notifications: { ...settings.notifications, activity: false },
-    });
+    const items = buildNotifications(
+      health,
+      {
+        ...settings,
+        notifications: { ...settings.notifications, activity: false },
+      },
+      budgetOf(EMPTY_ENTRIES),
+    );
     expect(items.length).toBeGreaterThan(0);
     expect(items.some((item) => item.kind === 'activity')).toBe(false);
   });
 
   it("n'expose aucune valeur de mesure", () => {
-    for (const item of buildNotifications(health, settings)) {
+    for (const item of buildNotifications(health, settings, budgetOf(EMPTY_ENTRIES))) {
       expect(`${item.title} ${item.detail}`).not.toMatch(/\d\s?(kg|bpm|ms|kcal|%)/);
     }
   });

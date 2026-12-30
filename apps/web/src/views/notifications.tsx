@@ -3,13 +3,14 @@
 import { Button, Card, cn, EmptyState } from '@health/ui';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
+import { budgetOf } from '@/data/health';
 import { updateEntries, useHealth } from '@/data/provider';
 import { buildNotifications } from '@/features/notifications';
 import { formatDay } from '@/lib/format';
 
 export function NotificationsView() {
   const { health, entries, settings } = useHealth();
-  const items = buildNotifications(health, settings);
+  const items = buildNotifications(health, settings, budgetOf(entries));
   const read = new Set(entries.readNotifications);
   const unread = items.filter((item) => !read.has(item.id));
   // Seules les notifications encore affichées sont mémorisées : la liste ne grossit pas sans fin.

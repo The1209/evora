@@ -39,3 +39,18 @@ Ce n'est pas une mesure médicale.
 Une association n'est jamais une causalité. Restent non traités : autocorrélation entre jours
 successifs, facteurs de confusion et changements d'appareil. L'intervalle à 99 % ne fait que limiter
 les faux positifs.
+
+## Budget
+
+Les montants sont des entiers en centimes, saisis à la main.
+
+- **Reste à dépenser :** revenus + reprises sur l'épargne − dépenses − versements − épargne prévue pas encore
+  versée. Sans revenu saisi, il est absent, pas nul.
+- **Mouvements mensuels :** comptés en entier dès le premier jour du mois. Les modifier ou les arrêter vaut à
+  partir du mois affiché ; les mois précédents ne changent pas.
+- **Date d'atteinte :** montant restant divisé par la somme mensuelle prévue, sans intérêts.
+- **Somme nécessaire pour une échéance :** montant restant réparti sur les mois jusqu'à l'échéance comprise.
+- **Reste moyen :** revenus − dépenses sur les trois derniers mois complets ; il en faut au moins deux avec
+  revenus et dépenses.
+
+**Limites :** une dépense oubliée gonfle le reste à dépenser ; une seule devise, l'euro.

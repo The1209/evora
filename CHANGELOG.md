@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions :
 
 ### Ajouté
 
+- Page « Mon budget » : revenus, dépenses et épargne saisis à la main, reste à dépenser une fois l'épargne du mois
+  réservée, projets d'épargne avec échéance, historique et rappel mensuel sans montant.
 - Configuration et procédure de déploiement sur un VPS de test, derrière Apache en HTTPS.
 - Synchronisation toutes les heures pour toutes les sources, RENPHO compris ; une page restée ouverte affiche
   les nouvelles mesures.

@@ -3,7 +3,7 @@ import { buildTestDataset } from '@health/test-data';
 import type { Goal } from '@health/types';
 import { describe, expect, it } from 'vitest';
 import { FOODS } from '@/data/foods';
-import { EMPTY_ENTRIES, mergeHealth, type Health } from '@/data/health';
+import { budgetOf, EMPTY_ENTRIES, mergeHealth, type Health } from '@/data/health';
 import { DEFAULT_SETTINGS } from '@/data/settings';
 import { createFormatter, ofMonth } from '@/lib/format';
 import { monthReview, monthToReview } from './month-review';
@@ -127,7 +127,7 @@ describe('annonce du récapitulatif', () => {
 
   it('notifie une fois le mois terminé, pas avant', () => {
     const ids = (health: Health) =>
-      buildNotifications(health, DEFAULT_SETTINGS).map(({ id }) => id);
+      buildNotifications(health, DEFAULT_SETTINGS, budgetOf(EMPTY_ENTRIES)).map(({ id }) => id);
     expect(ids(base)).toContain('report-month-2026-12');
     expect(ids(build('2026-12-28')).join()).not.toContain('report-month');
   });

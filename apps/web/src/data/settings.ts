@@ -20,6 +20,7 @@ export const NOTIFICATION_KINDS = {
   report: 'Bilans disponibles',
   activity: 'Nouvelles activités',
   goal: 'Objectifs atteints',
+  saving: 'Épargne du mois à mettre de côté',
   trend: 'Mesures inhabituelles',
 } as const;
 
@@ -83,7 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   })),
   keyMetrics: ['recovery', 'sleepDuration', 'energySpent', 'weight'],
   isSidebarCollapsed: false,
-  notifications: { report: true, activity: true, goal: true, trend: true },
+  notifications: { report: true, activity: true, goal: true, saving: true, trend: true },
   analysis: { sleep: true, activity: true, nutrition: true, body: true, medical: true },
   isBriefingAutomatic: true,
   isMemoryActive: true,

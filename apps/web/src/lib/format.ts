@@ -41,6 +41,12 @@ export function formatNumber(value: number, digits = 0): string {
     .replace('-', '−');
 }
 
+/** Montant en euros, avec les centimes seulement s'il y en a. */
+export function formatMoney(cents: number): string {
+  const hasCents = Math.round(cents) % 100 !== 0;
+  return `${formatNumber(cents / 100, hasCents ? 2 : 0)}\u00A0€`;
+}
+
 /** 7,4 h → « 7 h 24 » ; moins d'une heure → « 35 min ». */
 export function formatMinutes(minutes: number): string {
   const total = Math.round(Math.abs(minutes));

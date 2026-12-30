@@ -4,6 +4,7 @@ import { FOODS } from './foods';
 import type {
   BloodPressure,
   BodyMeasurement,
+  Budget,
   CareItem,
   DayKey,
   Goal,
@@ -60,6 +61,10 @@ export interface UserEntries {
   coachAdvice: CoachAdvice[];
   /** Dernier récapitulatif rédigé, pour ne pas le redemander à chaque visite. */
   briefings: Briefing[];
+  /** Argent personnel. Jamais transmis à l'assistant. */
+  budgetMovements: Budget['movements'];
+  budgetRecurring: Budget['recurring'];
+  savingsGoals: Budget['savingsGoals'];
 }
 
 export const EMPTY_ENTRIES: UserEntries = {
@@ -79,7 +84,16 @@ export const EMPTY_ENTRIES: UserEntries = {
   readNotifications: [],
   coachAdvice: [],
   briefings: [],
+  budgetMovements: [],
+  budgetRecurring: [],
+  savingsGoals: [],
 };
+
+export const budgetOf = (entries: UserEntries): Budget => ({
+  movements: entries.budgetMovements,
+  recurring: entries.budgetRecurring,
+  savingsGoals: entries.savingsGoals,
+});
 
 export interface Health extends HealthDataset {
   /**

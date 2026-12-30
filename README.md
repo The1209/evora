@@ -12,6 +12,9 @@ identifiants saisis dans Sources de données. L'application lit aussi les export
 d'Apple Santé, de Strava et de RENPHO, les séances FIT, GPX et TCX et les pesées en CSV. Les
 apports notés dans une application comme Yazio ou MyFitnessPal arrivent par Google Health ou avec l'export d'Apple Santé. Les produits se cherchent dans Open Food Facts. Repas, boissons, pesées, analyses et tension se saisissent à la main. Tout est enregistré dans le compte.
 
+**Budget personnel.** Revenus, dépenses et argent mis de côté se saisissent à la main, sans connexion bancaire.
+L'application ne déplace pas d'argent, ne donne pas de conseil de placement et ne transmet rien du budget à l'assistant.
+
 Les connexions sont testées face à des services simulés d'après les documentations officielles, pas
 encore avec de vrais comptes. De même, les fichiers Garmin et RENPHO sont testés sur des exports
 reconstitués. La connexion directe à RENPHO est

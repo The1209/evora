@@ -3,6 +3,7 @@
 import { Bell, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, type ReactNode } from 'react';
+import { budgetOf } from '@/data/health';
 import { useHealth } from '@/data/provider';
 import type { PhotoId } from '@/config/photos';
 import { buildNotifications } from '@/features/notifications';
@@ -13,10 +14,10 @@ function HeaderActions() {
   const { health, entries, settings } = useHealth();
   const unread = useMemo(
     () =>
-      buildNotifications(health, settings).filter(
+      buildNotifications(health, settings, budgetOf(entries)).filter(
         (item) => !entries.readNotifications.includes(item.id),
       ).length,
-    [health, settings, entries.readNotifications],
+    [health, settings, entries],
   );
   return (
     <Link

@@ -24,6 +24,46 @@ const EMPTY_STATE = {
   ...INITIAL_STATE,
   settings: { ...INITIAL_STATE.settings, profile: PROFILE },
 };
+const BUDGET = {
+  budgetRecurring: [
+    { id: 'paie', kind: 'income', label: 'Salaire', amountCents: 210_000, category: null },
+    { id: 'loyer', kind: 'expense', label: 'Loyer', amountCents: 72_000, category: 'housing' },
+  ].map((item) => ({ ...item, from: '2026-08', until: null })),
+  budgetMovements: ['2026-09', '2026-10', '2026-11', '2026-12'].flatMap((month) => [
+    {
+      id: `courses-${month}`,
+      date: `${month}-08`,
+      kind: 'expense',
+      label: 'Courses',
+      amountCents: 31_250,
+      category: 'groceries',
+      goalId: null,
+    },
+    ...(month === '2026-12'
+      ? []
+      : [
+          {
+            id: `epargne-${month}`,
+            date: `${month}-05`,
+            kind: 'deposit',
+            label: 'Versement',
+            amountCents: 20_000,
+            category: null,
+            goalId: 'voyage',
+          },
+        ]),
+  ]),
+  savingsGoals: [
+    {
+      id: 'voyage',
+      name: 'Voyage',
+      monthlyCents: 20_000,
+      targetCents: 200_000,
+      startCents: 0,
+      deadline: '2027-07',
+    },
+  ],
+};
 const FULL_STATE = {
   ...EMPTY_STATE,
   entries: {
@@ -40,6 +80,7 @@ const FULL_STATE = {
     goals: dataset.goals,
     symptoms: dataset.symptoms,
     care: dataset.care,
+    ...BUDGET,
   },
 };
 
@@ -122,6 +163,7 @@ export const PAGES = [
   ['/forme', 'Ma forme'],
   ['/coach', 'Coach sportif'],
   ['/assistant', 'Partenaire de réflexion'],
+  ['/budget', 'Mon budget'],
   ['/journal', 'Journal'],
   ['/reflexions', 'Mes réflexions'],
   ['/connaissance', 'Me connaître'],

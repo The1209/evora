@@ -1,4 +1,5 @@
-import { addDays } from '@health/analytics';
+import { addDays, budgetMonth, monthOf } from '@health/analytics';
+import type { Budget } from '@health/types';
 import type { Health } from '@/data/health';
 import type { NotificationKind, Settings } from '@/data/settings';
 import { formatDay } from '@/lib/format';
@@ -17,7 +18,33 @@ export interface AppNotification {
 }
 
 /** Notifications déduites des données. Aucune valeur médicale n'y figure. */
-export function buildNotifications(health: Health, settings: Settings): AppNotification[] {
+export function buildNotifications(
+  health: Health,
+  settings: Settings,
+  budget: Budget,
+): AppNotification[] {
+  return [...savingReminder(budget, health.today), ...healthNotifications(health)]
+    .filter((item) => settings.notifications[item.kind])
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Sans montant : une notification peut être lue par-dessus l'épaule. */
+function savingReminder(budget: Budget, today: string): AppNotification[] {
+  const month = monthOf(today);
+  if (budgetMonth(budget, month).toSaveCents <= 0) return [];
+  return [
+    {
+      id: `saving-${month}`,
+      kind: 'saving',
+      title: 'Épargne du mois à mettre de côté',
+      detail: formatDay.month(`${month}-01`),
+      date: `${month}-01`,
+      href: '/budget',
+    },
+  ];
+}
+
+function healthNotifications(health: Health): AppNotification[] {
   const { today } = health;
   if (!health.connections.length) return [];
   const items: AppNotification[] = [
@@ -83,7 +110,5 @@ export function buildNotifications(health: Health, settings: Settings): AppNotif
       });
     }
   }
-  return items
-    .filter((item) => settings.notifications[item.kind])
-    .sort((a, b) => b.date.localeCompare(a.date));
+  return items;
 }

@@ -15,6 +15,7 @@ import {
   Moon,
   Mountain,
   NotebookPen,
+  PiggyBank,
   Salad,
   Sprout,
   Stethoscope,
@@ -43,6 +44,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: '/', label: 'Tableau de bord', icon: LayoutDashboard },
       { href: '/bilan', label: 'Mon bilan', icon: ClipboardList },
       { href: '/assistant', label: 'Partenaire de réflexion', icon: MessageCircle },
+      { href: '/budget', label: 'Mon budget', icon: PiggyBank },
     ],
   },
   {
